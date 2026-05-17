@@ -238,6 +238,11 @@ function RootLayoutInner() {
       !!profile &&
       profile.first_name.trim().length > 0 &&
       profile.last_name.trim().length > 0;
+    const profileAddressComplete =
+      !!profile &&
+      profile.city.trim().length > 0 &&
+      profile.street.trim().length > 0 &&
+      profile.building.trim().length > 0;
     const draftHasName =
       !!draft &&
       draft.first_name.trim().length > 0 &&
@@ -249,7 +254,11 @@ function RootLayoutInner() {
         if (join) void stashPendingInvite(join);
       }
       replaceFromGuard('/login');
-    } else if (session && profileComplete && inAuth) {
+    } else if (session && profileComplete && !profileAddressComplete) {
+      if (!inAuth || secondSegment !== 'address') {
+        replaceFromGuard('/(auth)/address');
+      }
+    } else if (session && profileComplete && profileAddressComplete && inAuth) {
       void consumePendingInvite().then((pending) => {
         const nextRoute = pending
           ? /^\d{4}$/.test(pending)

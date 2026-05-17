@@ -14,6 +14,7 @@ import {
   getDemoOrderStats,
   getParticipantSuccessCount,
   getVisibleOrdersForParticipant,
+  formatProfileBuildingAddress,
   useDemoCommerceStore,
 } from '@/stores/demoCommerceStore';
 import { useNotificationSettingsStore } from '@/stores/notificationSettingsStore';
@@ -75,9 +76,10 @@ export default function ProfileScreen() {
   }, [profile, session]);
 
   const accountParticipantId = session?.user.id ?? activeParticipantId;
+  const profileBuildingAddress = useMemo(() => formatProfileBuildingAddress(profile), [profile]);
   const visibleDemoOrders = useMemo(
-    () => getVisibleOrdersForParticipant(demoOrders, accountParticipantId),
-    [accountParticipantId, demoOrders],
+    () => getVisibleOrdersForParticipant(demoOrders, accountParticipantId, profileBuildingAddress),
+    [accountParticipantId, demoOrders, profileBuildingAddress],
   );
   const stats = getDemoOrderStats(visibleDemoOrders);
   const personalSaves = getParticipantSuccessCount(visibleDemoOrders, accountParticipantId);

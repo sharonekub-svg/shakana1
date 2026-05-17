@@ -27,6 +27,8 @@ import {
   getGroupSavings,
   getProductLine,
   getVisibleOrdersForParticipant,
+  getBuildingAddressKey,
+  formatProfileBuildingAddress,
   initDemoCommerceSync,
   buildSharedDemoInviteLink,
   useDemoCommerceStore,
@@ -419,6 +421,7 @@ export default function DemoUserScreen() {
   const { language } = useLocale();
   const params = useLocalSearchParams<{ join?: string; new?: string; founder?: string }>();
   const session = useAuthStore((state) => state.session);
+  const profile = useAuthStore((state) => state.profile);
   const demoMode = useDemoCommerceStore((state) => state.demoMode);
   const selectedBrand = useDemoCommerceStore((state) => state.selectedBrand);
   const orders = useDemoCommerceStore((state) => state.orders);
@@ -431,6 +434,7 @@ export default function DemoUserScreen() {
   const claimOrderFounder = useDemoCommerceStore((state) => state.claimOrderFounder);
   const joinParticipant = useDemoCommerceStore((state) => state.joinParticipant);
   const restoreSharedOrder = useDemoCommerceStore((state) => state.restoreSharedOrder);
+  const restoreSharedOrders = useDemoCommerceStore((state) => state.restoreSharedOrders);
   const setActiveParticipant = useDemoCommerceStore((state) => state.setActiveParticipant);
   const setDemoRole = useDemoCommerceStore((state) => state.setDemoRole);
   const setDemoMode = useDemoCommerceStore((state) => state.setDemoMode);
@@ -504,9 +508,22 @@ export default function DemoUserScreen() {
     };
   }, [session?.user.id, session?.user.user_metadata]);
 
+  const profileBuildingAddress = useMemo(() => formatProfileBuildingAddress(profile), [profile]);
+  const profileBuildingKey = useMemo(
+    () => getBuildingAddressKey(profileBuildingAddress),
+    [profileBuildingAddress],
+  );
+
+  useEffect(() => {
+    if (!session?.user || profile === null) return;
+    if (!profile?.city?.trim() || !profile?.street?.trim() || !profile?.building?.trim()) {
+      router.replace('/(auth)/address');
+    }
+  }, [profile, router, session?.user]);
+
   const visibleOrders = useMemo(
-    () => getVisibleOrdersForParticipant(orders, accountParticipant.id),
-    [accountParticipant.id, orders],
+    () => getVisibleOrdersForParticipant(orders, accountParticipant.id, profileBuildingAddress),
+    [accountParticipant.id, orders, profileBuildingAddress],
   );
   const visibleOrJoinedOrders = useMemo(() => {
     if (!joinedOrder) return visibleOrders;
@@ -528,6 +545,25 @@ export default function DemoUserScreen() {
       selectBrand(joinedOrder.brand);
     }
   }, [accountParticipant, activeParticipantId, joinedOrder, joinParticipant, selectBrand]);
+
+  useEffect(() => {
+    if (!profileBuildingKey) return;
+    let cancelled = false;
+    const loadBuildingOrders = () => {
+      fetch(`/api/demo-order-sync?building=${encodeURIComponent(profileBuildingKey)}`)
+        .then((res) => (res.ok ? res.json() : null))
+        .then((payload: { orders?: unknown[] } | null) => {
+          if (!cancelled && payload?.orders?.length) restoreSharedOrders(payload.orders);
+        })
+        .catch(() => {});
+    };
+    loadBuildingOrders();
+    const timer = globalThis.setInterval(loadBuildingOrders, 8000);
+    return () => {
+      cancelled = true;
+      globalThis.clearInterval(timer);
+    };
+  }, [profileBuildingKey, restoreSharedOrders]);
 
   useEffect(() => {
     if (!params.join) return;

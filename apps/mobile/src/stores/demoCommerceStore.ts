@@ -74,6 +74,7 @@ type DemoState = {
   updateStatus: (orderId: string, status: OrderStatus) => void;
   simulatePayment: (orderId: string, participantId: string) => void;
   restoreSharedOrder: (order: unknown) => void;
+  restoreSharedOrders: (orders: unknown[]) => void;
   resetDemo: () => void;
 };
 
@@ -131,6 +132,35 @@ function getParticipantName(participantId: string, order?: DemoOrder) {
 function normalizeOrderTimerMinutes(minutes?: number) {
   if (!minutes || !Number.isFinite(minutes)) return 30;
   return Math.max(1, Math.min(60 * 24 * 7, Math.round(minutes)));
+}
+
+export function normalizeBuildingAddress(value: string | null | undefined) {
+  return String(value ?? '')
+    .toLowerCase()
+    .replace(/[.,#]/g, ' ')
+    .replace(/\b(apartment|apt|floor|unit|דירה|קומה)\b/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function getBuildingAddressKey(value: string | null | undefined) {
+  const normalized = normalizeBuildingAddress(value);
+  if (!normalized) return '';
+  const [streetPart = '', cityPart = ''] = normalized.split(',').map((part) => part.trim());
+  const source = cityPart ? `${streetPart} ${cityPart}` : normalized;
+  const houseNumber = source.match(/\d+[a-zא-ת]?/)?.[0] ?? '';
+  const withoutNumber = source.replace(/\d+[a-zא-ת]?/g, ' ').replace(/\s+/g, ' ').trim();
+  return `${withoutNumber}:${houseNumber}`.trim();
+}
+
+export function formatProfileBuildingAddress(profile: {
+  city?: string | null;
+  street?: string | null;
+  building?: string | null;
+} | null | undefined) {
+  if (!profile) return '';
+  const streetLine = [profile.street, profile.building].filter(Boolean).join(' ').trim();
+  return [streetLine, profile.city].filter(Boolean).join(', ').trim();
 }
 
 function createOrder(brand: DemoBrandId, creator = primaryDemoParticipant, timerMinutes?: number): DemoOrder {
@@ -791,6 +821,28 @@ export const useDemoCommerceStore = create<DemoState>((set, get) => ({
       persistNow(next);
       return next;
     }),
+  restoreSharedOrders: (incomingOrders) =>
+    set((state) => {
+      const sanitizedOrders = sanitizeState({ orders: incomingOrders }).orders;
+      if (sanitizedOrders.length === 0) return state;
+      let merged = state.orders;
+      for (const order of sanitizedOrders) {
+        const otherOrders = merged.filter(
+          (existing) => existing.id !== order.id && existing.inviteCode !== order.inviteCode,
+        );
+        const existing = merged.find(
+          (candidate) => candidate.id === order.id || candidate.inviteCode === order.inviteCode,
+        );
+        merged = [mergeOrder(existing, order), ...otherOrders];
+      }
+      const next = {
+        ...state,
+        orders: merged,
+        lastNotice: `Loaded ${sanitizedOrders.length} building order${sanitizedOrders.length === 1 ? '' : 's'}`,
+      };
+      persistNow(next);
+      return next;
+    }),
   resetDemo: () =>
     set((state) => {
       const next = { ...state, ...defaultState() };
@@ -904,7 +956,16 @@ export function getOrdersForStore() {
   return useDemoCommerceStore.getState().orders;
 }
 
-export function canParticipantSeeOrder(order: DemoOrder, participantId: string | null | undefined) {
+export function canParticipantSeeOrder(
+  order: DemoOrder,
+  participantId: string | null | undefined,
+  buildingAddress?: string | null,
+) {
+  const sameBuilding =
+    !!buildingAddress &&
+    !!order.deliveryAddress &&
+    getBuildingAddressKey(order.deliveryAddress) === getBuildingAddressKey(buildingAddress);
+  if (sameBuilding) return true;
   if (!participantId) return false;
   return (
     order.createdBy === participantId ||
@@ -912,8 +973,12 @@ export function canParticipantSeeOrder(order: DemoOrder, participantId: string |
   );
 }
 
-export function getVisibleOrdersForParticipant(orders: DemoOrder[], participantId: string | null | undefined) {
-  return orders.filter((order) => canParticipantSeeOrder(order, participantId));
+export function getVisibleOrdersForParticipant(
+  orders: DemoOrder[],
+  participantId: string | null | undefined,
+  buildingAddress?: string | null,
+) {
+  return orders.filter((order) => canParticipantSeeOrder(order, participantId, buildingAddress));
 }
 
 export function getDemoOrderStats(orders: DemoOrder[]) {

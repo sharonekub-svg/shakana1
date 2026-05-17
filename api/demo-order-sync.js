@@ -42,6 +42,23 @@ function isValidOrder(order) {
   );
 }
 
+function normalizeBuildingAddress(value) {
+  return String(value || '')
+    .toLowerCase()
+    .replace(/[.,#]/g, ' ')
+    .replace(/\b(apartment|apt|floor|unit|דירה|קומה)\b/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function getBuildingAddressKey(value) {
+  const normalized = normalizeBuildingAddress(value);
+  if (!normalized) return '';
+  const houseNumber = normalized.match(/\d+[a-zא-ת]?/)?.[0] || '';
+  const withoutNumber = normalized.replace(/\d+[a-zא-ת]?/g, ' ').replace(/\s+/g, ' ').trim();
+  return `${withoutNumber}:${houseNumber}`.trim();
+}
+
 function orderVersion(order) {
   const itemTime = Math.max(0, ...order.items.map((item) => Number(item.addedAt) || 0));
   const participantTime = Math.max(0, ...order.participants.map((participant) => Number(participant.joinedAt) || 0));
@@ -113,6 +130,25 @@ async function readDurableOrders(codes) {
     : [];
 }
 
+async function readDurableOrdersByBuilding(buildingKey) {
+  if (!buildingKey) return [];
+  if (!hasDurableStore()) return [];
+  const response = await fetch(`${supabaseUrl}/rest/v1/demo_group_orders?select=order_payload&limit=150`, {
+    headers: {
+      apikey: supabaseServiceKey,
+      authorization: `Bearer ${supabaseServiceKey}`,
+    },
+  });
+  if (!response.ok) return [];
+  const rows = await response.json();
+  return Array.isArray(rows)
+    ? rows.flatMap((row) => {
+        const order = row?.order_payload;
+        return isValidOrder(order) && getBuildingAddressKey(order.deliveryAddress) === buildingKey ? [order] : [];
+      })
+    : [];
+}
+
 async function writeDurableOrders(orders) {
   if (!hasDurableStore() && supabaseUrl && supabaseAnonKey && orders.length > 0) {
     const response = await fetch(`${supabaseUrl}/functions/v1/demo-order-sync`, {
@@ -150,6 +186,19 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(204).end();
 
   if (req.method === 'GET') {
+    const buildingKey = String(req.query.building || '').trim();
+    if (buildingKey) {
+      const durableOrders = await readDurableOrdersByBuilding(buildingKey).catch(() => []);
+      for (const order of durableOrders) {
+        const existing = store.get(order.inviteCode);
+        store.set(order.inviteCode, mergeOrder(existing, order));
+      }
+      const orders = Array.from(store.values()).filter(
+        (order) => isValidOrder(order) && getBuildingAddressKey(order.deliveryAddress) === buildingKey,
+      );
+      return res.status(200).json({ orders });
+    }
+
     const rawCodes = String(req.query.codes || req.query.code || '');
     const codes = rawCodes.split(',').map((code) => code.trim()).filter(Boolean);
     const durableOrders = await readDurableOrders(codes).catch(() => []);
