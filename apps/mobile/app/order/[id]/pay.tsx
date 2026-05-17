@@ -1,5 +1,5 @@
-import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useEffect } from 'react';
+import { ActivityIndicator, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import Svg, { Path } from 'react-native-svg';
 
@@ -13,6 +13,16 @@ import { calcCommission, formatAgorot } from '@/utils/format';
 import { useUiStore } from '@/stores/uiStore';
 import { usePaymentSettingsStore } from '@/stores/paymentSettingsStore';
 import { useAuthStore } from '@/stores/authStore';
+import { useLocale } from '@/i18n/locale';
+
+function ShieldCheckIcon({ size = 22, color = colors.acc }: { size?: number; color?: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M12 2L3 6v6c0 5 4 9 9 10 5-1 9-5 9-10V6l-9-4z" />
+      <Path d="M9 12l2 2 4-4" />
+    </Svg>
+  );
+}
 
 function LockIcon() {
   return (
@@ -28,6 +38,9 @@ const TOTAL_STEPS = 3;
 export default function Pay() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const { language } = useLocale();
+  const isHe = language === 'he';
+  const [guaranteeOpen, setGuaranteeOpen] = useState(false);
   const { data } = useOrder(id);
   const userId = useAuthStore((s) => s.user?.id);
   const pay = usePayForOrder(String(id));
@@ -201,6 +214,28 @@ export default function Pay() {
             </View>
           )}
 
+          {/* Escrow guarantee */}
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setGuaranteeOpen(true)}
+            style={({ pressed }) => [styles.guaranteeCard, pressed && { opacity: 0.92 }]}
+          >
+            <View style={styles.guaranteeIcon}>
+              <ShieldCheckIcon size={22} color={colors.acc} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.guaranteeTitle}>
+                {isHe ? 'מוגן בנאמנות Stripe' : 'Protected by Stripe escrow'}
+              </Text>
+              <Text style={styles.guaranteeBody}>
+                {isHe
+                  ? 'אם המוצר לא יגיע — תקבל החזר מלא. המוכר עוד לא קיבל כסף.'
+                  : "If your item doesn't arrive, you get a full refund. The seller hasn't been paid yet."}
+              </Text>
+            </View>
+            <Text style={styles.guaranteeChevron}>{isHe ? '‹' : '›'}</Text>
+          </Pressable>
+
           {/* Fine print */}
           <View style={styles.finePrintRow}>
             <LockIcon />
@@ -231,6 +266,52 @@ export default function Pay() {
 
         </ScrollView>
       )}
+
+      <Modal visible={guaranteeOpen} transparent animationType="fade" onRequestClose={() => setGuaranteeOpen(false)}>
+        <Pressable style={styles.modalBackdrop} onPress={() => setGuaranteeOpen(false)}>
+          <Pressable style={styles.modalSheet} onPress={(e) => e.stopPropagation()}>
+            <View style={styles.modalIconWrap}>
+              <ShieldCheckIcon size={32} color={colors.acc} />
+            </View>
+            <Text style={styles.modalTitle}>
+              {isHe ? 'איך הכסף שלך מוגן' : 'How your money is protected'}
+            </Text>
+            <View style={{ gap: 14 }}>
+              {(isHe
+                ? [
+                    { n: '1', t: 'הכסף מועבר ל-Stripe', b: 'התשלום נשמר בנאמנות אצל Stripe — לא אצל שכנה, לא אצל מארגן ההזמנה.' },
+                    { n: '2', t: 'ההזמנה נשלחת', b: 'המוכר מקבל את ההזמנה ושולח. אם הוא לא שולח — הכסף לא משוחרר.' },
+                    { n: '3', t: 'אישור קבלה', b: 'אחרי שתאשר באפליקציה שהמוצר הגיע — Stripe משחרר את התשלום למוכר.' },
+                    { n: '4', t: 'בעיה? החזר מלא', b: 'אם המוצר לא מגיע או פגום — פותח דיווח. הכסף חוזר אליך כי המוכר עוד לא קיבל אותו.' },
+                  ]
+                : [
+                    { n: '1', t: 'Money goes to Stripe', b: 'Your payment is held in escrow by Stripe — not by Shakana, not by the order organiser.' },
+                    { n: '2', t: 'Order ships', b: 'The seller receives the order and ships it. If they never ship, the money is never released.' },
+                    { n: '3', t: 'You confirm receipt', b: 'When you confirm in the app that the item arrived, Stripe releases payment to the seller.' },
+                    { n: '4', t: 'Problem? Full refund', b: "If the item never arrives or is damaged, you file a dispute. You get refunded because the seller hasn't been paid yet." },
+                  ]
+              ).map((step) => (
+                <View key={step.n} style={styles.modalStep}>
+                  <View style={styles.modalStepNum}>
+                    <Text style={styles.modalStepNumText}>{step.n}</Text>
+                  </View>
+                  <View style={{ flex: 1, gap: 3 }}>
+                    <Text style={styles.modalStepTitle}>{step.t}</Text>
+                    <Text style={styles.modalStepBody}>{step.b}</Text>
+                  </View>
+                </View>
+              ))}
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setGuaranteeOpen(false)}
+              style={({ pressed }) => [styles.modalCta, pressed && { opacity: 0.92 }]}
+            >
+              <Text style={styles.modalCtaText}>{isHe ? 'הבנתי' : 'Got it'}</Text>
+            </Pressable>
+          </Pressable>
+        </Pressable>
+      </Modal>
     </ScreenBase>
   );
 }
@@ -501,5 +582,113 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.white,
     letterSpacing: 0.4,
+  },
+  guaranteeCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: colors.accLight,
+    borderRadius: radii.lg,
+    borderWidth: 1,
+    borderColor: colors.acc,
+    padding: 14,
+  },
+  guaranteeIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: colors.s1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  guaranteeTitle: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 13,
+    color: colors.tx,
+    marginBottom: 3,
+  },
+  guaranteeBody: {
+    fontFamily: fontFamily.body,
+    fontSize: 12,
+    color: colors.mu,
+    lineHeight: 17,
+  },
+  guaranteeChevron: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 20,
+    color: colors.mu,
+    paddingHorizontal: 4,
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(15, 15, 20, 0.55)',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+  },
+  modalSheet: {
+    width: '100%',
+    maxWidth: 520,
+    backgroundColor: colors.s1,
+    borderTopLeftRadius: radii.xxl,
+    borderTopRightRadius: radii.xxl,
+    paddingHorizontal: 22,
+    paddingTop: 24,
+    paddingBottom: 32,
+    gap: 18,
+  },
+  modalIconWrap: {
+    alignSelf: 'flex-start',
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: colors.accLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalTitle: {
+    fontFamily: fontFamily.display,
+    fontSize: 24,
+    color: colors.tx,
+  },
+  modalStep: {
+    flexDirection: 'row',
+    gap: 12,
+    alignItems: 'flex-start',
+  },
+  modalStepNum: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: colors.acc,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalStepNumText: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 12,
+    color: colors.white,
+  },
+  modalStepTitle: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 14,
+    color: colors.tx,
+  },
+  modalStepBody: {
+    fontFamily: fontFamily.body,
+    fontSize: 13,
+    color: colors.mu,
+    lineHeight: 19,
+  },
+  modalCta: {
+    backgroundColor: colors.tx,
+    borderRadius: radii.pill,
+    paddingVertical: 16,
+    alignItems: 'center',
+    marginTop: 6,
+  },
+  modalCtaText: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 15,
+    color: colors.white,
   },
 });

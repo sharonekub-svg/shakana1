@@ -110,3 +110,11 @@ export type TrackingEvent = {
   at: string;
   created_by: string | null;
 };
+
+export type OrderMessage = {
+  id: string;
+  order_id: string;
+  sender_id: string;
+  body: string;
+  created_at: string;
+};

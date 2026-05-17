@@ -424,6 +424,15 @@ export default function OrderShell() {
               {generateInvite.isPending ? '...' : (isHebrew ? 'שתף ב-WhatsApp' : 'Invite via WhatsApp')}
             </Text>
           </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push(`/order/${order.id}/chat`)}
+            style={({ pressed }) => [styles.chatBtn, pressed && { opacity: 0.9 }]}
+          >
+            <Text style={styles.chatBtnText}>
+              {isHebrew ? 'צ׳אט קבוצתי עם השכנים' : 'Group chat with neighbours'}
+            </Text>
+          </Pressable>
         </View>
 
         {/* Close order (creator only, no timer) */}
@@ -821,6 +830,22 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: colors.white,
     letterSpacing: 0.4,
+  },
+  chatBtn: {
+    marginTop: 10,
+    backgroundColor: colors.s1,
+    borderWidth: 1,
+    borderColor: colors.br,
+    borderRadius: radii.pill,
+    paddingVertical: 13,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  chatBtnText: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 14,
+    color: colors.tx,
+    letterSpacing: 0.3,
   },
   closeBtn: {
     borderWidth: 1,
