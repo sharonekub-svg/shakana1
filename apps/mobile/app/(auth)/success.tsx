@@ -37,9 +37,9 @@ export default function Success() {
           });
           return;
         }
-        router.replace('/(tabs)/building');
+        router.replace('/how-it-works?onboarding=1');
       })().catch(() => {
-        router.replace('/(tabs)/building');
+        router.replace('/how-it-works?onboarding=1');
       });
     }, 2200);
     return () => clearTimeout(timer);

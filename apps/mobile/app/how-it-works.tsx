@@ -1,241 +1,256 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import { createElement, useEffect, useMemo, useState } from 'react';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Asset } from 'expo-asset';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { BackBtn } from '@/components/primitives/BackBtn';
+import { PrimaryBtn, SecondaryBtn } from '@/components/primitives/Button';
+import { useAuthStore } from '@/stores/authStore';
 import { colors, radii, shadow } from '@/theme/tokens';
 import { fontFamily } from '@/theme/fonts';
 import { useLocale } from '@/i18n/locale';
 
-const STEPS_EN = [
-  {
-    number: '1',
-    title: 'Find a product, or join a neighbour',
-    body: 'Share a link from Amazon, Zara, AliExpress or any store — or open an order someone in your building already started.',
-  },
-  {
-    number: '2',
-    title: 'Invite the building',
-    body: 'Send the join link on WhatsApp. Set a timer (6–72h). Only verified residents of your building can join.',
-  },
-  {
-    number: '3',
-    title: 'Pay into escrow',
-    body: 'Each neighbour pays their share. Money is held by Stripe — not by Shakana, not by the organiser.',
-  },
-  {
-    number: '4',
-    title: 'Order ships together',
-    body: 'When the timer ends, the order is placed as one. Shipping cost is split, often saving ₪20–60 per person.',
-  },
-  {
-    number: '5',
-    title: 'Confirm receipt → escrow released',
-    body: 'When everyone confirms their item arrived, the seller is paid. If something goes wrong, you get a refund.',
-  },
-];
+const onboardingVideoUri = Asset.fromModule(require('../assets/how-it-works-onboarding.mp4')).uri;
+const REFERRAL_STORAGE_KEY = 'shakana.referralSource';
 
-const STEPS_HE = [
-  {
-    number: '1',
-    title: 'מצא מוצר או הצטרף לשכן',
-    body: 'שתף קישור מאמזון, זארה, AliExpress או כל חנות — או הצטרף להזמנה שכבר נפתחה בבניין שלך.',
-  },
-  {
-    number: '2',
-    title: 'הזמן את הבניין',
-    body: 'שלח קישור הצטרפות בוואטסאפ. הגדר טיימר (6–72 שעות). רק דיירים מאומתים בבניין שלך יכולים להצטרף.',
-  },
-  {
-    number: '3',
-    title: 'שלם לנאמנות',
-    body: 'כל שכן משלם את חלקו. הכסף מוחזק על ידי Stripe — לא על ידי שכנה ולא על ידי מארגן ההזמנה.',
-  },
-  {
-    number: '4',
-    title: 'ההזמנה נשלחת יחד',
-    body: 'כשהטיימר מסתיים — ההזמנה מבוצעת כאחת. עלות המשלוח מתחלקת, חיסכון ממוצע של ₪20–60 לאדם.',
-  },
-  {
-    number: '5',
-    title: 'אישור קבלה → שחרור הנאמנות',
-    body: 'כשכולם מאשרים שהמוצר הגיע — המוכר מקבל את הכסף. אם משהו השתבש, אתה מקבל החזר מלא.',
-  },
-];
+const STEPS = {
+  en: [
+    ['1', 'Add your building address', 'This lets Shakana show only orders happening in your building.'],
+    ['2', 'Add your name', 'Friends and stores know who joined the shared order.'],
+    ['3', 'Open or join a cart', 'Choose Amazon, Zara, H&M, or join a link from a neighbour.'],
+    ['4', 'Pay, then join the group cart', 'Items enter the shared order only after payment is secured.'],
+  ],
+  he: [
+    ['1', 'הוסיפו כתובת בניין', 'כך שכנא מציגה רק הזמנות שקורות בבניין שלכם.'],
+    ['2', 'הוסיפו שם', 'חברים והחנות יודעים מי הצטרף להזמנה המשותפת.'],
+    ['3', 'פתחו או הצטרפו לעגלה', 'בחרו Amazon, Zara, H&M, או הצטרפו לקישור משכן.'],
+    ['4', 'משלמים ואז מצטרפים', 'פריטים נכנסים להזמנה המשותפת רק אחרי תשלום מאובטח.'],
+  ],
+} as const;
 
-const WHY_EN = [
-  { icon: 'ship', title: 'Split shipping', body: 'Six neighbours, one delivery. Shipping divides — often ₪5–15 per person instead of ₪50.' },
-  { icon: 'shield', title: 'Escrow-protected', body: 'Stripe holds the money until every neighbour confirms delivery. No item, no payment.' },
-  { icon: 'users', title: 'Building-verified', body: 'Only residents of your actual building can join. We verify the address before you see the order.' },
-  { icon: 'leaf', title: 'One truck, not six', body: 'A single delivery to the lobby instead of six separate runs. Less packaging, less traffic, lower footprint.' },
-];
+const WHY = {
+  en: [
+    ['Split delivery', 'One building order means fewer separate delivery fees.'],
+    ['Locked store', 'Everyone adds products only from the selected store.'],
+    ['Timer based', 'The founder sets the timer, then the store sees the final order.'],
+  ],
+  he: [
+    ['משלוח משותף', 'הזמנה אחת לבניין מפחיתה דמי משלוח נפרדים.'],
+    ['חנות נעולה', 'כולם מוסיפים מוצרים רק מהחנות שנבחרה.'],
+    ['מבוסס טיימר', 'המייסד קובע טיימר, ואז החנות רואה את ההזמנה הסופית.'],
+  ],
+} as const;
 
-const WHY_HE = [
-  { icon: 'ship', title: 'משלוח משותף', body: 'שישה שכנים, משלוח אחד. העלות מתחלקת — לרוב ₪5–15 לאדם במקום ₪50.' },
-  { icon: 'shield', title: 'מוגן בנאמנות', body: 'Stripe מחזיק בכסף עד שכל שכן מאשר קבלה. בלי מוצר — אין תשלום.' },
-  { icon: 'users', title: 'מאומת לפי בניין', body: 'רק דיירים אמיתיים של הבניין שלך יכולים להצטרף. הכתובת מאומתת לפני שאתה רואה את ההזמנה.' },
-  { icon: 'leaf', title: 'משאית אחת, לא שש', body: 'משלוח אחד ללובי במקום שישה. פחות אריזות, פחות פקקים, פחות זיהום.' },
-];
-
-const FAQ_EN = [
-  { q: 'What if I don\'t know my neighbours?', a: 'Most don\'t. Drop a flyer in the lobby or post the WhatsApp link in your building group.' },
-  { q: 'What if my item doesn\'t arrive?', a: 'You open a dispute in the app. The escrow refunds you — the seller has not been paid yet.' },
-  { q: 'What does Shakana charge?', a: 'A small platform fee (3%) is added on top. Free shipping savings always exceed it.' },
-];
-
-const FAQ_HE = [
-  { q: 'מה אם אני לא מכיר את השכנים שלי?', a: 'רוב המשתמשים לא. תלה פתק בלובי או שלח את קישור הוואטסאפ בקבוצת הבניין.' },
-  { q: 'מה אם המוצר שלי לא מגיע?', a: 'פותח דיווח באפליקציה. הנאמנות מחזירה לך את הכסף — המוכר עדיין לא קיבל תשלום.' },
-  { q: 'כמה שכנה גובה?', a: 'עמלת פלטפורמה קטנה (3%) מתווספת לעלות. החיסכון במשלוח תמיד גדול ממנה.' },
-];
-
-function ShipIcon() {
-  return (
-    <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={colors.acc} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-      <Path d="M3 17h18M5 17l1-7h12l1 7M9 17V9M15 17V9M12 3v6" />
-    </Svg>
-  );
-}
-
-function ShieldIcon() {
-  return (
-    <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={colors.acc} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-      <Path d="M12 2L3 6v6c0 5 4 9 9 10 5-1 9-5 9-10V6l-9-4z" />
-      <Path d="M9 12l2 2 4-4" />
-    </Svg>
-  );
-}
-
-function UsersIcon() {
-  return (
-    <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={colors.acc} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-      <Path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
-      <Circle cx={9} cy={7} r={4} />
-      <Path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
-    </Svg>
-  );
-}
-
-function LeafIcon() {
-  return (
-    <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={colors.acc} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-      <Path d="M11 20A7 7 0 014 13c0-2 1-4 3-6 3-3 9-4 14-4-1 6-2 11-5 14-2 2-4 3-5 3z" />
-      <Path d="M2 22c5-5 9-7 14-7" />
-    </Svg>
-  );
-}
-
-function HeroIllustration() {
-  return (
-    <Svg width="100%" height={140} viewBox="0 0 320 140" fill="none">
-      <Rect x="60" y="22" width="200" height="98" rx="12" fill={colors.s2} stroke={colors.br} strokeWidth={1.5} />
-      <Rect x="78" y="42" width="48" height="64" rx="4" fill={colors.s1} stroke={colors.br} strokeWidth={1.2} />
-      <Rect x="136" y="42" width="48" height="64" rx="4" fill={colors.s1} stroke={colors.br} strokeWidth={1.2} />
-      <Rect x="194" y="42" width="48" height="64" rx="4" fill={colors.s1} stroke={colors.br} strokeWidth={1.2} />
-      <Circle cx={102} cy={62} r={6} fill={colors.acc} />
-      <Circle cx={160} cy={62} r={6} fill={colors.acc} />
-      <Circle cx={218} cy={62} r={6} fill={colors.acc} />
-      <Path d="M40 120h240" stroke={colors.br} strokeWidth={1.5} strokeLinecap="round" />
-      <Path d="M150 120l8-12h4l8 12" stroke={colors.acc} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill={colors.accLight} />
-    </Svg>
-  );
-}
-
-function StepDot({ number, active }: { number: string; active?: boolean }) {
+function StepDot({ value, active }: { value: string; active?: boolean }) {
   return (
     <View style={[styles.stepDot, active && styles.stepDotActive]}>
-      <Text style={[styles.stepDotText, active && styles.stepDotTextActive]}>{number}</Text>
+      <Text style={[styles.stepDotText, active && styles.stepDotTextActive]}>{value}</Text>
+    </View>
+  );
+}
+
+function DemoVideoCard({ isHe }: { isHe: boolean }) {
+  return (
+    <View style={styles.videoCard}>
+      <View style={styles.videoHeader}>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.sectionLabel}>{isHe ? 'סרטון קצר' : 'SHORT EXPLAINER'}</Text>
+          <Text style={styles.videoTitle}>
+            {isHe ? 'תראו את הזרימה לפני ההזמנה הראשונה' : 'Watch the flow before your first order'}
+          </Text>
+        </View>
+        <Text style={styles.videoTime}>00:45</Text>
+      </View>
+      <View style={styles.videoShell}>
+        {Platform.OS === 'web'
+          ? createElement('video', {
+              src: onboardingVideoUri,
+              autoPlay: false,
+              loop: true,
+              muted: true,
+              playsInline: true,
+              controls: true,
+              style: styles.webVideo,
+            })
+          : (
+            <View style={styles.nativeVideoFallback}>
+              <Text style={styles.nativeVideoTitle}>
+                {isHe ? 'קנו יחד. חסכו בכל פעם.' : 'Shop together. Save every time.'}
+              </Text>
+              <Text style={styles.nativeVideoBody}>
+                {isHe ? 'הסרטון זמין בגרסת הווב של הדמו.' : 'The explainer video is available in the web demo.'}
+              </Text>
+            </View>
+          )}
+      </View>
     </View>
   );
 }
 
 export default function HowItWorksScreen() {
   const router = useRouter();
+  const params = useLocalSearchParams<{ onboarding?: string }>();
   const { language } = useLocale();
+  const session = useAuthStore((s) => s.session);
+  const profile = useAuthStore((s) => s.profile);
+  const [referralSource, setReferralSource] = useState('');
+  const [videoNudge, setVideoNudge] = useState(false);
   const isHe = language === 'he';
+  const localeKey = isHe ? 'he' : 'en';
+  const isOnboarding = params.onboarding === '1' || Boolean(session?.user);
+  const referralOptions = useMemo(
+    () => isHe
+      ? ['Instagram', 'TikTok', 'מחבר', 'מהבניין', 'אחר']
+      : ['Instagram', 'TikTok', 'From a friend', 'From my building', 'Other'],
+    [isHe],
+  );
 
-  function goToLogin() {
-    router.replace('/(auth)/welcome');
+  useEffect(() => {
+    AsyncStorage.getItem(REFERRAL_STORAGE_KEY)
+      .then((value) => {
+        if (value) setReferralSource(value);
+      })
+      .catch(() => {});
+  }, []);
+
+  function continueFlow() {
+    if (!session?.user) {
+      router.replace('/(auth)/welcome');
+      return;
+    }
+    const hasAddress = !!profile?.city?.trim() && !!profile?.street?.trim() && !!profile?.building?.trim();
+    const hasName = !!profile?.first_name?.trim() && !!profile?.last_name?.trim();
+    if (!hasAddress) {
+      router.replace('/(auth)/address');
+      return;
+    }
+    if (!hasName) {
+      router.replace('/(auth)/name');
+      return;
+    }
+    router.replace('/user');
   }
 
-  const steps = isHe ? STEPS_HE : STEPS_EN;
-  const why = isHe ? WHY_HE : WHY_EN;
-  const faq = isHe ? FAQ_HE : FAQ_EN;
+  function selectReferral(value: string) {
+    setReferralSource(value);
+    AsyncStorage.setItem(REFERRAL_STORAGE_KEY, value).catch(() => {});
+  }
 
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <View style={styles.topRow}>
         <BackBtn fallback="/(auth)/welcome" />
-        <Pressable onPress={goToLogin} hitSlop={10} accessibilityRole="button">
-          <Text style={styles.skipText}>{isHe ? 'דלג ›' : 'Skip ›'}</Text>
+        <Pressable onPress={continueFlow} hitSlop={10} accessibilityRole="button">
+          <Text style={styles.continueText}>{isHe ? 'המשך' : 'Continue'}</Text>
         </Pressable>
       </View>
 
       <View style={styles.hero}>
         <Text style={styles.kicker}>SHAKANA</Text>
-        <Text style={styles.heroTitle}>{isHe ? 'איך זה עובד' : 'How it works'}</Text>
-        <Text style={styles.heroSub}>{isHe
-          ? 'הזמנה קבוצתית מכל חנות באינטרנט — עם השכנים שלך, במשלוח אחד, בכסף שמור בנאמנות.'
-          : 'Group ordering from any online store — with your neighbours, one shipment, money held safely in escrow.'}</Text>
-        <View style={styles.heroArt}>
-          <HeroIllustration />
+        <Text style={styles.heroTitle}>
+          {isHe ? 'קונים יחד וחוסכים בכל פעם' : 'Shop together, and save money every time.'}
+        </Text>
+        <Text style={styles.heroSub}>
+          {isHe
+            ? 'פתחו הזמנה מחנות אחת, שתפו עם שכנים, וכל אחד מוסיף ומשלם על הפריטים שלו.'
+            : 'Open an order from one store, share it with neighbours, and everyone adds and pays for their own items.'}
+        </Text>
+      </View>
+
+      <View style={styles.statsCard}>
+        <Text style={styles.sectionLabel}>{isHe ? 'למה זה חשוב' : 'WHY IT MATTERS'}</Text>
+        <Text style={styles.statsTitle}>
+          {isHe ? 'ישראלים מזמינים אונליין הרבה, ודמי משלוח מצטברים מהר.' : 'Israelis shop online often, and delivery fees add up fast.'}
+        </Text>
+        <View style={styles.statsGrid}>
+          <View style={styles.statTile}>
+            <Text style={styles.statValue}>85%</Text>
+            <Text style={styles.statLabel}>{isHe ? 'מהישראלים קנו אונליין השנה' : 'of Israelis bought online this year'}</Text>
+          </View>
+          <View style={styles.statTile}>
+            <Text style={styles.statValue}>20</Text>
+            <Text style={styles.statLabel}>{isHe ? 'רכישות אונליין בממוצע לצרכן' : 'online purchases per average shopper'}</Text>
+          </View>
+          <View style={styles.statTileWide}>
+            <Text style={styles.statValue}>₪400-₪700</Text>
+            <Text style={styles.statLabel}>
+              {isHe
+                ? 'הערכת דמי משלוח שנתית אם משלמים ₪20-₪35 על כ-20 הזמנות'
+                : 'estimated yearly delivery fees at ₪20-₪35 across about 20 orders'}
+            </Text>
+          </View>
         </View>
       </View>
 
+      {isOnboarding ? (
+        <View style={styles.referralCard}>
+          <Text style={styles.sectionLabel}>{isHe ? 'לפני שמתחילים' : 'BEFORE WE START'}</Text>
+          <Text style={styles.referralTitle}>{isHe ? 'איפה שמעת עלינו?' : 'Where did you hear about us?'}</Text>
+          <View style={styles.referralGrid}>
+            {referralOptions.map((option) => {
+              const active = referralSource === option;
+              return (
+                <Pressable
+                  key={option}
+                  accessibilityRole="button"
+                  onPress={() => selectReferral(option)}
+                  style={[styles.referralPill, active && styles.referralPillActive]}
+                >
+                  <Text style={[styles.referralText, active && styles.referralTextActive]}>{option}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+      ) : null}
+
       <View style={styles.section}>
-        <Text style={styles.sectionLabel}>{isHe ? 'חמשת השלבים' : 'THE FIVE STEPS'}</Text>
+        <Text style={styles.sectionLabel}>{isHe ? 'השלבים שלך' : 'YOUR SETUP'}</Text>
         <View style={styles.stepsCard}>
-          {steps.map((step, i) => (
-            <View key={step.number}>
-              <View style={styles.stepRow}>
-                <View style={styles.stepLeft}>
-                  <StepDot number={step.number} active={i === 0} />
-                  {i < steps.length - 1 && <View style={styles.stepLine} />}
-                </View>
-                <View style={styles.stepBody}>
-                  <Text style={styles.stepTitle}>{step.title}</Text>
-                  <Text style={styles.stepBodyText}>{step.body}</Text>
-                  {i < steps.length - 1 && <View style={{ height: 20 }} />}
-                </View>
+          {STEPS[localeKey].map((step, index) => (
+            <View key={step[0]} style={styles.stepRow}>
+              <View style={styles.stepLeft}>
+                <StepDot value={step[0]} active={index === 0} />
+                {index < STEPS[localeKey].length - 1 ? <View style={styles.stepLine} /> : null}
+              </View>
+              <View style={styles.stepBody}>
+                <Text style={styles.stepTitle}>{step[1]}</Text>
+                <Text style={styles.stepBodyText}>{step[2]}</Text>
               </View>
             </View>
           ))}
         </View>
       </View>
+
+      <DemoVideoCard isHe={isHe} />
 
       <View style={styles.section}>
         <Text style={styles.sectionLabel}>{isHe ? 'למה שכנה' : 'WHY SHAKANA'}</Text>
         <View style={styles.whyGrid}>
-          {why.map((item) => (
-            <View key={item.icon} style={styles.whyCard}>
-              <View style={styles.whyIcon}>
-                {item.icon === 'ship' && <ShipIcon />}
-                {item.icon === 'shield' && <ShieldIcon />}
-                {item.icon === 'users' && <UsersIcon />}
-                {item.icon === 'leaf' && <LeafIcon />}
-              </View>
-              <Text style={styles.whyTitle}>{item.title}</Text>
-              <Text style={styles.whyBody}>{item.body}</Text>
+          {WHY[localeKey].map((item) => (
+            <View key={item[0]} style={styles.whyCard}>
+              <Text style={styles.whyTitle}>{item[0]}</Text>
+              <Text style={styles.whyBody}>{item[1]}</Text>
             </View>
           ))}
         </View>
       </View>
 
-      <View style={styles.section}>
-        <Text style={styles.sectionLabel}>{isHe ? 'שאלות נפוצות' : 'COMMON QUESTIONS'}</Text>
-        <View style={styles.faqList}>
-          {faq.map((item) => (
-            <View key={item.q} style={styles.faqCard}>
-              <Text style={styles.faqQ}>{item.q}</Text>
-              <Text style={styles.faqA}>{item.a}</Text>
-            </View>
-          ))}
-        </View>
+      <View style={styles.actions}>
+        <PrimaryBtn label={isHe ? 'התחל עכשיו' : 'Get started'} onPress={continueFlow} />
+        <SecondaryBtn
+          label={isHe ? 'צפה בסרטון ואז המשך' : 'Watch the explainer video first'}
+          onPress={() => setVideoNudge(true)}
+        />
+        {videoNudge ? (
+          <Text style={styles.videoNudge}>
+            {isHe
+              ? 'הסרטון נמצא מעל הכפתורים. אחרי הצפייה לחצו על התחלה.'
+              : 'The video is right above these buttons. After watching, tap Get started.'}
+          </Text>
+        ) : null}
       </View>
-
-      <Pressable onPress={goToLogin} style={styles.ctaBtn} accessibilityRole="button">
-        <Text style={styles.ctaBtnText}>{isHe ? 'בואו נתחיל' : "Let's get started"}</Text>
-      </Pressable>
 
       <View style={{ height: 40 }} />
     </ScrollView>
@@ -244,43 +259,53 @@ export default function HowItWorksScreen() {
 
 const styles = StyleSheet.create({
   scroll: { flex: 1, backgroundColor: colors.bg },
-  content: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 40 },
-
-  topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
-  skipText: { fontFamily: fontFamily.bodyBold, fontSize: 15, color: colors.mu },
-
-  hero: { gap: 8, marginBottom: 28 },
+  content: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 40, gap: 18 },
+  topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  continueText: { fontFamily: fontFamily.bodyBold, fontSize: 15, color: colors.tx },
+  hero: { gap: 10, paddingTop: 8 },
   kicker: { fontFamily: fontFamily.bodyBold, fontSize: 10, letterSpacing: 2.4, color: colors.acc, textTransform: 'uppercase' },
-  heroTitle: { fontFamily: fontFamily.display, fontSize: 36, color: colors.tx, lineHeight: 40 },
+  heroTitle: { fontFamily: fontFamily.display, fontSize: 38, color: colors.tx, lineHeight: 42 },
   heroSub: { fontFamily: fontFamily.body, fontSize: 15, color: colors.mu, lineHeight: 23 },
-  heroArt: { marginTop: 12, borderRadius: radii.xl, overflow: 'hidden' },
-
-  section: { gap: 12, marginBottom: 28 },
+  section: { gap: 12 },
   sectionLabel: { fontFamily: fontFamily.bodyBold, fontSize: 10, letterSpacing: 2, color: colors.mu, textTransform: 'uppercase' },
-
-  stepsCard: { backgroundColor: colors.s1, borderRadius: radii.xl, borderWidth: 1, borderColor: colors.br, padding: 20, ...shadow.card },
-  stepRow: { flexDirection: 'row', gap: 14 },
-  stepLeft: { alignItems: 'center', width: 32 },
-  stepDot: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.s2, borderWidth: 1.5, borderColor: colors.br, alignItems: 'center', justifyContent: 'center' },
-  stepDotActive: { backgroundColor: colors.acc, borderColor: colors.acc },
+  statsCard: { gap: 14, backgroundColor: colors.s1, borderRadius: 28, borderWidth: 1, borderColor: colors.br, padding: 18, ...shadow.card },
+  statsTitle: { fontFamily: fontFamily.bodyBold, fontSize: 18, color: colors.tx, lineHeight: 24 },
+  statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  statTile: { flex: 1, minWidth: 130, borderRadius: 20, backgroundColor: colors.s2, padding: 14, gap: 5 },
+  statTileWide: { width: '100%', borderRadius: 20, backgroundColor: colors.ink, padding: 16, gap: 5 },
+  statValue: { fontFamily: fontFamily.display, fontSize: 28, color: colors.tx, lineHeight: 32 },
+  statLabel: { fontFamily: fontFamily.body, fontSize: 12, color: colors.mu, lineHeight: 17 },
+  referralCard: { gap: 12, backgroundColor: colors.s1, borderRadius: 28, borderWidth: 1, borderColor: colors.br, padding: 18, ...shadow.card },
+  referralTitle: { fontFamily: fontFamily.display, fontSize: 24, color: colors.tx },
+  referralGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  referralPill: { borderRadius: radii.pill, borderWidth: 1, borderColor: colors.br, backgroundColor: colors.s2, paddingHorizontal: 14, paddingVertical: 10 },
+  referralPillActive: { backgroundColor: colors.ink, borderColor: colors.ink },
+  referralText: { fontFamily: fontFamily.bodyBold, fontSize: 13, color: colors.tx },
+  referralTextActive: { color: colors.white },
+  stepsCard: { backgroundColor: colors.s1, borderRadius: 28, borderWidth: 1, borderColor: colors.br, padding: 18, gap: 14, ...shadow.card },
+  stepRow: { flexDirection: 'row', gap: 12 },
+  stepLeft: { alignItems: 'center', width: 34 },
+  stepDot: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.s2, borderWidth: 1, borderColor: colors.br, alignItems: 'center', justifyContent: 'center' },
+  stepDotActive: { backgroundColor: colors.ink, borderColor: colors.ink },
   stepDotText: { fontFamily: fontFamily.bodyBold, fontSize: 13, color: colors.mu },
-  stepDotTextActive: { color: colors.s1 },
-  stepLine: { flex: 1, width: 1.5, backgroundColor: colors.br, marginTop: 4 },
-  stepBody: { flex: 1, paddingTop: 4 },
-  stepTitle: { fontFamily: fontFamily.bodyBold, fontSize: 15, color: colors.tx, marginBottom: 4 },
+  stepDotTextActive: { color: colors.white },
+  stepLine: { flex: 1, width: 1, backgroundColor: colors.br, marginTop: 5 },
+  stepBody: { flex: 1, gap: 4, paddingBottom: 10 },
+  stepTitle: { fontFamily: fontFamily.bodyBold, fontSize: 15, color: colors.tx },
   stepBodyText: { fontFamily: fontFamily.body, fontSize: 13, color: colors.mu, lineHeight: 20 },
-
-  whyGrid: { gap: 12 },
-  whyCard: { backgroundColor: colors.s1, borderRadius: radii.xl, borderWidth: 1, borderColor: colors.br, padding: 18, gap: 8, ...shadow.card },
-  whyIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.accLight, alignItems: 'center', justifyContent: 'center' },
+  videoCard: { gap: 14, backgroundColor: colors.s1, borderRadius: 28, borderWidth: 1, borderColor: colors.br, padding: 14, ...shadow.card },
+  videoHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  videoTitle: { marginTop: 4, fontFamily: fontFamily.bodyBold, fontSize: 17, color: colors.tx, lineHeight: 23 },
+  videoTime: { borderRadius: radii.pill, backgroundColor: colors.s2, paddingHorizontal: 10, paddingVertical: 7, fontFamily: fontFamily.bodyBold, fontSize: 11, color: colors.mu },
+  videoShell: { width: '100%', aspectRatio: 16 / 9, borderRadius: 22, overflow: 'hidden', backgroundColor: colors.s2, borderWidth: 1, borderColor: colors.br },
+  webVideo: { width: '100%', height: '100%', display: 'block', objectFit: 'cover', backgroundColor: '#FFFFFF' } as never,
+  nativeVideoFallback: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
+  nativeVideoTitle: { fontFamily: fontFamily.display, fontSize: 24, color: colors.tx, textAlign: 'center' },
+  nativeVideoBody: { marginTop: 8, fontFamily: fontFamily.body, fontSize: 14, color: colors.mu, textAlign: 'center', lineHeight: 20 },
+  whyGrid: { gap: 10 },
+  whyCard: { backgroundColor: colors.s1, borderRadius: 22, borderWidth: 1, borderColor: colors.br, padding: 16, gap: 6 },
   whyTitle: { fontFamily: fontFamily.bodyBold, fontSize: 15, color: colors.tx },
   whyBody: { fontFamily: fontFamily.body, fontSize: 13, color: colors.mu, lineHeight: 20 },
-
-  faqList: { gap: 10 },
-  faqCard: { backgroundColor: colors.s1, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.br, padding: 16, gap: 6 },
-  faqQ: { fontFamily: fontFamily.bodyBold, fontSize: 14, color: colors.tx },
-  faqA: { fontFamily: fontFamily.body, fontSize: 13, color: colors.mu, lineHeight: 20 },
-
-  ctaBtn: { backgroundColor: colors.acc, borderRadius: radii.pill, minHeight: 54, alignItems: 'center', justifyContent: 'center', ...shadow.cta },
-  ctaBtnText: { fontFamily: fontFamily.bodyBold, fontSize: 16, color: colors.s1 },
+  actions: { gap: 10 },
+  videoNudge: { fontFamily: fontFamily.bodyBold, fontSize: 12, color: colors.mu, textAlign: 'center', lineHeight: 18 },
 });

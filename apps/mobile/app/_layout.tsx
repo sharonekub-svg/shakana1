@@ -250,7 +250,7 @@ function RootLayoutInner() {
       if (!inAuth || secondSegment !== 'address') {
         replaceFromGuard('/(auth)/address');
       }
-    } else if (session && profileComplete && profileAddressComplete && inAuth) {
+    } else if (session && profileComplete && profileAddressComplete && inAuth && secondSegment !== 'success') {
       void consumePendingInvite().then((pending) => {
         const nextRoute = pending
           ? /^\d{4}$/.test(pending)
