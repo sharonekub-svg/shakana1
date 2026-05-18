@@ -88,6 +88,12 @@ if (fs.existsSync(demoSourcePath)) {
   fs.copyFileSync(demoSourcePath, demoOutputPath);
 }
 
+const homeSourcePath = path.join(__dirname, '..', 'web', 'home.html');
+const homeOutputPath = path.join(__dirname, '..', 'dist', 'home.html');
+if (fs.existsSync(homeSourcePath)) {
+  fs.copyFileSync(homeSourcePath, homeOutputPath);
+}
+
 const storySourcePath = path.join(__dirname, '..', 'web', 'shakana-story.html');
 const storyOutputPath = path.join(__dirname, '..', 'dist', 'shakana-story.html');
 if (fs.existsSync(storySourcePath)) {
