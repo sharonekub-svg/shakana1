@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
@@ -21,6 +21,7 @@ export default function JoinByToken() {
   const snapshotDemoOrder = useMemo(() => readSharedDemoOrderSnapshot(demo), [demo]);
   const [remoteDemoOrder, setRemoteDemoOrder] = useState<typeof snapshotDemoOrder | undefined>(undefined);
   const demoOrder = remoteDemoOrder ?? snapshotDemoOrder ?? null;
+  const handledTokenRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!token) return;
@@ -43,20 +44,26 @@ export default function JoinByToken() {
   useEffect(() => {
     (async () => {
       if (!token) return;
+      const tokenValue = String(token);
+      const sessionKey = session?.user.id ?? 'guest';
+      if (!demoOrder && !snapshotDemoOrder && remoteDemoOrder === undefined) return;
+      const orderKey = demoOrder?.id ?? 'missing';
+      const handlingKey = `${tokenValue}:${sessionKey}:${orderKey}`;
+      if (handledTokenRef.current === handlingKey) return;
+      handledTokenRef.current = handlingKey;
       if (demoOrder) {
         restoreSharedOrder(demoOrder);
-        await stashPendingInvite(String(token));
-        router.replace(session ? (`/user?join=${String(token)}` as any) : '/login');
+        await stashPendingInvite(tokenValue);
+        router.replace(session ? (`/user?join=${tokenValue}` as any) : '/login');
         return;
       }
-      if (!snapshotDemoOrder && remoteDemoOrder === undefined) return;
       if (!session) {
-        await stashPendingInvite(String(token));
+        await stashPendingInvite(tokenValue);
         router.replace('/login');
         return;
       }
       try {
-        const res = await claim.mutateAsync(String(token));
+        const res = await claim.mutateAsync(tokenValue);
         router.replace(`/order/${res.orderId}`);
       } catch (e) {
         pushToast(e instanceof Error ? e.message : 'This invite link is no longer valid.', 'error');
@@ -64,7 +71,7 @@ export default function JoinByToken() {
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [demoOrder, remoteDemoOrder, restoreSharedOrder, token, session, router, claim, pushToast]);
+  }, [demoOrder, remoteDemoOrder, restoreSharedOrder, token, session?.user.id]);
 
   return (
     <ScreenBase style={{ alignItems: 'center', justifyContent: 'center', gap: 16 }}>

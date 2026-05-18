@@ -504,9 +504,9 @@ export default function DemoUserScreen() {
     return {
       id: session?.user.id ?? 'user-a',
       name: fullName,
-      joinedAt: Date.now(),
+      joinedAt: session?.user.created_at ? new Date(session.user.created_at).getTime() : 0,
     };
-  }, [session?.user.id, session?.user.user_metadata]);
+  }, [session?.user.created_at, session?.user.id, session?.user.user_metadata]);
 
   const profileBuildingAddress = useMemo(() => formatProfileBuildingAddress(profile), [profile]);
   const profileBuildingKey = useMemo(
@@ -515,11 +515,11 @@ export default function DemoUserScreen() {
   );
 
   useEffect(() => {
-    if (!session?.user || profile === null) return;
+    if (!session?.user.id || profile === null) return;
     if (!profile?.city?.trim() || !profile?.street?.trim() || !profile?.building?.trim()) {
       router.replace('/(auth)/address');
     }
-  }, [profile, router, session?.user]);
+  }, [profile, router, session?.user.id]);
 
   const visibleOrders = useMemo(
     () => getVisibleOrdersForParticipant(orders, accountParticipant.id, profileBuildingAddress),
@@ -540,11 +540,24 @@ export default function DemoUserScreen() {
   }, [visibleOrJoinedOrders]);
 
   useEffect(() => {
-    if (joinedOrder && !joinedOrder.participants.some((participant) => participant.id === activeParticipantId)) {
+    if (!joinedOrder) return;
+    selectBrand(joinedOrder.brand);
+    if (!joinedOrder.participants.some((participant) => participant.id === accountParticipant.id)) {
       joinParticipant(joinedOrder.id, accountParticipant);
-      selectBrand(joinedOrder.brand);
+      return;
     }
-  }, [accountParticipant, activeParticipantId, joinedOrder, joinParticipant, selectBrand]);
+    setActiveParticipant(accountParticipant.id);
+  }, [
+    accountParticipant.id,
+    accountParticipant.name,
+    accountParticipant.joinedAt,
+    joinedOrder?.brand,
+    joinedOrder?.id,
+    joinedOrder?.participants,
+    joinParticipant,
+    selectBrand,
+    setActiveParticipant,
+  ]);
 
   useEffect(() => {
     if (!profileBuildingKey) return;
@@ -695,7 +708,15 @@ export default function DemoUserScreen() {
   useEffect(() => {
     if (!session?.user.id || !order || order.createdBy !== 'user-a') return;
     claimOrderFounder(order.id, accountParticipant);
-  }, [accountParticipant, claimOrderFounder, order?.createdBy, order?.id, session?.user.id]);
+  }, [
+    accountParticipant.id,
+    accountParticipant.name,
+    accountParticipant.joinedAt,
+    claimOrderFounder,
+    order?.createdBy,
+    order?.id,
+    session?.user.id,
+  ]);
 
   useEffect(() => {
     const value = addressQuery.trim();

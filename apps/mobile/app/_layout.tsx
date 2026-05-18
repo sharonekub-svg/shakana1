@@ -337,7 +337,7 @@ function RootLayoutInner() {
   useEffect(() => {
     const id = menuCtrl.progress.addListener(({ value }) => {
       const isOpen = value > 0.05;
-      setMenuOpen(isOpen);
+      setMenuOpen((current) => (current === isOpen ? current : isOpen));
       menuOpenRef.current = isOpen;
     });
     return () => menuCtrl.progress.removeListener(id);
