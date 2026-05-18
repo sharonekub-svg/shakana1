@@ -327,56 +327,54 @@ function RootLayoutInner() {
 
   const menuCtrl = useRef(createSwipeMenuController()).current;
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuOpenRef = useRef(false);
 
   useEffect(() => {
-    const id = menuCtrl.progress.addListener(({ value }) => setMenuOpen(value > 0.05));
+    const id = menuCtrl.progress.addListener(({ value }) => {
+      const isOpen = value > 0.05;
+      setMenuOpen(isOpen);
+      menuOpenRef.current = isOpen;
+    });
     return () => menuCtrl.progress.removeListener(id);
   }, [menuCtrl]);
 
-  const contentScale = menuCtrl.progress.interpolate({
-    inputRange: [0, 1],
-    outputRange: [1, 0.88],
-    extrapolate: 'clamp',
-  });
-  const contentTranslateX = menuCtrl.progress.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0, SCREEN_W * 0.6],
-    extrapolate: 'clamp',
-  });
-  const contentTranslateY = menuCtrl.progress.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0, 28],
-    extrapolate: 'clamp',
-  });
-  const contentBorderRadius = menuCtrl.progress.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0, 22],
-    extrapolate: 'clamp',
-  });
+  const swipePan = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, g) => {
+        if (menuOpenRef.current) return g.dx < -20;
+        return g.dx > 30 && Math.abs(g.dy) < 60 && g.moveX < 50;
+      },
+      onPanResponderRelease: (_, g) => {
+        if (menuOpenRef.current) {
+          if (g.dx < -40) menuCtrl.close();
+        } else {
+          if (g.dx > 60) menuCtrl.open();
+        }
+      },
+    }),
+  ).current;
+
+  const DRIVER = Platform.OS !== 'web';
+  const contentScale = menuCtrl.progress.interpolate({ inputRange: [0, 1], outputRange: [1, 0.88], extrapolate: 'clamp' });
+  const contentTranslateX = menuCtrl.progress.interpolate({ inputRange: [0, 1], outputRange: [0, SCREEN_W * 0.6], extrapolate: 'clamp' });
+  const contentTranslateY = menuCtrl.progress.interpolate({ inputRange: [0, 1], outputRange: [0, 28], extrapolate: 'clamp' });
+  const contentBorderRadius = menuCtrl.progress.interpolate({ inputRange: [0, 1], outputRange: [0, 22], extrapolate: 'clamp' });
 
   return (
     <SwipeMenuContext.Provider value={menuCtrl}>
-      <View style={styles.container}>
+      <View style={styles.container} {...swipePan.panHandlers}>
         <StatusBar style={menuOpen ? 'light' : 'dark'} />
 
-        {/* Dark background revealed as content scales back */}
         <View style={StyleSheet.absoluteFill} pointerEvents="none">
           <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#0D0D0F', opacity: menuCtrl.progress }]} />
         </View>
 
-        {/* Main content — scales back when menu opens */}
         <Animated.View
           style={[
             styles.contentWrap,
-            {
-              transform: [
-                { scale: contentScale },
-                { translateX: contentTranslateX },
-                { translateY: contentTranslateY },
-              ],
-              borderRadius: contentBorderRadius,
-              overflow: 'hidden',
-            },
+            DRIVER
+              ? { transform: [{ scale: contentScale }, { translateX: contentTranslateX }, { translateY: contentTranslateY }], borderRadius: contentBorderRadius, overflow: 'hidden' }
+              : { transform: [{ scale: contentScale }], borderRadius: contentBorderRadius, overflow: 'hidden' },
           ]}
         >
           <Stack
@@ -401,10 +399,7 @@ function RootLayoutInner() {
           {showSplash ? <View pointerEvents="none" style={styles.splashOverlay} /> : null}
         </Animated.View>
 
-        {/* Swipe menu overlay — sits above everything */}
         <SwipeMenu visible={menuOpen} />
-
-        {/* Hamburger — only on main app screens */}
         {showMenu ? <MenuBtn /> : null}
 
         <FloatingLanguageButton visible={navReady && topSegment !== 'auth-callback'} />

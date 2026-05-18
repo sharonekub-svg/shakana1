@@ -1,17 +1,17 @@
 import { Tabs, useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Svg, { Circle, Line, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Path, Rect, Line } from 'react-native-svg';
 
-import { colors, radii, shadow } from '@/theme/tokens';
+import { colors, shadow } from '@/theme/tokens';
 import { fontFamily } from '@/theme/fonts';
-import { useLocale, type Language } from '@/i18n/locale';
+import { useLocale } from '@/i18n/locale';
 
 type IconProps = { color: string; active: boolean };
-const strokeWidth = (active: boolean) => (active ? 2.2 : 1.7);
+const sw = (active: boolean) => (active ? 2.2 : 1.7);
 
 function HomeIcon({ color, active }: IconProps) {
   return (
-    <Svg width={21} height={21} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth(active)} strokeLinecap="round" strokeLinejoin="round">
+    <Svg width={21} height={21} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={sw(active)} strokeLinecap="round" strokeLinejoin="round">
       <Path d="M3 11l9-7 9 7" />
       <Path d="M5 10v10h14V10" />
       <Path d="M9 20v-6h6v6" />
@@ -21,7 +21,7 @@ function HomeIcon({ color, active }: IconProps) {
 
 function OrdersIcon({ color, active }: IconProps) {
   return (
-    <Svg width={21} height={21} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth(active)} strokeLinecap="round" strokeLinejoin="round">
+    <Svg width={21} height={21} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={sw(active)} strokeLinecap="round" strokeLinejoin="round">
       <Rect x={3} y={4} width={18} height={16} rx={4} />
       <Line x1={7} y1={9} x2={17} y2={9} />
       <Line x1={7} y1={13} x2={13} y2={13} />
@@ -30,9 +30,20 @@ function OrdersIcon({ color, active }: IconProps) {
   );
 }
 
+function StoreIcon({ color, active }: IconProps) {
+  return (
+    <Svg width={21} height={21} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={sw(active)} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M3 9l1-5h16l1 5" />
+      <Path d="M3 9a2 2 0 002 2 2 2 0 002-2 2 2 0 002 2 2 2 0 002-2 2 2 0 002 2 2 2 0 002-2" />
+      <Path d="M5 20h14V11" />
+      <Path d="M10 20v-5h4v5" />
+    </Svg>
+  );
+}
+
 function ProfileIcon({ color, active }: IconProps) {
   return (
-    <Svg width={21} height={21} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth(active)} strokeLinecap="round" strokeLinejoin="round">
+    <Svg width={21} height={21} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={sw(active)} strokeLinecap="round" strokeLinejoin="round">
       <Path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
       <Circle cx={12} cy={7} r={4} />
     </Svg>
@@ -40,14 +51,9 @@ function ProfileIcon({ color, active }: IconProps) {
 }
 
 export default function TabsLayout() {
-  const { language, setLanguage, t } = useLocale();
+  const { language, t } = useLocale();
   const router = useRouter();
-  const mainRoutes = new Set(['building', 'orders', 'account', 'language']);
-
-  const selectLanguage = (nextLanguage: Language) => {
-    if (nextLanguage === language) return;
-    void setLanguage(nextLanguage);
-  };
+  const mainRoutes = new Set(['building', 'orders', 'merchant', 'account', 'language']);
 
   return (
     <Tabs
@@ -60,7 +66,7 @@ export default function TabsLayout() {
         tabBarStyle: {
           borderTopColor: colors.br,
           borderTopWidth: 1,
-          backgroundColor: 'rgba(247,245,240,0.98)',
+          backgroundColor: 'rgba(255,255,255,0.98)',
           paddingTop: 6,
           paddingBottom: 8,
           height: 76,
@@ -72,11 +78,12 @@ export default function TabsLayout() {
         tabBarIcon: ({ color, focused }) => {
           if (route.name === 'building') return <HomeIcon color={color} active={focused} />;
           if (route.name === 'orders') return <OrdersIcon color={color} active={focused} />;
+          if (route.name === 'merchant') return <StoreIcon color={color} active={focused} />;
           return <ProfileIcon color={color} active={focused} />;
         },
       })}
     >
-      <Tabs.Screen name="building" options={{ title: t('tabs.home.title') }} />
+      <Tabs.Screen name="building" options={{ title: language === 'he' ? 'בית' : 'Home' }} />
       <Tabs.Screen name="orders" options={{ title: t('tabs.orders.title') }} />
       <Tabs.Screen
         name="language"
@@ -96,6 +103,7 @@ export default function TabsLayout() {
           ),
         }}
       />
+      <Tabs.Screen name="merchant" options={{ title: language === 'he' ? 'חנות' : 'Store' }} />
       <Tabs.Screen name="account" options={{ title: t('tabs.profile.title') }} />
     </Tabs>
   );
@@ -124,47 +132,5 @@ const styles = StyleSheet.create({
     fontSize: 28,
     fontFamily: fontFamily.bodyBold,
     lineHeight: 32,
-  },
-  languageSlot: {
-    flex: 1,
-    minWidth: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 3,
-    paddingHorizontal: 2,
-    paddingTop: 3,
-  },
-  languagePill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderRadius: radii.pill,
-    borderWidth: 1,
-    borderColor: colors.br,
-    backgroundColor: colors.s1,
-    padding: 1,
-  },
-  languageOption: {
-    minWidth: 28,
-    minHeight: 24,
-    borderRadius: radii.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 5,
-  },
-  languageOptionActive: {
-    backgroundColor: colors.tx,
-  },
-  languageText: {
-    color: colors.mu,
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 9,
-  },
-  languageTextActive: {
-    color: colors.white,
-  },
-  languageLabel: {
-    color: colors.mu2,
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 9,
   },
 });

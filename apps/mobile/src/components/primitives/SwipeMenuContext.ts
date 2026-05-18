@@ -1,5 +1,5 @@
-import { createContext, useContext, useCallback, useRef } from 'react';
-import { Animated } from 'react-native';
+import { createContext, useContext } from 'react';
+import { Animated, Platform } from 'react-native';
 
 type SwipeMenuContextType = {
   progress: Animated.Value;
@@ -11,15 +11,11 @@ export const SwipeMenuContext = createContext<SwipeMenuContextType | null>(null)
 
 export function useSwipeMenu() {
   const ctx = useContext(SwipeMenuContext);
-  if (!ctx) throw new Error('useSwipeMenu must be inside SwipeMenuProvider');
+  if (!ctx) throw new Error('useSwipeMenu must be inside SwipeMenuContext.Provider');
   return ctx;
 }
 
-export function useSwipeMenuProgress() {
-  const ctx = useContext(SwipeMenuContext);
-  if (!ctx) return new Animated.Value(0);
-  return ctx.progress;
-}
+const DRIVER = Platform.OS !== 'web';
 
 export function createSwipeMenuController() {
   const progress = new Animated.Value(0);
@@ -27,7 +23,7 @@ export function createSwipeMenuController() {
   function open() {
     Animated.spring(progress, {
       toValue: 1,
-      useNativeDriver: true,
+      useNativeDriver: DRIVER,
       mass: 0.6,
       stiffness: 200,
       damping: 22,
@@ -37,7 +33,7 @@ export function createSwipeMenuController() {
   function close() {
     Animated.spring(progress, {
       toValue: 0,
-      useNativeDriver: true,
+      useNativeDriver: DRIVER,
       mass: 0.6,
       stiffness: 260,
       damping: 28,

@@ -200,7 +200,7 @@ const styles = StyleSheet.create({
   },
   menuBtn: {
     position: 'absolute',
-    right: 16,
+    left: 16,
     bottom: Platform.OS === 'web' ? 22 : 20,
     zIndex: 52,
     width: 52,
