@@ -100,19 +100,21 @@ export default function PayWeb() {
     if (!env.stripePublishableKey) return null;
     return loadStripe(env.stripePublishableKey);
   }, []);
-
-  const stripeOptions = useMemo(() => ({
-    clientSecret,
-    appearance: {
-      theme: 'stripe' as const,
-      variables: {
-        colorPrimary: colors.acc,
-        colorText: colors.tx,
-        borderRadius: `${radii.sm}px`,
-        fontFamily: 'Rubik, sans-serif',
+  const stripeOptions = useMemo(
+    () => ({
+      clientSecret,
+      appearance: {
+        theme: 'stripe' as const,
+        variables: {
+          colorPrimary: colors.acc,
+          colorText: colors.tx,
+          borderRadius: `${radii.sm}px`,
+          fontFamily: 'Rubik, sans-serif',
+        },
       },
-    },
-  }), [clientSecret]);
+    }),
+    [clientSecret],
+  );
 
   useEffect(() => {
     if (!orderId || !order || !me || clientSecret || loadingIntent) return;

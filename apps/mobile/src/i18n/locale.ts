@@ -1,3 +1,4 @@
+import { useCallback, useMemo } from 'react';
 import { I18nManager, Platform } from 'react-native';
 import * as Updates from 'expo-updates';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -670,10 +671,18 @@ export function isRtl(language: Language): boolean {
 export function useLocale() {
   const language = useLocaleStore((s) => s.language);
   const setLanguage = useLocaleStore((s) => s.setLanguage);
-  return {
-    language,
-    setLanguage,
-    isRtl: isRtl(language),
-    t: (key: KeyPath, vars?: Record<string, string | number>) => t(language, key, vars),
-  };
+  const translate = useCallback(
+    (key: KeyPath, vars?: Record<string, string | number>) => t(language, key, vars),
+    [language],
+  );
+
+  return useMemo(
+    () => ({
+      language,
+      setLanguage,
+      isRtl: isRtl(language),
+      t: translate,
+    }),
+    [language, setLanguage, translate],
+  );
 }

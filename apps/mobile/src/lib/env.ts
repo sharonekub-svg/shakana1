@@ -7,10 +7,12 @@ const required = (name: string, value: string | undefined): string => {
   return value;
 };
 
+const optional = (value: string | undefined): string => value ?? '';
+
 export const env = {
   supabaseUrl: required('EXPO_PUBLIC_SUPABASE_URL', process.env.EXPO_PUBLIC_SUPABASE_URL),
   supabaseAnonKey: required('EXPO_PUBLIC_SUPABASE_ANON_KEY', process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY),
-  stripePublishableKey: required('EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY', process.env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY),
+  stripePublishableKey: optional(process.env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY),
   stripeMerchantId: process.env.EXPO_PUBLIC_STRIPE_MERCHANT_ID ?? 'merchant.app.shakana',
   sentryDsn: process.env.EXPO_PUBLIC_SENTRY_DSN ?? '',
   posthogKey: process.env.EXPO_PUBLIC_POSTHOG_KEY ?? '',
