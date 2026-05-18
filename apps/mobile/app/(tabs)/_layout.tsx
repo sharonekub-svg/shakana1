@@ -68,52 +68,86 @@ function HowItWorksIcon({ color, active }: IconProps) {
   );
 }
 
+function StoreTabIcon({ color, focused }: { color: string; focused: boolean }) {
+  return <StoreIcon color={color} active={focused} />;
+}
+function LoginTabIcon({ color, focused }: { color: string; focused: boolean }) {
+  return <LoginIcon color={color} active={focused} />;
+}
+function ProfileTabIcon({ color, focused }: { color: string; focused: boolean }) {
+  return <ProfileIcon color={color} active={focused} />;
+}
+function HowItWorksTabIcon({ color, focused }: { color: string; focused: boolean }) {
+  return <HowItWorksIcon color={color} active={focused} />;
+}
+
+const SHARED_SCREEN_OPTIONS = {
+  headerShown: false,
+  tabBarActiveTintColor: colors.tx,
+  tabBarInactiveTintColor: colors.mu2,
+  tabBarLabelStyle: { fontFamily: fontFamily.bodyBold, fontSize: 9 },
+  tabBarItemStyle: { flex: 1, minWidth: 0, paddingTop: 3 },
+  tabBarStyle: {
+    borderTopColor: colors.br,
+    borderTopWidth: 1,
+    backgroundColor: 'rgba(255,255,255,0.98)',
+    paddingTop: 6,
+    paddingBottom: 8,
+    height: 76,
+    flexDirection: 'row' as const,
+    ...shadow.card,
+  },
+  tabBarHideOnKeyboard: true,
+};
+
+const HIDDEN_SCREEN_OPTIONS = { ...SHARED_SCREEN_OPTIONS, tabBarButton: renderNull };
+
 export default function TabsLayout() {
   const { language, t } = useLocale();
-  const mainRoutes = new Set(['merchant', 'login', 'language', 'account', 'hiw']);
 
   return (
-    <Tabs
-      screenOptions={({ route }) => ({
-        headerShown: false,
-        tabBarActiveTintColor: colors.tx,
-        tabBarInactiveTintColor: colors.mu2,
-        tabBarLabelStyle: { fontFamily: fontFamily.bodyBold, fontSize: 9 },
-        tabBarItemStyle: { flex: 1, minWidth: 0, paddingTop: 3 },
-        tabBarStyle: {
-          borderTopColor: colors.br,
-          borderTopWidth: 1,
-          backgroundColor: 'rgba(255,255,255,0.98)',
-          paddingTop: 6,
-          paddingBottom: 8,
-          height: 76,
-          flexDirection: 'row',
-          ...shadow.card,
-        },
-        tabBarHideOnKeyboard: true,
-        tabBarButton: mainRoutes.has(route.name) ? undefined : renderNull,
-        tabBarIcon: ({ color, focused }) => {
-          if (route.name === 'merchant') return <StoreIcon color={color} active={focused} />;
-          if (route.name === 'login') return <LoginIcon color={color} active={focused} />;
-          if (route.name === 'account') return <ProfileIcon color={color} active={focused} />;
-          if (route.name === 'hiw') return <HowItWorksIcon color={color} active={focused} />;
-          return null;
-        },
-      })}
-    >
+    <Tabs screenOptions={SHARED_SCREEN_OPTIONS}>
       {/* hidden screens */}
-      <Tabs.Screen name="building" />
-      <Tabs.Screen name="orders" />
+      <Tabs.Screen name="building" options={HIDDEN_SCREEN_OPTIONS} />
+      <Tabs.Screen name="orders" options={HIDDEN_SCREEN_OPTIONS} />
 
       {/* visible tabs */}
-      <Tabs.Screen name="merchant" options={{ title: language === 'he' ? 'חנות' : 'Store' }} />
-      <Tabs.Screen name="login" options={{ title: language === 'he' ? 'כניסה' : 'Login' }} />
+      <Tabs.Screen
+        name="merchant"
+        options={{
+          ...SHARED_SCREEN_OPTIONS,
+          title: language === 'he' ? 'חנות' : 'Store',
+          tabBarIcon: StoreTabIcon,
+        }}
+      />
+      <Tabs.Screen
+        name="login"
+        options={{
+          ...SHARED_SCREEN_OPTIONS,
+          title: language === 'he' ? 'כניסה' : 'Login',
+          tabBarIcon: LoginTabIcon,
+        }}
+      />
       <Tabs.Screen
         name="language"
-        options={{ title: '', tabBarButton: NewOrderTabButton }}
+        options={{ ...SHARED_SCREEN_OPTIONS, title: '', tabBarButton: NewOrderTabButton }}
       />
-      <Tabs.Screen name="account" options={{ title: t('tabs.profile.title') }} />
-      <Tabs.Screen name="hiw" options={{ title: language === 'he' ? 'איך זה עובד' : 'How it works' }} />
+      <Tabs.Screen
+        name="account"
+        options={{
+          ...SHARED_SCREEN_OPTIONS,
+          title: t('tabs.profile.title'),
+          tabBarIcon: ProfileTabIcon,
+        }}
+      />
+      <Tabs.Screen
+        name="hiw"
+        options={{
+          ...SHARED_SCREEN_OPTIONS,
+          title: language === 'he' ? 'איך זה עובד' : 'How it works',
+          tabBarIcon: HowItWorksTabIcon,
+        }}
+      />
     </Tabs>
   );
 }
