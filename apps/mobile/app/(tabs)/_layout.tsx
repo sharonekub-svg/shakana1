@@ -11,6 +11,23 @@ const sw = (active: boolean) => (active ? 2.2 : 1.7);
 
 const renderNull = () => null;
 
+function NewOrderTabButton() {
+  const router = useRouter();
+  const { language } = useLocale();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={language === 'he' ? 'הזמנה חדשה' : 'New order'}
+      onPress={() => router.push('/new-order')}
+      style={styles.plusSlot}
+    >
+      <View style={styles.plusBtn}>
+        <Text style={styles.plusBtnText}>+</Text>
+      </View>
+    </Pressable>
+  );
+}
+
 function StoreIcon({ color, active }: IconProps) {
   return (
     <Svg width={21} height={21} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={sw(active)} strokeLinecap="round" strokeLinejoin="round">
@@ -53,7 +70,6 @@ function HowItWorksIcon({ color, active }: IconProps) {
 
 export default function TabsLayout() {
   const { language, t } = useLocale();
-  const router = useRouter();
   const mainRoutes = new Set(['merchant', 'login', 'language', 'account', 'hiw']);
 
   return (
@@ -94,21 +110,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="login" options={{ title: language === 'he' ? 'כניסה' : 'Login' }} />
       <Tabs.Screen
         name="language"
-        options={{
-          title: '',
-          tabBarButton: () => (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={language === 'he' ? 'הזמנה חדשה' : 'New order'}
-              onPress={() => router.push('/new-order')}
-              style={styles.plusSlot}
-            >
-              <View style={styles.plusBtn}>
-                <Text style={styles.plusBtnText}>+</Text>
-              </View>
-            </Pressable>
-          ),
-        }}
+        options={{ title: '', tabBarButton: NewOrderTabButton }}
       />
       <Tabs.Screen name="account" options={{ title: t('tabs.profile.title') }} />
       <Tabs.Screen name="hiw" options={{ title: language === 'he' ? 'איך זה עובד' : 'How it works' }} />
