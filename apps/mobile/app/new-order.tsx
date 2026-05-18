@@ -7,7 +7,6 @@ import { BrandPill, demoStyles } from '@/components/demo/DemoPrimitives';
 import { demoStores, type DemoBrandId } from '@/demo/catalog';
 import {
   buildSharedDemoInviteLink,
-  type DemoOrder,
   type DemoParticipant,
   initDemoCommerceSync,
   useDemoCommerceStore,
@@ -49,9 +48,9 @@ const FALLBACK_ADDRESSES = [
   'HaNassi 45, Haifa',
 ];
 
-type StepKey = 'address' | 'store' | 'name' | 'draft' | 'launched';
-const STEP_KEYS: StepKey[] = ['address', 'store', 'name', 'draft', 'launched'];
-const QUESTION_STEPS: StepKey[] = ['address', 'store', 'name'];
+type StepKey = 'yourname' | 'store' | 'address' | 'orderName' | 'launched';
+const STEP_KEYS: StepKey[] = ['yourname', 'store', 'address', 'orderName', 'launched'];
+const QUESTION_STEPS: StepKey[] = ['yourname', 'store', 'address', 'orderName'];
 
 function hasAddressNumber(value: string) {
   return /\d+[֐-׿A-Za-z]?/.test(value);
@@ -83,7 +82,7 @@ function unique(values: string[]) {
 function fallbackAddressSuggestions(value: string) {
   const query = value.trim().toLowerCase();
   if (query.length < 2) return [];
-  return FALLBACK_ADDRESSES.filter((address) => address.toLowerCase().includes(query)).slice(0, 5);
+  return FALLBACK_ADDRESSES.filter((a) => a.toLowerCase().includes(query)).slice(0, 5);
 }
 
 function buildInviteMessage(orderName: string, storeName: string, tLabel: string, link: string, inviteCode: string, isHe: boolean) {
@@ -111,14 +110,15 @@ export default function NewOrderScreen() {
 
   const initialBrand = params.brand === 'hm' || params.brand === 'zara' || params.brand === 'amazon' ? params.brand : null;
   const metadata = session?.user.user_metadata as Record<string, unknown> | undefined;
-  const defaultLeaderName =
+  const authName =
     (typeof metadata?.full_name === 'string' && metadata.full_name.trim()) ||
     (typeof metadata?.name === 'string' && metadata.name.trim()) ||
-    'Sharone Kubovsky';
+    '';
 
   const [stepIndex, setStepIndex] = useState(0);
-  const [address, setAddress] = useState('');
+  const [leaderName, setLeaderName] = useState(authName);
   const [brand, setBrand] = useState<DemoBrandId | null>(initialBrand);
+  const [address, setAddress] = useState('');
   const [orderName, setOrderName] = useState('');
   const [timerValue, setTimerValue] = useState<number>(24);
   const [timerUnit, setTimerUnit] = useState<TimerUnit>('hours');
@@ -130,15 +130,16 @@ export default function NewOrderScreen() {
   const selectedStore = brand ? demoStores[brand] : null;
   const storeName = selectedStore?.name ?? demoStores.amazon.name;
   const displayName = orderName.trim() || storeName;
-  const createdOrder = createdOrderId ? orders.find((order) => order.id === createdOrderId) ?? null : null;
+  const createdOrder = createdOrderId ? orders.find((o) => o.id === createdOrderId) ?? null : null;
   const inviteLink = createdOrder ? buildSharedDemoInviteLink(createdOrder) : '';
   const completeAddress = isCompleteDeliveryAddress(address);
-  const nameValid = orderName.trim().length >= 2;
+  const leaderNameValid = leaderName.trim().length >= 2;
+  const orderNameValid = orderName.trim().length >= 2;
 
   const stepLabels: Record<StepKey, string> = useMemo(
     () => isHe
-      ? { address: 'כתובת', store: 'חנות', name: 'שם', draft: 'טיוטה', launched: 'פעיל' }
-      : { address: 'Address', store: 'Store', name: 'Name', draft: 'Draft', launched: 'Live' },
+      ? { yourname: 'שמך', store: 'חנות', address: 'כתובת', orderName: 'שם', launched: 'פעיל' }
+      : { yourname: 'Your name', store: 'Store', address: 'Address', orderName: 'Name', launched: 'Live' },
     [isHe],
   );
 
@@ -173,11 +174,11 @@ export default function NewOrderScreen() {
 
   const participant: DemoParticipant = useMemo(() => ({
     id: session?.user.id ?? 'user-a',
-    name: defaultLeaderName,
+    name: leaderName.trim() || 'Anonymous',
     joinedAt: Date.now(),
-  }), [defaultLeaderName, session?.user.id]);
+  }), [leaderName, session?.user.id]);
 
-  const ensureOrderCreated = () => {
+  const launchOrder = () => {
     if (createdOrderId) return createdOrderId;
     const nextBrand = brand ?? 'amazon';
     const orderId = createNewOrder(nextBrand, participant, timerToMinutes(timerValue, timerUnit));
@@ -188,6 +189,12 @@ export default function NewOrderScreen() {
     return orderId;
   };
 
+  const handleWhatsApp = () => {
+    if (!createdOrder) return;
+    const msg = buildInviteMessage(displayName, storeName, timerLabel(timerValue, timerUnit, isHe), inviteLink, createdOrder.inviteCode, isHe);
+    Linking.openURL(`whatsapp://send?text=${encodeURIComponent(msg)}`).catch(() => {});
+  };
+
   const handleCopy = async () => {
     if (!createdOrder) return;
     const msg = buildInviteMessage(displayName, storeName, timerLabel(timerValue, timerUnit, isHe), inviteLink, createdOrder.inviteCode, isHe);
@@ -196,32 +203,23 @@ export default function NewOrderScreen() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleWhatsApp = () => {
-    if (!createdOrder) return;
-    const msg = buildInviteMessage(displayName, storeName, timerLabel(timerValue, timerUnit, isHe), inviteLink, createdOrder.inviteCode, isHe);
-    Linking.openURL(`whatsapp://send?text=${encodeURIComponent(msg)}`).catch(() => {});
+  const handleGoToOrder = () => {
+    if (brand) selectBrand(brand);
+    router.replace('/user');
   };
 
   const currentStepValid =
-    currentStep === 'address' ? completeAddress :
-    currentStep === 'store'   ? brand !== null :
-    currentStep === 'name'    ? nameValid :
+    currentStep === 'yourname'  ? leaderNameValid :
+    currentStep === 'store'     ? brand !== null :
+    currentStep === 'address'   ? completeAddress :
+    currentStep === 'orderName' ? orderNameValid :
     true;
 
   const goNext = () => {
     if (!currentStepValid) return;
-    if (currentStep === 'name') {
-      ensureOrderCreated();
-      setStepIndex(STEP_KEYS.indexOf('draft'));
-      return;
-    }
-    if (currentStep === 'draft') {
+    if (currentStep === 'orderName') {
+      launchOrder();
       setStepIndex(STEP_KEYS.indexOf('launched'));
-      return;
-    }
-    if (currentStep === 'launched') {
-      if (brand) selectBrand(brand);
-      router.replace('/user');
       return;
     }
     setStepIndex((v) => Math.min(v + 1, STEP_KEYS.length - 1));
@@ -253,7 +251,7 @@ export default function NewOrderScreen() {
             </View>
           ) : (
             <View style={styles.iconButton}>
-              <Text style={styles.iconText}>{isQuestionStep ? questionStepIndex + 1 : ''}</Text>
+              <Text style={styles.iconText}>{isQuestionStep ? `${questionStepIndex + 1}/4` : ''}</Text>
             </View>
           )}
         </View>
@@ -277,12 +275,57 @@ export default function NewOrderScreen() {
           </View>
         ) : null}
 
-        {/* ── STEP: ADDRESS ──────────────────────────────────────── */}
+        {/* ── STEP 1: YOUR NAME ──────────────────────────────────── */}
+        {currentStep === 'yourname' ? (
+          <View style={styles.card}>
+            <Text style={styles.cardKicker}>{isHe ? 'שלב 1 / 4' : 'Step 1 / 4'}</Text>
+            <Text style={styles.cardTitle}>{isHe ? 'מה שמך?' : 'What\'s your name?'}</Text>
+            <Text style={styles.cardBody}>{isHe ? 'השכנים יראו את שמך כמארגן ההזמנה.' : 'Neighbors will see your name as the order organizer.'}</Text>
+            <TextInput
+              value={leaderName}
+              onChangeText={setLeaderName}
+              placeholder={isHe ? 'למשל: שרון, דוד, מיכל' : 'e.g. Sharon, David, Michal'}
+              placeholderTextColor={colors.mu2}
+              style={styles.input}
+              autoCorrect={false}
+              autoCapitalize="words"
+            />
+          </View>
+        ) : null}
+
+        {/* ── STEP 2: STORE ──────────────────────────────────────── */}
+        {currentStep === 'store' ? (
+          <View style={styles.card}>
+            <Text style={styles.cardKicker}>{isHe ? 'שלב 2 / 4' : 'Step 2 / 4'}</Text>
+            <Text style={styles.cardTitle}>{isHe ? 'איזה חנות?' : 'Which store?'}</Text>
+            <Text style={styles.cardBody}>{isHe ? 'לא ניתן לשנות לאחר פתיחת ההזמנה.' : 'Cannot be changed after the order is created.'}</Text>
+            <View style={styles.storeList}>
+              {BRAND_ORDER.map((brandId) => {
+                const store = demoStores[brandId];
+                const active = brand === brandId;
+                return (
+                  <Pressable key={brandId} accessibilityRole="button" onPress={() => setBrand(brandId)}
+                    style={({ pressed }) => [styles.storeCard, active && styles.storeCardActive, pressed && demoStyles.pressed]}>
+                    <ImageBackground source={{ uri: store.heroImage }} resizeMode="cover" style={styles.storeImage}>
+                      <BrandPill brand={brandId} />
+                    </ImageBackground>
+                    <View style={styles.storeCopy}>
+                      <Text style={styles.storeName}>{store.name}</Text>
+                      <Text style={styles.storeTagline}>{store.tagline}</Text>
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        ) : null}
+
+        {/* ── STEP 3: ADDRESS ────────────────────────────────────── */}
         {currentStep === 'address' ? (
           <View style={styles.card}>
-            <Text style={styles.cardKicker}>{isHe ? 'שלב 1 / 3' : 'Step 1 / 3'}</Text>
+            <Text style={styles.cardKicker}>{isHe ? 'שלב 3 / 4' : 'Step 3 / 4'}</Text>
             <Text style={styles.cardTitle}>{isHe ? 'כתובת משלוח' : 'Delivery address'}</Text>
-            <Text style={styles.cardBody}>{isHe ? 'רחוב, מספר בית ועיר. החנות צריכה מספר בית.' : 'Street, house number, and city. The store needs the house number.'}</Text>
+            <Text style={styles.cardBody}>{isHe ? 'רחוב, מספר בית ועיר.' : 'Street, house number, and city.'}</Text>
             <TextInput
               value={address}
               onChangeText={setAddress}
@@ -305,11 +348,33 @@ export default function NewOrderScreen() {
                 ))}
               </View>
             ) : null}
+          </View>
+        ) : null}
 
-            {/* Timer inside address step */}
+        {/* ── STEP 4: ORDER NAME + TIMER ─────────────────────────── */}
+        {currentStep === 'orderName' ? (
+          <View style={styles.card}>
+            <Text style={styles.cardKicker}>{isHe ? 'שלב 4 / 4' : 'Step 4 / 4'}</Text>
+            <Text style={styles.cardTitle}>{isHe ? 'שם ההזמנה' : 'Name your order'}</Text>
+            <Text style={styles.cardBody}>{isHe ? 'השם יופיע בהודעת ההזמנה לשכנים.' : 'This name appears in the WhatsApp invite your neighbors receive.'}</Text>
+            <TextInput
+              value={orderName}
+              onChangeText={setOrderName}
+              placeholder={isHe ? 'למשל: זרא קומה 3, איקאה ביחד' : 'e.g. Floor 3 Zara Run, IKEA Together'}
+              placeholderTextColor={colors.mu2}
+              style={styles.input}
+            />
+            {orderName.trim().length > 0 ? (
+              <View style={styles.namePreview}>
+                <Text style={styles.namePreviewLabel}>{isHe ? 'תצוגה מקדימה:' : 'Preview:'}</Text>
+                <Text style={styles.namePreviewValue}>"{orderName.trim()}" · {storeName}</Text>
+              </View>
+            ) : null}
+
+            {/* Timer */}
             <View style={styles.timerBox}>
               <Text style={styles.timerTitle}>{isHe ? 'כמה זמן?' : 'How long?'}</Text>
-              <Text style={styles.cardBody}>{isHe ? 'כמה זמן שכנים יוכלו להצטרף.' : 'How long neighbors can join.'}</Text>
+              <Text style={styles.timerSub}>{isHe ? 'כמה זמן שכנים יוכלו להצטרף.' : 'How long neighbors can join.'}</Text>
               <View style={styles.timerDisplay}>
                 <Text style={styles.timerNum}>{timerLabel(timerValue, timerUnit, isHe)}</Text>
               </View>
@@ -361,69 +426,16 @@ export default function NewOrderScreen() {
           </View>
         ) : null}
 
-        {/* ── STEP: STORE ────────────────────────────────────────── */}
-        {currentStep === 'store' ? (
+        {/* ── LAUNCHED ───────────────────────────────────────────── */}
+        {currentStep === 'launched' ? (
           <View style={styles.card}>
-            <Text style={styles.cardKicker}>{isHe ? 'שלב 2 / 3' : 'Step 2 / 3'}</Text>
-            <Text style={styles.cardTitle}>{isHe ? 'איזה חנות?' : 'Which store?'}</Text>
-            <Text style={styles.cardBody}>{isHe ? 'לא ניתן לשנות לאחר פתיחת ההזמנה.' : 'Cannot be changed after the order is created.'}</Text>
-            <View style={styles.storeList}>
-              {BRAND_ORDER.map((brandId) => {
-                const store = demoStores[brandId];
-                const active = brand === brandId;
-                return (
-                  <Pressable key={brandId} accessibilityRole="button" onPress={() => setBrand(brandId)}
-                    style={({ pressed }) => [styles.storeCard, active && styles.storeCardActive, pressed && demoStyles.pressed]}>
-                    <ImageBackground source={{ uri: store.heroImage }} resizeMode="cover" style={styles.storeImage}>
-                      <BrandPill brand={brandId} />
-                    </ImageBackground>
-                    <View style={styles.storeCopy}>
-                      <Text style={styles.storeName}>{store.name}</Text>
-                      <Text style={styles.storeTagline}>{store.tagline}</Text>
-                    </View>
-                  </Pressable>
-                );
-              })}
-            </View>
-          </View>
-        ) : null}
-
-        {/* ── STEP: NAME (group order name) ─────────────────────── */}
-        {currentStep === 'name' ? (
-          <View style={styles.card}>
-            <Text style={styles.cardKicker}>{isHe ? 'שלב 3 / 3' : 'Step 3 / 3'}</Text>
-            <Text style={styles.cardTitle}>{isHe ? 'מה שם ההזמנה?' : 'Name your group order'}</Text>
-            <Text style={styles.cardBody}>{isHe ? 'השם יופיע בקישור ובהודעת ההזמנה לשכנים.' : 'This name appears in the invite link and WhatsApp message your neighbors receive.'}</Text>
-            <TextInput
-              value={orderName}
-              onChangeText={setOrderName}
-              placeholder={isHe ? 'למשל: זרא קומה 3, איקאה ביחד' : 'e.g. Floor 3 Zara Run, IKEA Together'}
-              placeholderTextColor={colors.mu2}
-              style={styles.input}
-            />
-            {orderName.trim().length > 0 ? (
-              <View style={styles.namePreview}>
-                <Text style={styles.namePreviewLabel}>{isHe ? 'תצוגה מקדימה:' : 'Preview:'}</Text>
-                <Text style={styles.namePreviewValue}>"{orderName.trim()}" · {storeName} · {timerLabel(timerValue, timerUnit, isHe)}</Text>
-              </View>
-            ) : null}
-          </View>
-        ) : null}
-
-        {/* ── STEP: DRAFT ────────────────────────────────────────── */}
-        {currentStep === 'draft' ? (
-          <View style={styles.card}>
-            <View style={styles.draftHeader}>
-              <View style={styles.draftBadge}>
-                <Text style={styles.draftBadgeTx}>{isHe ? 'טיוטה · לא פעיל' : 'DRAFT · NOT LIVE'}</Text>
-              </View>
-            </View>
+            {/* Summary pill at top */}
             <View style={styles.summaryCard}>
               <Text style={styles.summaryLabel}>{isHe ? 'סיכום הזמנה' : 'ORDER SUMMARY'}</Text>
               <View style={styles.summaryRow}>
                 <View style={styles.summaryItem}>
-                  <Text style={styles.summaryItemLabel}>{isHe ? 'שם' : 'NAME'}</Text>
-                  <Text style={styles.summaryItemValue} numberOfLines={1}>{displayName}</Text>
+                  <Text style={styles.summaryItemLabel}>{isHe ? 'מארגן' : 'BY'}</Text>
+                  <Text style={styles.summaryItemValue} numberOfLines={1}>{leaderName.trim()}</Text>
                 </View>
                 <View style={styles.summaryDivider} />
                 <View style={styles.summaryItem}>
@@ -432,48 +444,27 @@ export default function NewOrderScreen() {
                 </View>
                 <View style={styles.summaryDivider} />
                 <View style={styles.summaryItem}>
-                  <Text style={styles.summaryItemLabel}>{isHe ? 'טיימר' : 'TIMER'}</Text>
-                  <Text style={styles.summaryItemValue}>{timerLabel(timerValue, timerUnit, isHe)}</Text>
+                  <Text style={styles.summaryItemLabel}>{isHe ? 'שם' : 'NAME'}</Text>
+                  <Text style={styles.summaryItemValue} numberOfLines={1}>{displayName}</Text>
                 </View>
               </View>
             </View>
-            {createdOrder ? (
-              <View style={styles.inviteBox}>
-                <Text style={styles.inviteLabel}>{isHe ? 'קישור טיוטה — שתף לפני השקה' : 'DRAFT LINK — SHARE BEFORE LAUNCH'}</Text>
-                <Text style={styles.inviteLinkText} numberOfLines={1}>{inviteLink}</Text>
-                <Text style={styles.inviteNote}>{isHe ? 'שכנים יוכלו לראות את הטיוטה אך ההזמנה תהיה פעילה רק אחרי השקה.' : 'Neighbors can preview the draft. Goes live only when you tap Launch.'}</Text>
-              </View>
-            ) : null}
-            <View style={styles.draftShareRow}>
-              <Pressable onPress={handleWhatsApp} disabled={!createdOrder}
-                style={[styles.outlineBtn, !createdOrder && { opacity: 0.35 }]}>
-                <Text style={styles.outlineBtnTx}>{isHe ? 'שתף טיוטה' : 'Share Draft'}</Text>
-              </Pressable>
-              <Pressable onPress={handleCopy} disabled={!createdOrder}
-                style={[styles.outlineBtn, !createdOrder && { opacity: 0.35 }]}>
-                <Text style={styles.outlineBtnTx}>{copied ? '✓' : (isHe ? 'העתק' : 'Copy')}</Text>
-              </Pressable>
-            </View>
-            <View style={styles.lockNote}>
-              <Text style={styles.lockNoteTx}>{isHe ? 'לאחר ההשקה הטיימר מתחיל ולא ניתן לשנות חנות, זמן או פרטים.' : 'After launch the timer starts. Store, timer, and details are locked.'}</Text>
-            </View>
-          </View>
-        ) : null}
 
-        {/* ── STEP: LAUNCHED ─────────────────────────────────────── */}
-        {currentStep === 'launched' ? (
-          <View style={styles.card}>
+            {/* Live hero */}
             <View style={styles.liveCard}>
-              <Text style={styles.liveEmoji} />
               <Text style={styles.liveTitle}>{isHe ? 'ההזמנה פעילה!' : 'Order is live!'}</Text>
-              <Text style={styles.liveSub}>{storeName} · {isHe ? `נסגר בעוד ${timerLabel(timerValue, timerUnit, isHe)}` : `Closes in ${timerLabel(timerValue, timerUnit, isHe)}`}</Text>
+              <Text style={styles.liveSub}>
+                {storeName} · {isHe ? `נסגר בעוד ${timerLabel(timerValue, timerUnit, isHe)}` : `Closes in ${timerLabel(timerValue, timerUnit, isHe)}`}
+              </Text>
               <View style={styles.liveLockBadge}>
                 <Text style={styles.liveLockTx}>{isHe ? 'נעול — לא ניתן לשנות' : 'Locked — nothing can be changed'}</Text>
               </View>
             </View>
+
+            {/* Invite link */}
             {createdOrder ? (
               <View style={styles.inviteBox}>
-                <Text style={styles.inviteLabel}>{isHe ? 'העתק הודעה + קישור' : 'COPY MESSAGE + LINK'}</Text>
+                <Text style={styles.inviteLabel}>{isHe ? 'קישור להזמנה' : 'INVITE LINK'}</Text>
                 <View style={styles.inviteRow}>
                   <Text style={styles.inviteLinkText} numberOfLines={1}>{inviteLink}</Text>
                   <Pressable onPress={handleCopy} style={styles.copyBtn}>
@@ -488,35 +479,33 @@ export default function NewOrderScreen() {
         {/* Footer */}
         <View style={styles.footer}>
           {currentStep === 'launched' ? (
-            <Pressable accessibilityRole="button" onPress={handleWhatsApp}
-              style={({ pressed }) => [styles.primaryButton, styles.primaryButtonDark, pressed && demoStyles.pressed]}>
-              <Text style={styles.primaryButtonText}>{isHe ? 'שלח ב-WhatsApp' : 'Invite via WhatsApp'}</Text>
-            </Pressable>
+            <>
+              <Pressable accessibilityRole="button" onPress={handleWhatsApp}
+                style={({ pressed }) => [styles.primaryButton, styles.primaryButtonDark, pressed && demoStyles.pressed]}>
+                <Text style={styles.primaryButtonText}>{isHe ? 'שתף ב-WhatsApp' : 'Share via WhatsApp'}</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" onPress={handleGoToOrder}
+                style={({ pressed }) => [styles.secondaryButton, pressed && demoStyles.pressed]}>
+                <Text style={styles.secondaryButtonText}>{isHe ? 'לדף ההזמנה ←' : 'Go to order →'}</Text>
+              </Pressable>
+            </>
           ) : (
             <Pressable accessibilityRole="button" onPress={goNext} disabled={!currentStepValid}
               style={({ pressed }) => [styles.primaryButton, !currentStepValid && styles.primaryButtonOff, pressed && currentStepValid && demoStyles.pressed]}>
               <Text style={styles.primaryButtonText}>
-                {currentStep === 'draft' ? (isHe ? 'השק עכשיו' : 'Launch Order') :
-                 currentStep === 'name' ? (isHe ? 'המשך לטיוטה ←' : 'Continue to Draft →') :
-                 (isHe ? 'המשך' : 'Next')}
+                {currentStep === 'orderName' ? (isHe ? 'פתח הזמנה' : 'Launch Order') : (isHe ? 'המשך' : 'Next')}
               </Text>
             </Pressable>
           )}
         </View>
 
-        {!currentStepValid && currentStep !== 'draft' && currentStep !== 'launched' ? (
+        {!currentStepValid && currentStep !== 'launched' ? (
           <Text style={styles.validationHint}>
-            {currentStep === 'address' ? (isHe ? 'יש להזין כתובת מלאה עם מספר בית ועיר' : 'Enter a full address with street number and city') :
-             currentStep === 'store'   ? (isHe ? 'יש לבחור חנות' : 'Please choose a store') :
+            {currentStep === 'yourname'  ? (isHe ? 'יש להזין שם' : 'Please enter your name') :
+             currentStep === 'store'     ? (isHe ? 'יש לבחור חנות' : 'Please choose a store') :
+             currentStep === 'address'   ? (isHe ? 'יש להזין כתובת מלאה עם מספר בית ועיר' : 'Enter a full address with street number and city') :
              (isHe ? 'יש להזין לפחות 2 תווים' : 'At least 2 characters required')}
           </Text>
-        ) : null}
-
-        {currentStep === 'launched' ? (
-          <Pressable accessibilityRole="button" onPress={() => { if (brand) selectBrand(brand); router.replace('/user'); }}
-            style={styles.doneLink}>
-            <Text style={styles.doneLinkTx}>{isHe ? 'לדף הבית ←' : 'Go to home →'}</Text>
-          </Pressable>
         ) : null}
       </View>
     </ScrollView>
@@ -532,7 +521,7 @@ const styles = StyleSheet.create({
   iconButton: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.s1, borderWidth: 1, borderColor: colors.br },
   iconText: { color: colors.tx, fontFamily: fontFamily.bodyBold, fontSize: 18 },
   livePip: { backgroundColor: colors.accLight, borderColor: colors.acc },
-  livePipText: { fontSize: 16 },
+  livePipText: { fontSize: 10, fontFamily: fontFamily.bodyBold, letterSpacing: 1, color: colors.acc },
   brandMark: { minWidth: 116, minHeight: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.ink },
   brandText: { color: colors.white, fontFamily: fontFamily.display, fontSize: 19, lineHeight: 22 },
 
@@ -557,23 +546,6 @@ const styles = StyleSheet.create({
   suggestionButton: { borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10, borderWidth: 1, borderColor: colors.br, backgroundColor: colors.s2 },
   suggestionText: { color: colors.tx, fontFamily: fontFamily.bodySemi, fontSize: 13 },
 
-  timerBox: { borderRadius: 22, backgroundColor: colors.s2, borderWidth: 1, borderColor: colors.br, padding: 12, gap: 10 },
-  timerTitle: { color: colors.tx, fontFamily: fontFamily.display, fontSize: 22 },
-  timerDisplay: { alignItems: 'center', marginBottom: 12 },
-  timerNum: { fontFamily: fontFamily.display, fontSize: 56, color: colors.tx, lineHeight: 60 },
-  timerUnit: { fontFamily: fontFamily.bodyBold, fontSize: 12, color: colors.mu, letterSpacing: 1, paddingBottom: 8 },
-  timerUnitRow: { flexDirection: 'row', gap: 8, marginBottom: 12, justifyContent: 'center' },
-  timerUnitChip: { paddingHorizontal: 16, paddingVertical: 7, borderRadius: radii.xl, borderWidth: 1.5, borderColor: colors.br, backgroundColor: colors.s1 },
-  timerUnitChipActive: { borderColor: colors.acc, backgroundColor: colors.accLight },
-  timerUnitChipText: { fontFamily: fontFamily.bodyBold, fontSize: 13, color: colors.mu },
-  timerUnitChipTextActive: { color: colors.acc },
-  timerTrack: { position: 'relative' },
-  timerRow: { alignItems: 'center' },
-  timerChip: { width: TIMER_CHIP_W, height: 48, borderRadius: radii.xl, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: colors.br, backgroundColor: colors.s1, marginHorizontal: 4 },
-  timerChipActive: { borderColor: colors.acc, backgroundColor: colors.accLight },
-  timerChipText: { fontFamily: fontFamily.display, fontSize: 18, color: colors.mu },
-  timerChipTextActive: { color: colors.acc },
-
   storeList: { gap: 10 },
   storeCard: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 22, borderWidth: 1, borderColor: colors.br, backgroundColor: colors.s2, padding: 8 },
   storeCardActive: { borderWidth: 2, borderColor: colors.ink, backgroundColor: colors.s2 },
@@ -586,9 +558,22 @@ const styles = StyleSheet.create({
   namePreviewLabel: { fontFamily: fontFamily.bodyBold, fontSize: 10, letterSpacing: 1.4, color: colors.acc, textTransform: 'uppercase' },
   namePreviewValue: { fontFamily: fontFamily.bodyBold, fontSize: 13, color: colors.tx },
 
-  draftHeader: { alignItems: 'flex-start' },
-  draftBadge: { backgroundColor: colors.s2, borderRadius: radii.pill, paddingHorizontal: 14, paddingVertical: 6, borderWidth: 1, borderColor: colors.br },
-  draftBadgeTx: { fontFamily: fontFamily.bodyBold, fontSize: 10, letterSpacing: 1.8, color: colors.mu, textTransform: 'uppercase' },
+  timerBox: { borderRadius: 22, backgroundColor: colors.s2, borderWidth: 1, borderColor: colors.br, padding: 12, gap: 10 },
+  timerTitle: { color: colors.tx, fontFamily: fontFamily.display, fontSize: 22 },
+  timerSub: { color: colors.mu, fontFamily: fontFamily.bodySemi, fontSize: 13, lineHeight: 19 },
+  timerDisplay: { alignItems: 'center', marginBottom: 4 },
+  timerNum: { fontFamily: fontFamily.display, fontSize: 56, color: colors.tx, lineHeight: 60 },
+  timerUnitRow: { flexDirection: 'row', gap: 8, marginBottom: 4, justifyContent: 'center' },
+  timerUnitChip: { paddingHorizontal: 16, paddingVertical: 7, borderRadius: radii.xl, borderWidth: 1.5, borderColor: colors.br, backgroundColor: colors.s1 },
+  timerUnitChipActive: { borderColor: colors.acc, backgroundColor: colors.accLight },
+  timerUnitChipText: { fontFamily: fontFamily.bodyBold, fontSize: 13, color: colors.mu },
+  timerUnitChipTextActive: { color: colors.acc },
+  timerTrack: { position: 'relative' },
+  timerRow: { alignItems: 'center' },
+  timerChip: { width: TIMER_CHIP_W, height: 48, borderRadius: radii.xl, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: colors.br, backgroundColor: colors.s1, marginHorizontal: 4 },
+  timerChipActive: { borderColor: colors.acc, backgroundColor: colors.accLight },
+  timerChipText: { fontFamily: fontFamily.display, fontSize: 18, color: colors.mu },
+  timerChipTextActive: { color: colors.acc },
 
   summaryCard: { backgroundColor: colors.ink, borderRadius: radii.xl, padding: 16, gap: 12, ...shadow.cta },
   summaryLabel: { fontFamily: fontFamily.bodyBold, fontSize: 10, letterSpacing: 2, color: 'rgba(255,255,255,0.45)', textTransform: 'uppercase' },
@@ -598,35 +583,25 @@ const styles = StyleSheet.create({
   summaryItemValue: { fontFamily: fontFamily.display, fontSize: 15, color: colors.white, lineHeight: 20 },
   summaryDivider: { width: 1, height: 36, backgroundColor: 'rgba(255,255,255,0.12)' },
 
-  inviteBox: { borderRadius: 18, backgroundColor: colors.s2, borderWidth: 1, borderColor: colors.br, padding: 14, gap: 8 },
-  inviteLabel: { fontFamily: fontFamily.bodyBold, fontSize: 10, letterSpacing: 1.8, color: colors.mu, textTransform: 'uppercase' },
-  inviteLinkText: { fontFamily: fontFamily.bodyBold, fontSize: 13, color: colors.tx, letterSpacing: 0.3 },
-  inviteNote: { fontFamily: fontFamily.body, fontSize: 12, color: colors.mu, lineHeight: 17 },
-  inviteRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  copyBtn: { backgroundColor: colors.accLight, borderRadius: radii.pill, paddingHorizontal: 14, paddingVertical: 8, borderWidth: 1, borderColor: colors.acc },
-  copyBtnTx: { fontFamily: fontFamily.bodyBold, fontSize: 12, color: colors.acc },
-
-  draftShareRow: { flexDirection: 'row', gap: 10 },
-  outlineBtn: { flex: 1, minHeight: 48, borderRadius: radii.pill, borderWidth: 1.5, borderColor: colors.acc, alignItems: 'center', justifyContent: 'center' },
-  outlineBtnTx: { fontFamily: fontFamily.bodyBold, fontSize: 13, color: colors.acc },
-
-  lockNote: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-  lockNoteIcon: { fontSize: 14, lineHeight: 20 },
-  lockNoteTx: { flex: 1, fontFamily: fontFamily.body, fontSize: 13, color: colors.mu, lineHeight: 19 },
-
   liveCard: { alignItems: 'center', gap: 10, paddingVertical: 16 },
-  liveEmoji: { fontSize: 52, lineHeight: 60 },
-  liveTitle: { fontFamily: fontFamily.display, fontSize: 32, color: colors.tx, textAlign: 'center', lineHeight: 36 },
+  liveTitle: { fontFamily: fontFamily.display, fontSize: 36, color: colors.tx, textAlign: 'center', lineHeight: 40 },
   liveSub: { fontFamily: fontFamily.body, fontSize: 14, color: colors.mu, textAlign: 'center' },
   liveLockBadge: { backgroundColor: colors.s2, borderRadius: radii.pill, paddingHorizontal: 14, paddingVertical: 7, borderWidth: 1, borderColor: colors.br, marginTop: 4 },
   liveLockTx: { fontFamily: fontFamily.bodyBold, fontSize: 12, color: colors.mu },
 
-  footer: { flexDirection: 'row', gap: 10 },
-  primaryButton: { flex: 1, minHeight: 58, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.acc, borderWidth: 1, borderColor: colors.acc, ...shadow.cta },
+  inviteBox: { borderRadius: 18, backgroundColor: colors.s2, borderWidth: 1, borderColor: colors.br, padding: 14, gap: 8 },
+  inviteLabel: { fontFamily: fontFamily.bodyBold, fontSize: 10, letterSpacing: 1.8, color: colors.mu, textTransform: 'uppercase' },
+  inviteLinkText: { flex: 1, fontFamily: fontFamily.bodyBold, fontSize: 13, color: colors.tx, letterSpacing: 0.3 },
+  inviteRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  copyBtn: { backgroundColor: colors.accLight, borderRadius: radii.pill, paddingHorizontal: 14, paddingVertical: 8, borderWidth: 1, borderColor: colors.acc },
+  copyBtnTx: { fontFamily: fontFamily.bodyBold, fontSize: 12, color: colors.acc },
+
+  footer: { gap: 10 },
+  primaryButton: { minHeight: 58, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.acc, borderWidth: 1, borderColor: colors.acc, ...shadow.cta },
   primaryButtonDark: { backgroundColor: colors.ink, borderColor: colors.ink },
   primaryButtonText: { color: colors.white, fontFamily: fontFamily.bodyBold, fontSize: 14, textAlign: 'center' },
   primaryButtonOff: { opacity: 0.35 },
+  secondaryButton: { minHeight: 52, borderRadius: 22, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: colors.brBr, backgroundColor: colors.s1 },
+  secondaryButtonText: { color: colors.tx, fontFamily: fontFamily.bodyBold, fontSize: 14 },
   validationHint: { textAlign: 'center', color: colors.mu, fontFamily: fontFamily.body, fontSize: 13, marginTop: -8 },
-  doneLink: { alignItems: 'center', paddingVertical: 14 },
-  doneLinkTx: { fontFamily: fontFamily.bodyBold, fontSize: 14, color: colors.acc },
 });
