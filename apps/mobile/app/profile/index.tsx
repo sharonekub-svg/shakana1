@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type KeyboardTypeOptions } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Clipboard from 'expo-clipboard';
 import { type Href, useRouter } from 'expo-router';
 
 import { useGoogleSignIn, useSignOut } from '@/api/auth';
+import { useUpsertProfile } from '@/api/profile';
 import { ScreenBase } from '@/components/primitives/ScreenBase';
 import { stashPendingInvite } from '@/lib/deeplinks';
 import { resetAnalytics } from '@/lib/posthog';
@@ -38,14 +40,18 @@ const HELP_LINKS: Array<{ href: Href; label: string; note: string; icon: string 
   { href: '/profile/cookies', label: 'Cookie Consent', note: 'EU GDPR consent controls', icon: 'CK' },
 ];
 
+const PROFILE_PHOTO_STORAGE_KEY = 'shakana.profilePhotoUrl';
+
 export default function ProfileScreen() {
   const router = useRouter();
   const { language } = useLocale();
   const isHebrew = language === 'he';
   const signOut = useSignOut();
   const googleSignIn = useGoogleSignIn();
+  const upsertProfile = useUpsertProfile();
   const session = useAuthStore((s) => s.session);
   const profile = useAuthStore((s) => s.profile);
+  const setProfile = useAuthStore((s) => s.setProfile);
   const resetAuth = useAuthStore((s) => s.reset);
   const demoOrders = useDemoCommerceStore((s) => s.orders);
   const activeParticipantId = useDemoCommerceStore((s) => s.activeParticipantId);
@@ -60,11 +66,39 @@ export default function ProfileScreen() {
   const setNotification = useNotificationSettingsStore((s) => s.setSetting);
   const [joinCode, setJoinCode] = useState('');
   const [savedPulse, setSavedPulse] = useState('');
+  const [photoUrl, setPhotoUrl] = useState('');
+  const [photoDraft, setPhotoDraft] = useState('');
+  const [photoEditorOpen, setPhotoEditorOpen] = useState(false);
+  const [infoEditorOpen, setInfoEditorOpen] = useState(false);
+  const [infoDraft, setInfoDraft] = useState({
+    first_name: '',
+    last_name: '',
+    phone: '',
+    city: '',
+    street: '',
+    building: '',
+    apt: '',
+    floor: '',
+  });
 
   useEffect(() => {
     if (!paymentHydrated) void loadPayments();
     if (!notificationHydrated) void loadNotifications();
   }, [loadNotifications, loadPayments, notificationHydrated, paymentHydrated]);
+
+  useEffect(() => {
+    let mounted = true;
+    void AsyncStorage.getItem(PROFILE_PHOTO_STORAGE_KEY)
+      .then((value) => {
+        if (!mounted || !value) return;
+        setPhotoUrl(value);
+        setPhotoDraft(value);
+      })
+      .catch(() => undefined);
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const displayName = useMemo(() => {
     const profileName = [profile?.first_name, profile?.last_name].filter(Boolean).join(' ').trim();
@@ -74,6 +108,21 @@ export default function ProfileScreen() {
       (typeof metadata?.name === 'string' && metadata.name.trim());
     return profileName || authName || (session ? 'Shakana member' : 'Guest');
   }, [profile, session]);
+
+  useEffect(() => {
+    const [firstFallback = '', ...lastFallbackParts] =
+      displayName === 'Guest' || displayName === 'Shakana member' ? [] : displayName.split(' ');
+    setInfoDraft({
+      first_name: profile?.first_name ?? firstFallback,
+      last_name: profile?.last_name ?? lastFallbackParts.join(' '),
+      phone: profile?.phone ?? '',
+      city: profile?.city ?? '',
+      street: profile?.street ?? '',
+      building: profile?.building ?? '',
+      apt: profile?.apt ?? '',
+      floor: profile?.floor ?? '',
+    });
+  }, [displayName, profile]);
 
   const accountParticipantId = session?.user.id ?? activeParticipantId;
   const profileBuildingAddress = useMemo(() => formatProfileBuildingAddress(profile), [profile]);
@@ -248,10 +297,130 @@ export default function ProfileScreen() {
     };
   }
   const email = session?.user.email ?? copy.guestEmail;
+  const personalCopy = isHebrew
+    ? {
+        profile: 'פרופיל',
+        personalInfo: 'פרטים אישיים',
+        accountInfo: 'מידע חשבון',
+        edit: 'עריכה',
+        done: 'סגור',
+        name: 'שם',
+        email: 'אימייל',
+        phone: 'טלפון',
+        address: 'כתובת בית',
+        photoLabel: 'קישור לתמונת פרופיל',
+        photoPlaceholder: 'https://example.com/photo.jpg',
+        choosePhoto: 'בחר תמונה',
+        savePhoto: 'שמירת תמונה',
+        clearPhoto: 'הסרת תמונה',
+        firstName: 'שם פרטי',
+        lastName: 'שם משפחה',
+        city: 'עיר',
+        street: 'רחוב',
+        building: 'מספר בית',
+        apt: 'דירה',
+        floor: 'קומה',
+        saveInfo: 'שמירת פרטים',
+        noPhone: 'לא נוסף טלפון',
+        noAddress: 'לא נוספה כתובת',
+        savedPhoto: 'תמונת הפרופיל נשמרה',
+        savedInfo: 'הפרטים נשמרו',
+        signInToEdit: 'צריך להתחבר כדי לערוך פרופיל',
+      }
+    : {
+        profile: 'Profile',
+        personalInfo: 'Personal info',
+        accountInfo: 'Account info',
+        edit: 'Edit',
+        done: 'Done',
+        name: 'Name',
+        email: 'E-mail',
+        phone: 'Phone number',
+        address: 'Home address',
+        photoLabel: 'Profile photo link',
+        photoPlaceholder: 'https://example.com/photo.jpg',
+        choosePhoto: 'Choose photo',
+        savePhoto: 'Save photo',
+        clearPhoto: 'Remove photo',
+        firstName: 'First name',
+        lastName: 'Last name',
+        city: 'City',
+        street: 'Street',
+        building: 'Building number',
+        apt: 'Apartment',
+        floor: 'Floor',
+        saveInfo: 'Save details',
+        noPhone: 'No phone number yet',
+        noAddress: 'No home address yet',
+        savedPhoto: 'Profile photo saved',
+        savedInfo: 'Profile details saved',
+        signInToEdit: 'Sign in to edit your profile',
+      };
+  const profilePhone = profile?.phone?.trim() || personalCopy.noPhone;
+  const homeAddress =
+    [profileBuildingAddress, profile?.apt ? `Apt ${profile.apt}` : '', profile?.floor ? `Floor ${profile.floor}` : '']
+      .filter(Boolean)
+      .join(', ') || personalCopy.noAddress;
 
   const savePulse = (message: string) => {
     setSavedPulse(message);
     globalThis.setTimeout(() => setSavedPulse(''), 1800);
+  };
+
+  const savePhoto = async () => {
+    const nextPhoto = photoDraft.trim();
+    setPhotoUrl(nextPhoto);
+    if (nextPhoto) {
+      await AsyncStorage.setItem(PROFILE_PHOTO_STORAGE_KEY, nextPhoto);
+    } else {
+      await AsyncStorage.removeItem(PROFILE_PHOTO_STORAGE_KEY);
+    }
+    setPhotoEditorOpen(false);
+    savePulse(personalCopy.savedPhoto);
+  };
+
+  const choosePhotoFile = () => {
+    if (typeof document === 'undefined') return;
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.onchange = () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          setPhotoDraft(reader.result);
+        }
+      };
+      reader.readAsDataURL(file);
+    };
+    input.click();
+  };
+
+  const savePersonalInfo = async () => {
+    if (!session) {
+      savePulse(personalCopy.signInToEdit);
+      router.push('/login');
+      return;
+    }
+    const updatedProfile = {
+      id: session.user.id,
+      first_name: infoDraft.first_name.trim(),
+      last_name: infoDraft.last_name.trim(),
+      phone: infoDraft.phone.trim(),
+      city: infoDraft.city.trim(),
+      street: infoDraft.street.trim(),
+      building: infoDraft.building.trim(),
+      apt: infoDraft.apt.trim(),
+      floor: infoDraft.floor.trim() || null,
+      is_admin: profile?.is_admin,
+      banned_at: profile?.banned_at ?? null,
+    };
+    await upsertProfile.mutateAsync(updatedProfile);
+    setProfile(updatedProfile);
+    setInfoEditorOpen(false);
+    savePulse(personalCopy.savedInfo);
   };
 
   const joinByCode = async () => {
@@ -291,20 +460,41 @@ export default function ProfileScreen() {
     <ScreenBase padded={false}>
       <ScrollView contentContainerStyle={styles.screen} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Back to home"
+            onPress={() => router.replace('/user' as Href)}
+            style={({ pressed }) => [styles.homeBackButton, pressed && styles.pressed]}
+          >
+            <Text style={styles.homeBackText}>{isHebrew ? 'בית' : 'Home'}</Text>
+          </Pressable>
           <Text style={styles.brand}>SHAKANA</Text>
-          <Text style={styles.title}>{copy.title}</Text>
-          <Text style={styles.subtitle}>{copy.subtitle}</Text>
+          <Text style={styles.title}>{personalCopy.profile}</Text>
         </View>
 
-        <View style={styles.identityCard}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{initial}</Text>
+        <View style={styles.profileHero}>
+          <View style={styles.profilePhotoWrap}>
+            {photoUrl ? (
+              <Image source={{ uri: photoUrl }} style={styles.profilePhoto} accessibilityLabel="Profile photo" />
+            ) : (
+              <View style={styles.profilePhotoFallback}>
+                <Text style={styles.profilePhotoInitial}>{initial}</Text>
+              </View>
+            )}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Edit profile photo"
+              onPress={() => {
+                setPhotoDraft(photoUrl);
+                setPhotoEditorOpen((value) => !value);
+              }}
+              style={({ pressed }) => [styles.photoEditButton, pressed && styles.pressed]}
+            >
+              <Text style={styles.photoEditText}>{personalCopy.edit}</Text>
+            </Pressable>
           </View>
-          <View style={styles.identityCopy}>
-            <Text style={styles.name} numberOfLines={1}>{displayName}</Text>
-            <Text style={styles.email} numberOfLines={1}>{email}</Text>
-            <Text style={styles.verifiedBadge}>{session ? copy.verified : copy.guestMode}</Text>
-          </View>
+          <Text style={styles.profileHeroName} numberOfLines={1}>{displayName}</Text>
+          <Text style={styles.profileHeroStatus}>{session ? copy.verified : copy.guestMode}</Text>
           <Pressable
             accessibilityRole="button"
             onPress={session ? onSignOut : () => googleSignIn.mutate()}
@@ -317,11 +507,88 @@ export default function ProfileScreen() {
           </Pressable>
         </View>
 
+        {photoEditorOpen ? (
+          <View style={styles.editorCard}>
+            <Text style={styles.editorLabel}>{personalCopy.photoLabel}</Text>
+            <TextInput
+              value={photoDraft}
+              onChangeText={setPhotoDraft}
+              placeholder={personalCopy.photoPlaceholder}
+              placeholderTextColor={colors.mu2}
+              autoCapitalize="none"
+              style={styles.editorInput}
+            />
+            <View style={styles.editorActions}>
+              <Pressable accessibilityRole="button" onPress={choosePhotoFile} style={({ pressed }) => [styles.editorSecondaryButton, pressed && styles.pressed]}>
+                <Text style={styles.editorSecondaryText}>{personalCopy.choosePhoto}</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" onPress={savePhoto} style={({ pressed }) => [styles.editorPrimaryButton, pressed && styles.pressed]}>
+                <Text style={styles.editorPrimaryText}>{personalCopy.savePhoto}</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  setPhotoDraft('');
+                  setPhotoUrl('');
+                  void AsyncStorage.removeItem(PROFILE_PHOTO_STORAGE_KEY);
+                  setPhotoEditorOpen(false);
+                  savePulse(personalCopy.savedPhoto);
+                }}
+                style={({ pressed }) => [styles.editorSecondaryButton, pressed && styles.pressed]}
+              >
+                <Text style={styles.editorSecondaryText}>{personalCopy.clearPhoto}</Text>
+              </Pressable>
+            </View>
+          </View>
+        ) : null}
+
         {savedPulse ? (
           <View style={styles.toast}>
             <Text style={styles.toastText}>{savedPulse}</Text>
           </View>
         ) : null}
+
+        <View style={styles.personalInfoCard}>
+          <View style={styles.personalInfoHeader}>
+            <Text style={styles.personalInfoTitle}>{personalCopy.personalInfo}</Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setInfoEditorOpen((value) => !value)}
+              style={({ pressed }) => [styles.personalEditButton, pressed && styles.pressed]}
+            >
+              <Text style={styles.personalEditText}>{infoEditorOpen ? personalCopy.done : personalCopy.edit}</Text>
+            </Pressable>
+          </View>
+          <PersonalInfoRow icon="NM" label={personalCopy.name} value={displayName} />
+          <PersonalInfoRow icon="EM" label={personalCopy.email} value={email} />
+          <PersonalInfoRow icon="PH" label={personalCopy.phone} value={profilePhone} />
+          <PersonalInfoRow icon="AD" label={personalCopy.address} value={homeAddress} />
+        </View>
+
+        {infoEditorOpen ? (
+          <View style={styles.editorCard}>
+            <View style={styles.editorGrid}>
+              <EditableField label={personalCopy.firstName} value={infoDraft.first_name} onChangeText={(value) => setInfoDraft((draft) => ({ ...draft, first_name: value }))} />
+              <EditableField label={personalCopy.lastName} value={infoDraft.last_name} onChangeText={(value) => setInfoDraft((draft) => ({ ...draft, last_name: value }))} />
+              <EditableField label={personalCopy.phone} value={infoDraft.phone} onChangeText={(value) => setInfoDraft((draft) => ({ ...draft, phone: value }))} keyboardType="phone-pad" />
+              <EditableField label={personalCopy.city} value={infoDraft.city} onChangeText={(value) => setInfoDraft((draft) => ({ ...draft, city: value }))} />
+              <EditableField label={personalCopy.street} value={infoDraft.street} onChangeText={(value) => setInfoDraft((draft) => ({ ...draft, street: value }))} />
+              <EditableField label={personalCopy.building} value={infoDraft.building} onChangeText={(value) => setInfoDraft((draft) => ({ ...draft, building: value }))} keyboardType="number-pad" />
+              <EditableField label={personalCopy.apt} value={infoDraft.apt} onChangeText={(value) => setInfoDraft((draft) => ({ ...draft, apt: value }))} keyboardType="number-pad" />
+              <EditableField label={personalCopy.floor} value={infoDraft.floor} onChangeText={(value) => setInfoDraft((draft) => ({ ...draft, floor: value }))} keyboardType="number-pad" />
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              onPress={savePersonalInfo}
+              disabled={upsertProfile.isPending}
+              style={({ pressed }) => [styles.editorPrimaryButton, pressed && styles.pressed]}
+            >
+              <Text style={styles.editorPrimaryText}>{upsertProfile.isPending ? copy.opening : personalCopy.saveInfo}</Text>
+            </Pressable>
+          </View>
+        ) : null}
+
+        <Text style={styles.accountInfoTitle}>{personalCopy.accountInfo}</Text>
 
         <View style={styles.actionHub}>
           <View style={styles.hubHeader}>
@@ -468,6 +735,44 @@ export default function ProfileScreen() {
   );
 }
 
+function PersonalInfoRow({ icon, label, value }: { icon: string; label: string; value: string }) {
+  return (
+    <View style={styles.personalRow}>
+      <IconBadge label={icon} small />
+      <View style={{ flex: 1 }}>
+        <Text style={styles.personalLabel}>{label}</Text>
+        <Text style={styles.personalValue}>{value}</Text>
+      </View>
+    </View>
+  );
+}
+
+function EditableField({
+  label,
+  value,
+  onChangeText,
+  keyboardType = 'default',
+}: {
+  label: string;
+  value: string;
+  onChangeText: (value: string) => void;
+  keyboardType?: KeyboardTypeOptions;
+}) {
+  return (
+    <View style={styles.editableField}>
+      <Text style={styles.editorLabel}>{label}</Text>
+      <TextInput
+        value={value}
+        onChangeText={onChangeText}
+        keyboardType={keyboardType}
+        placeholder={label}
+        placeholderTextColor={colors.mu2}
+        style={styles.editorInput}
+      />
+    </View>
+  );
+}
+
 function IconBadge({ label, small = false, large = false }: { label: string; small?: boolean; large?: boolean }) {
   return (
     <View style={[styles.iconBadge, small && styles.iconBadgeSmall, large && styles.iconBadgeLarge]}>
@@ -551,9 +856,141 @@ function ToggleRow({
 const styles = StyleSheet.create({
   screen: { flexGrow: 1, width: '100%', maxWidth: 430, alignSelf: 'center', paddingHorizontal: 16, paddingTop: 18, paddingBottom: 104, gap: 14 },
   header: { gap: 5, paddingTop: 4, alignItems: 'center' },
+  homeBackButton: {
+    alignSelf: 'flex-start',
+    minHeight: 38,
+    borderRadius: radii.pill,
+    paddingHorizontal: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.ink,
+  },
+  homeBackText: { color: colors.white, fontFamily: fontFamily.bodyBold, fontSize: 13 },
   brand: { color: colors.mu, fontFamily: fontFamily.bodyBold, fontSize: 11, letterSpacing: 1.6 },
   title: { color: colors.tx, fontFamily: fontFamily.bodyBold, fontSize: 18, lineHeight: 24, textAlign: 'center' },
   subtitle: { color: colors.mu, fontFamily: fontFamily.body, fontSize: 13, lineHeight: 20, maxWidth: 320, textAlign: 'center' },
+  profileHero: {
+    alignItems: 'center',
+    gap: 8,
+    paddingTop: 6,
+    paddingBottom: 2,
+  },
+  profilePhotoWrap: {
+    width: 132,
+    height: 132,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  profilePhoto: {
+    width: 116,
+    height: 116,
+    borderRadius: 58,
+    borderWidth: 6,
+    borderColor: colors.white,
+    backgroundColor: colors.s2,
+    ...shadow.card,
+  },
+  profilePhotoFallback: {
+    width: 116,
+    height: 116,
+    borderRadius: 58,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 6,
+    borderColor: colors.white,
+    backgroundColor: colors.s3,
+    ...shadow.card,
+  },
+  profilePhotoInitial: { color: colors.ink, fontFamily: fontFamily.display, fontSize: 38 },
+  photoEditButton: {
+    position: 'absolute',
+    right: 2,
+    bottom: 7,
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.br,
+    ...shadow.card,
+  },
+  photoEditText: { color: colors.ink, fontFamily: fontFamily.bodyBold, fontSize: 11 },
+  profileHeroName: { color: colors.tx, fontFamily: fontFamily.bodyBold, fontSize: 22, maxWidth: 300 },
+  profileHeroStatus: { color: colors.mu, fontFamily: fontFamily.bodyBold, fontSize: 12 },
+  personalInfoCard: {
+    gap: 13,
+    padding: 16,
+    borderRadius: 24,
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.br,
+    ...shadow.card,
+  },
+  personalInfoHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  personalInfoTitle: { color: colors.tx, fontFamily: fontFamily.bodyBold, fontSize: 18 },
+  personalEditButton: {
+    minHeight: 34,
+    borderRadius: radii.pill,
+    paddingHorizontal: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.s2,
+    borderWidth: 1,
+    borderColor: colors.br,
+  },
+  personalEditText: { color: colors.ink, fontFamily: fontFamily.bodyBold, fontSize: 12 },
+  personalRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  personalLabel: { color: colors.mu, fontFamily: fontFamily.body, fontSize: 11 },
+  personalValue: { marginTop: 2, color: colors.tx, fontFamily: fontFamily.bodyBold, fontSize: 14, lineHeight: 18 },
+  accountInfoTitle: { color: colors.tx, fontFamily: fontFamily.bodyBold, fontSize: 18, paddingHorizontal: 2, marginTop: 2 },
+  editorCard: {
+    gap: 12,
+    padding: 14,
+    borderRadius: 22,
+    backgroundColor: colors.s1,
+    borderWidth: 1,
+    borderColor: colors.br,
+    ...shadow.card,
+  },
+  editorGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  editableField: { flexGrow: 1, flexBasis: 150, gap: 6 },
+  editorLabel: { color: colors.mu, fontFamily: fontFamily.bodyBold, fontSize: 11 },
+  editorInput: {
+    minHeight: 48,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.br,
+    backgroundColor: colors.white,
+    color: colors.tx,
+    fontFamily: fontFamily.body,
+    fontSize: 14,
+    paddingHorizontal: 12,
+  },
+  editorActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  editorPrimaryButton: {
+    minHeight: 48,
+    flexGrow: 1,
+    borderRadius: 999,
+    backgroundColor: colors.ink,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+  },
+  editorPrimaryText: { color: colors.white, fontFamily: fontFamily.bodyBold, fontSize: 13 },
+  editorSecondaryButton: {
+    minHeight: 48,
+    flexGrow: 1,
+    borderRadius: 999,
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.br,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+  },
+  editorSecondaryText: { color: colors.ink, fontFamily: fontFamily.bodyBold, fontSize: 13 },
   identityCard: {
     flexDirection: 'column',
     alignItems: 'center',

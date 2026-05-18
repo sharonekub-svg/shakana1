@@ -463,7 +463,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   breakdownLabelGreen: {
-    color: '#3D7A52',
+    color: '#111111',
   },
   breakdownValue: {
     fontFamily: fontFamily.bodySemi,
@@ -471,7 +471,7 @@ const styles = StyleSheet.create({
     color: colors.tx,
   },
   breakdownValueGreen: {
-    color: '#3D7A52',
+    color: '#111111',
   },
   breakdownDivider: {
     height: 1,

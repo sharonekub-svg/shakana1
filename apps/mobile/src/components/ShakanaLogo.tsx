@@ -3,9 +3,9 @@ import Svg, { Path, Ellipse } from 'react-native-svg';
 import { fontFamily } from '@/theme/fonts';
 
 const CLAY = '#000000';
-const LEAF = '#3F5F54';
-const FIELD_GREEN = '#000000';
-const FIELD_ORANGE = '#CAAA98';
+const LEAF = '#D72638';
+const FIELD_DARK = '#000000';
+const FIELD_ACCENT = '#D72638';
 
 export function PlantMark({ size = 44, grainColor = CLAY, leafColor = LEAF }: { size?: number; grainColor?: string; leafColor?: string }) {
   return (
@@ -33,10 +33,10 @@ export function RollingFields({ width = 320, height = 90 }: { width?: number; he
   const mid = w / 2;
   return (
     <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} fill="none">
-      {/* Green hill */}
+      {/* Dark field */}
       <Path
         d={`M0 ${h} L0 ${h * 0.45} C${w * 0.1} ${h * 0.06} ${w * 0.36} 0 ${mid} ${h * 0.22} L${mid} ${h} Z`}
-        fill={FIELD_GREEN}
+        fill={FIELD_DARK}
       />
       {[1, 2, 3, 4, 5].map((i) => {
         const t = i / 7;
@@ -50,10 +50,10 @@ export function RollingFields({ width = 320, height = 90 }: { width?: number; he
           />
         );
       })}
-      {/* Orange hill */}
+      {/* Accent field */}
       <Path
         d={`M${w} ${h} L${w} ${h * 0.45} C${w * 0.9} ${h * 0.06} ${w * 0.64} 0 ${mid} ${h * 0.22} L${mid} ${h} Z`}
-        fill={FIELD_ORANGE}
+        fill={FIELD_ACCENT}
       />
       {[1, 2, 3, 4, 5].map((i) => {
         const t = i / 7;
@@ -86,11 +86,11 @@ export function ShakanaLogoHero({ width = 300 }: { width?: number }) {
 
 // Compact: plant mark + "shakana" text side by side (for headers)
 export function ShakanaLogoCompact({ light = false, size = 28 }: { light?: boolean; size?: number }) {
-  const textColor = light ? '#FAF6EF' : CLAY;
-  const leafColor = light ? '#7DBF7E' : LEAF;
+  const textColor = light ? '#FFFFFF' : CLAY;
+  const leafColor = light ? '#FFFFFF' : LEAF;
   return (
     <View style={s.compact}>
-      <PlantMark size={size} grainColor={light ? '#FAF6EF' : CLAY} leafColor={leafColor} />
+      <PlantMark size={size} grainColor={light ? '#FFFFFF' : CLAY} leafColor={leafColor} />
       <Text style={[s.compactText, { color: textColor, fontSize: size * 0.75 }]}>shakana</Text>
     </View>
   );

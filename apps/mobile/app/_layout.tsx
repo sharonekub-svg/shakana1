@@ -36,7 +36,6 @@ import '../global.css';
 const { width: SCREEN_W } = Dimensions.get('window');
 
 const MENU_HIDDEN_SEGMENTS = new Set(['(auth)', 'auth-callback', 'how-it-works', 'login', 'welcome']);
-const PROFILE_SHORTCUT_HIDDEN_SEGMENTS = new Set(['(auth)', 'auth-callback', 'how-it-works', 'login', 'welcome', 'profile']);
 
 if (Platform.OS !== 'web') {
   SplashScreen.preventAutoHideAsync().catch(() => {});

@@ -169,7 +169,7 @@ export function TimerRing({
           cx={size / 2}
           cy={size / 2}
           r={radius}
-          stroke="#E8DED2"
+          stroke="#E6E6E6"
           strokeWidth={stroke}
           fill="none"
         />
@@ -577,9 +577,9 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   celebrationWin: {
-    backgroundColor: '#F0FAF4',
-    borderColor: '#A8DDB5',
-    shadowColor: '#2D9E6B',
+    backgroundColor: '#F5F5F5',
+    borderColor: '#D0D0D0',
+    shadowColor: '#000000',
   },
   celebrationSpark: {
     color: colors.acc,

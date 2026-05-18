@@ -39,7 +39,7 @@ function formatDate(iso: string): string {
 function StatusBadge({ status }: { status: string }) {
   const tone =
     status === 'cancelled' ? colors.err :
-    status === 'completed' ? '#0A7E3E' :
+    status === 'completed' ? '#111111' :
     status === 'escrow' || status === 'paying' ? colors.hot :
     colors.mu;
   return (

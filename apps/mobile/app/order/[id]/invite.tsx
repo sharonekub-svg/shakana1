@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.lg,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#25D366',
+    backgroundColor: '#000000',
   },
   whatsappBtnText: {
     fontFamily: fontFamily.bodyBold,
@@ -268,7 +268,7 @@ const styles = StyleSheet.create({
   oneLinkTitle: { fontFamily: fontFamily.display, color: colors.white, fontSize: 20, textAlign: 'center' },
   oneLinkBody: { fontFamily: fontFamily.body, color: 'rgba(255,255,255,0.78)', fontSize: 13, lineHeight: 19, textAlign: 'center' },
   link: { fontFamily: fontFamily.bodySemi, color: colors.white, fontSize: 14 },
-  tap: { fontFamily: fontFamily.bodyBold, color: '#CFF4DB', fontSize: 12 },
+  tap: { fontFamily: fontFamily.bodyBold, color: '#FFFFFF', fontSize: 12 },
   deepNote: { fontFamily: fontFamily.body, color: colors.mu, fontSize: 11 },
   stepsCard: {
     gap: 8,

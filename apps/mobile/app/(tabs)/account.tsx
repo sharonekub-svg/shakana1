@@ -15,8 +15,8 @@ import { useSignOut } from '@/api/auth';
 import { resetAnalytics } from '@/lib/posthog';
 import { useUiStore } from '@/stores/uiStore';
 
-const ECO_BG = '#E8F0E0';
-const ECO_GREEN = '#4A7C59';
+const ECO_BG = '#F5F5F5';
+const ECO_DARK = '#111111';
 
 function IconOrders() {
   return (
@@ -181,7 +181,7 @@ function LeafIcon() {
     <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
       <Path
         d="M12 22C6.477 22 2 17.523 2 12 2 6.477 6.477 2 12 2c5.523 0 10 4.477 10 10-3 4-7 6-10 6zm0 0c-2 0-4-2-4-5 0-3.5 4-7 4-7s4 3.5 4 7c0 3-2 5-4 5z"
-        fill={ECO_GREEN}
+        fill={ECO_DARK}
         opacity={0.85}
       />
     </Svg>
@@ -606,7 +606,7 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.body,
     fontSize: 13,
     lineHeight: 19,
-    color: ECO_GREEN,
+    color: ECO_DARK,
   },
   sectionHeader: {
     fontFamily: fontFamily.bodyBold,

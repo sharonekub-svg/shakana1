@@ -22,7 +22,7 @@ const SHOPPING_FLOWS = [
     heNote: 'Shakana מזהה את החנות אוטומטית לפי הדומיין.',
     enCategory: 'Fashion',
     heCategory: 'אופנה',
-    tone: '#6B4CE6',
+    tone: '#111111',
     image: 'https://images.unsplash.com/photo-1556742502-ec7c0e9f34b1?auto=format&fit=crop&w=1200&q=80',
   },
   {
@@ -33,7 +33,7 @@ const SHOPPING_FLOWS = [
     heNote: 'מחפש שם מוצר, תמונה, מחיר, SKU ומבצעים.',
     enCategory: 'Product',
     heCategory: 'מוצר',
-    tone: '#2F9E44',
+    tone: '#111111',
     image: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&q=80',
   },
   {
@@ -44,7 +44,7 @@ const SHOPPING_FLOWS = [
     heNote: 'חברים מצטרפים בקישור ומוסיפים פריטים לפני שהטיימר מסתיים.',
     enCategory: 'Cart',
     heCategory: 'סל',
-    tone: '#16112C',
+    tone: '#000000',
     image: 'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1200&q=80',
   },
 ];
@@ -102,12 +102,12 @@ function FeaturedCard({
   );
 }
 
-const AVATAR_COLORS = ['#C5654B', '#D29A4A', '#E3D6BE', '#7A5B43', '#B8956A'];
+const AVATAR_COLORS = ['#D72638', '#D72638', '#F5F5F5', '#111111', '#767676'];
 
 const DEMO_NEIGHBORS = [
-  { name: 'ענבל כ.', enName: 'Inbal K.', initial: 'ע', store: 'Zara', heStore: 'זרה', spots: 2, color: '#C5654B' },
-  { name: 'נועה מ.', enName: 'Noa M.', initial: 'נ', store: 'H&M', heStore: 'H&M', spots: 1, color: '#D29A4A' },
-  { name: 'אורי ש.', enName: 'Uri S.', initial: 'א', store: 'Amazon', heStore: 'אמזון', spots: 3, color: '#5A8A7A' },
+  { name: 'ענבל כ.', enName: 'Inbal K.', initial: 'ע', store: 'Zara', heStore: 'זרה', spots: 2, color: '#D72638' },
+  { name: 'נועה מ.', enName: 'Noa M.', initial: 'נ', store: 'H&M', heStore: 'H&M', spots: 1, color: '#D72638' },
+  { name: 'אורי ש.', enName: 'Uri S.', initial: 'א', store: 'Amazon', heStore: 'אמזון', spots: 3, color: '#111111' },
 ];
 
 function OrderCard({
@@ -268,7 +268,7 @@ export default function BuildingTab() {
             <View style={styles.heroFooter}>
               <View style={styles.heroAvatarRow}>
                 {['AL','YE','NO'].map((initials, i) => (
-                  <View key={initials} style={[styles.heroAvatar, { marginLeft: i ? -8 : 0, backgroundColor: ['#D29A4A','#E3D6BE','#C5654B'][i] }]}>
+                  <View key={initials} style={[styles.heroAvatar, { marginLeft: i ? -8 : 0, backgroundColor: ['#D72638','#F5F5F5','#D72638'][i] }]}>
                     <Text style={styles.heroAvatarText}>{initials}</Text>
                   </View>
                 ))}

@@ -56,7 +56,6 @@ export default function Phone() {
           placeholderTextColor={colors.mu}
           keyboardType="email-address"
           inputMode="email"
-          autoFocus
           autoCorrect={false}
           autoCapitalize="none"
           autoComplete="email"

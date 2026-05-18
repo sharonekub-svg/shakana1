@@ -1044,24 +1044,6 @@ export default function DemoUserScreen() {
               );
             })}
           </View>
-          <Card style={styles.homeStepperCard}>
-            <View style={styles.homeStepperHeader}>
-              <Text style={styles.homeStepperTitle}>{homeSetupCopy.cardTitle}</Text>
-              <Text style={styles.muted}>{homeSetupCopy.cardBody}</Text>
-            </View>
-            <View style={styles.homeStepperSteps}>
-              {homeSetupCopy.steps.map(([num, title, body]) => (
-                <View key={num} style={styles.homeStepperStep}>
-                  <Text style={styles.homeStepperNum}>{num}</Text>
-                  <View style={styles.homeStepperCopy}>
-                    <Text style={styles.homeStepperStepTitle}>{title}</Text>
-                    <Text style={styles.homeStepperStepBody}>{body}</Text>
-                  </View>
-                </View>
-              ))}
-            </View>
-            <DemoButton label={homeSetupCopy.cta} onPress={() => openNewOrderSetup()} tone="accent" />
-          </Card>
           {newOrderMode ? (
             <Card style={styles.setupCard}>
               <Text style={styles.timerTitle}>3. Delivery address</Text>
@@ -1275,6 +1257,7 @@ export default function DemoUserScreen() {
                       </View>
                     </Card>
                   ) : null}
+                  {!orderLocked ? (
                   <View style={styles.timerPanel}>
                     <View style={styles.rowBetween}>
                       <View style={{ flex: 1 }}>
@@ -1293,20 +1276,6 @@ export default function DemoUserScreen() {
                       />
                     </View>
                     <View style={styles.timerActions}>
-                      <DemoButton
-                        label="30 min"
-                        onPress={() => setOrderTimer(30)}
-                        disabled={!isFounder}
-                        tone="accent"
-                        style={styles.timerBtn}
-                      />
-                      <DemoButton
-                        label="60 min"
-                        onPress={() => setOrderTimer(60)}
-                        disabled={!isFounder}
-                        tone="light"
-                        style={styles.timerBtn}
-                      />
                       <View style={styles.customTimerBox}>
                         <TextInput
                           value={customTimer}
@@ -1334,6 +1303,7 @@ export default function DemoUserScreen() {
                       <Text style={styles.validationText}>Enter a timer from 1 to 720 minutes.</Text>
                     ) : null}
                   </View>
+                  ) : null}
                   <View style={styles.addressPanel}>
                     <Text style={styles.timerTitle}>Delivery address</Text>
                     <View style={styles.addressRequirementBox}>
@@ -2261,7 +2231,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   topBarLeft: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  topActions: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
+  topActions: { flexDirection: 'row', direction: 'ltr', gap: 8, flexWrap: 'wrap' },
   logo: {
     color: colors.acc,
     fontFamily: fontFamily.bodyBold,
