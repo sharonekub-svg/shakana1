@@ -54,9 +54,35 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => voi
   }, [error]);
 
   const errorMessage = error.message ?? String(error);
-  const reload = () => {
+  const resetAndOpenLogin = () => {
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
-      window.location.reload();
+      try {
+        const keysToRemove: string[] = [];
+        for (let i = 0; i < window.localStorage.length; i += 1) {
+          const key = window.localStorage.key(i);
+          if (!key) continue;
+          if (
+            key.startsWith('shakana') ||
+            key.startsWith('sb-') ||
+            key.includes('supabase') ||
+            key.includes('auth-token')
+          ) {
+            keysToRemove.push(key);
+          }
+        }
+        keysToRemove.forEach((key) => window.localStorage.removeItem(key));
+        window.sessionStorage.clear();
+      } catch {
+        // If storage is blocked, a hard navigation still gives the app a clean render pass.
+      }
+      window.location.replace(`/login?recovered=1&t=${Date.now()}`);
+      return;
+    }
+    retry();
+  };
+  const reloadOnly = () => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      window.location.replace(`${window.location.pathname}?reload=${Date.now()}`);
       return;
     }
     retry();
@@ -66,10 +92,12 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => voi
     <SafeAreaProvider>
       <ErrorRecoveryState
         title="Something went wrong"
-        message="The app hit a temporary problem. Try again and we will reload this screen safely."
+        message="The app hit a temporary problem. Reset once and we will open a clean login screen."
         detail={errorMessage}
-        actionLabel="Try again"
-        onAction={reload}
+        actionLabel="Reset and open login"
+        secondaryLabel="Reload only"
+        onAction={resetAndOpenLogin}
+        onSecondary={reloadOnly}
       />
     </SafeAreaProvider>
   );
