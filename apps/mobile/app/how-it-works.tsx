@@ -1,7 +1,6 @@
-import { createElement, useEffect, useMemo, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Asset } from 'expo-asset';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { BackBtn } from '@/components/primitives/BackBtn';
@@ -11,7 +10,6 @@ import { colors, radii, shadow } from '@/theme/tokens';
 import { fontFamily } from '@/theme/fonts';
 import { useLocale } from '@/i18n/locale';
 
-const onboardingVideoUri = Asset.fromModule(require('../assets/how-it-works-onboarding.mp4')).uri;
 const REFERRAL_STORAGE_KEY = 'shakana.referralSource';
 
 const STEPS = {
@@ -50,43 +48,6 @@ function StepDot({ value, active }: { value: string; active?: boolean }) {
   );
 }
 
-function DemoVideoCard({ isHe }: { isHe: boolean }) {
-  return (
-    <View style={styles.videoCard}>
-      <View style={styles.videoHeader}>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.sectionLabel}>{isHe ? 'סרטון קצר' : 'SHORT EXPLAINER'}</Text>
-          <Text style={styles.videoTitle}>
-            {isHe ? 'תראו את הזרימה לפני ההזמנה הראשונה' : 'Watch the flow before your first order'}
-          </Text>
-        </View>
-        <Text style={styles.videoTime}>00:45</Text>
-      </View>
-      <View style={styles.videoShell}>
-        {Platform.OS === 'web'
-          ? createElement('video', {
-              src: onboardingVideoUri,
-              autoPlay: false,
-              loop: true,
-              muted: true,
-              playsInline: true,
-              controls: true,
-              style: styles.webVideo,
-            })
-          : (
-            <View style={styles.nativeVideoFallback}>
-              <Text style={styles.nativeVideoTitle}>
-                {isHe ? 'קנו יחד. חסכו בכל פעם.' : 'Shop together. Save every time.'}
-              </Text>
-              <Text style={styles.nativeVideoBody}>
-                {isHe ? 'הסרטון זמין בגרסת הווב של הדמו.' : 'The explainer video is available in the web demo.'}
-              </Text>
-            </View>
-          )}
-      </View>
-    </View>
-  );
-}
 
 export default function HowItWorksScreen() {
   const router = useRouter();
@@ -95,7 +56,6 @@ export default function HowItWorksScreen() {
   const session = useAuthStore((s) => s.session);
   const profile = useAuthStore((s) => s.profile);
   const [referralSource, setReferralSource] = useState('');
-  const [videoNudge, setVideoNudge] = useState(false);
   const isHe = language === 'he';
   const localeKey = isHe ? 'he' : 'en';
   const isOnboarding = params.onboarding === '1' || Boolean(session?.user);
@@ -223,8 +183,6 @@ export default function HowItWorksScreen() {
         </View>
       </View>
 
-      <DemoVideoCard isHe={isHe} />
-
       <View style={styles.section}>
         <Text style={styles.sectionLabel}>{isHe ? 'למה שכנה' : 'WHY SHAKANA'}</Text>
         <View style={styles.whyGrid}>
@@ -239,17 +197,6 @@ export default function HowItWorksScreen() {
 
       <View style={styles.actions}>
         <PrimaryBtn label={isHe ? 'התחל עכשיו' : 'Get started'} onPress={continueFlow} />
-        <SecondaryBtn
-          label={isHe ? 'צפה בסרטון ואז המשך' : 'Watch the explainer video first'}
-          onPress={() => setVideoNudge(true)}
-        />
-        {videoNudge ? (
-          <Text style={styles.videoNudge}>
-            {isHe
-              ? 'הסרטון נמצא מעל הכפתורים. אחרי הצפייה לחצו על התחלה.'
-              : 'The video is right above these buttons. After watching, tap Get started.'}
-          </Text>
-        ) : null}
       </View>
 
       <View style={{ height: 40 }} />
