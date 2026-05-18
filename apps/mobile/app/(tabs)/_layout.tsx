@@ -9,6 +9,8 @@ import { useLocale } from '@/i18n/locale';
 type IconProps = { color: string; active: boolean };
 const sw = (active: boolean) => (active ? 2.2 : 1.7);
 
+const renderNull = () => null;
+
 function StoreIcon({ color, active }: IconProps) {
   return (
     <Svg width={21} height={21} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={sw(active)} strokeLinecap="round" strokeLinejoin="round">
@@ -73,7 +75,7 @@ export default function TabsLayout() {
           ...shadow.card,
         },
         tabBarHideOnKeyboard: true,
-        tabBarButton: mainRoutes.has(route.name) ? undefined : () => null,
+        tabBarButton: mainRoutes.has(route.name) ? undefined : renderNull,
         tabBarIcon: ({ color, focused }) => {
           if (route.name === 'merchant') return <StoreIcon color={color} active={focused} />;
           if (route.name === 'login') return <LoginIcon color={color} active={focused} />;

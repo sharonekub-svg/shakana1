@@ -441,3 +441,182 @@ create index if not exists orders_pickup_responsible_idx
 
 create index if not exists participants_delivery_order_idx
   on public.participants(order_id, delivered_to_user_at, received_confirmed_at);
+
+
+-- ── Migration 20260517000001: atomic orders + rate limits ──────────────
+-- Hardening pass: atomic create_order RPC, NOT NULL commission, rate limiting table.
+
+-- 1. Backfill and lock down commission_agorot.
+update public.participants set commission_agorot = 0 where commission_agorot is null;
+alter table public.participants
+  alter column commission_agorot set default 0,
+  alter column commission_agorot set not null;
+
+-- 2. Atomic order creation. Wraps order + creator participant + creator item insert
+-- in a single transaction so a partial failure cannot leave orphaned rows.
+create or replace function public.create_order_atomic(
+  p_creator_id uuid,
+  p_building_id uuid,
+  p_product_url text,
+  p_product_title text,
+  p_product_image text,
+  p_product_price_agorot integer,
+  p_max_participants integer,
+  p_stripe_transfer_group text,
+  p_store_key text,
+  p_store_label text,
+  p_estimated_shipping_agorot integer,
+  p_free_shipping_threshold_agorot integer,
+  p_closes_at timestamptz,
+  p_edit_locks_at timestamptz,
+  p_pickup_responsible_name text,
+  p_preferred_pickup_location text,
+  p_amount_agorot integer
+)
+returns public.orders
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_order public.orders;
+  v_participant_id uuid;
+begin
+  insert into public.orders (
+    creator_id, building_id, product_url, product_title, product_image,
+    product_price_agorot, max_participants, stripe_transfer_group, status,
+    store_key, store_label, estimated_shipping_agorot, free_shipping_threshold_agorot,
+    closes_at, edit_locks_at, founder_checkout_url,
+    pickup_responsible_user_id, pickup_responsible_name, preferred_pickup_location
+  ) values (
+    p_creator_id, p_building_id, p_product_url, p_product_title, p_product_image,
+    p_product_price_agorot, p_max_participants, p_stripe_transfer_group, 'open',
+    p_store_key, p_store_label, p_estimated_shipping_agorot, p_free_shipping_threshold_agorot,
+    p_closes_at, p_edit_locks_at, p_product_url,
+    p_creator_id, p_pickup_responsible_name, p_preferred_pickup_location
+  )
+  returning * into v_order;
+
+  insert into public.participants (order_id, user_id, status, amount_agorot)
+  values (v_order.id, p_creator_id, 'joined', p_amount_agorot)
+  returning id into v_participant_id;
+
+  insert into public.order_items (order_id, participant_id, title, ref, size, price_agorot)
+  values (v_order.id, v_participant_id, p_product_title, p_product_url, null, p_product_price_agorot);
+
+  return v_order;
+end;
+$$;
+
+revoke all on function public.create_order_atomic(uuid, uuid, text, text, text, integer, integer, text, text, text, integer, integer, timestamptz, timestamptz, text, text, integer) from public;
+revoke all on function public.create_order_atomic(uuid, uuid, text, text, text, integer, integer, text, text, text, integer, integer, timestamptz, timestamptz, text, text, integer) from anon;
+revoke all on function public.create_order_atomic(uuid, uuid, text, text, text, integer, integer, text, text, text, integer, integer, timestamptz, timestamptz, text, text, integer) from authenticated;
+
+-- 3. Persistent rate limit table. Each row is a token-bucket window for one
+-- (user_id, endpoint) pair. Rows older than 1 hour are pruned by edge fn helper.
+create table if not exists public.rate_limits (
+  user_id uuid not null,
+  endpoint text not null,
+  window_start timestamptz not null default now(),
+  request_count integer not null default 0,
+  primary key (user_id, endpoint, window_start)
+);
+
+create index if not exists rate_limits_endpoint_window_idx
+  on public.rate_limits (endpoint, window_start);
+
+alter table public.rate_limits enable row level security;
+-- No policies: service role only.
+revoke all on public.rate_limits from anon, authenticated;
+
+
+-- ── Migration 20260517000002: admin role + ban flag ─────────────────────
+-- Admin role + ban flag + audit log.
+-- Column-level UPDATE is revoked from authenticated so users physically
+-- cannot grant themselves admin or unban themselves via the client.
+
+alter table public.profiles
+  add column if not exists is_admin boolean not null default false,
+  add column if not exists banned_at timestamptz;
+
+revoke update (is_admin, banned_at) on public.profiles from authenticated, anon;
+
+create index if not exists profiles_is_admin_idx on public.profiles(is_admin) where is_admin = true;
+create index if not exists profiles_banned_at_idx on public.profiles(banned_at) where banned_at is not null;
+
+-- ── Audit log of every admin-initiated action. ──────────────────────────
+create table if not exists public.admin_actions (
+  id uuid primary key default gen_random_uuid(),
+  admin_id uuid not null references auth.users(id) on delete set null,
+  action text not null,
+  target_user_id uuid references auth.users(id) on delete set null,
+  target_order_id uuid references public.orders(id) on delete set null,
+  details jsonb,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists admin_actions_admin_idx on public.admin_actions(admin_id);
+create index if not exists admin_actions_target_order_idx on public.admin_actions(target_order_id);
+create index if not exists admin_actions_target_user_idx on public.admin_actions(target_user_id);
+
+alter table public.admin_actions enable row level security;
+-- Service role only. No policies → no access from client.
+revoke all on public.admin_actions from anon, authenticated;
+
+-- ── Bootstrap: founder is the first admin. ──────────────────────────────
+update public.profiles
+set is_admin = true
+where id in (
+  select id from auth.users where lower(email) = 'sharonekub@gmail.com'
+);
+
+
+-- ── Migration 20260517000003: order messages group chat ─────────────────
+-- Per-order group chat. Only participants of an order can read or post.
+
+create table if not exists public.order_messages (
+  id uuid primary key default gen_random_uuid(),
+  order_id uuid not null references public.orders(id) on delete cascade,
+  sender_id uuid not null references auth.users(id) on delete cascade,
+  body text not null check (char_length(body) between 1 and 1000),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists order_messages_order_idx on public.order_messages(order_id, created_at);
+create index if not exists order_messages_sender_idx on public.order_messages(sender_id);
+
+alter table public.order_messages enable row level security;
+
+-- Banned users can neither read nor post.
+create policy "order_messages_select_participants" on public.order_messages
+  for select using (
+    exists (
+      select 1 from public.participants p
+      where p.order_id = order_messages.order_id
+        and p.user_id = auth.uid()
+    )
+    and not exists (
+      select 1 from public.profiles pr
+      where pr.id = auth.uid() and pr.banned_at is not null
+    )
+  );
+
+create policy "order_messages_insert_participants" on public.order_messages
+  for insert with check (
+    sender_id = auth.uid()
+    and exists (
+      select 1 from public.participants p
+      where p.order_id = order_messages.order_id
+        and p.user_id = auth.uid()
+    )
+    and not exists (
+      select 1 from public.profiles pr
+      where pr.id = auth.uid() and pr.banned_at is not null
+    )
+  );
+
+-- No updates or deletes from clients. Moderation happens via admin tools.
+revoke update, delete on public.order_messages from authenticated, anon;
+
+-- Realtime subscription stream.
+alter publication supabase_realtime add table public.order_messages;
