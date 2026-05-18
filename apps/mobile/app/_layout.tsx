@@ -47,7 +47,7 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => voi
     Sentry.captureException(error);
   }, [error]);
 
-  const errorMessage = __DEV__ ? error.message : '';
+  const errorMessage = error.message ?? String(error);
   const reload = () => {
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
       window.location.reload();
