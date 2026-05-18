@@ -84,6 +84,12 @@ html = html
 
 fs.writeFileSync(htmlPath, html);
 
+const homeSourcePath = path.join(__dirname, '..', 'web', 'home.html');
+const homeOutputPath = path.join(__dirname, '..', 'dist', 'home.html');
+if (fs.existsSync(homeSourcePath)) {
+  fs.copyFileSync(homeSourcePath, homeOutputPath);
+}
+
 if (fs.existsSync(demoSourcePath)) {
   fs.copyFileSync(demoSourcePath, demoOutputPath);
 }
