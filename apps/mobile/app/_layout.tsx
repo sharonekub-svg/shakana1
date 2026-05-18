@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Stack, type Href, useRootNavigationState, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { QueryClient, QueryClientProvider, focusManager, onlineManager } from '@tanstack/react-query';
-import { AppState, Platform, StyleSheet, View } from 'react-native';
+import { Animated, AppState, Dimensions, PanResponder, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import * as SplashScreen from 'expo-splash-screen';
 import * as Linking from 'expo-linking';
@@ -23,15 +23,19 @@ import { loadStoredLanguage, useLocaleStore } from '@/i18n/locale';
 import { useProfileDraftStore } from '@/stores/profileDraftStore';
 import { ToastLayer } from '@/components/primitives/ToastLayer';
 import { FloatingNewOrderButton } from '@/components/demo/FloatingNewOrderButton';
-import { FloatingProfileButton } from '@/components/demo/FloatingProfileButton';
 import { FloatingLanguageButton } from '@/components/demo/FloatingLanguageButton';
 import { CookieConsentBanner } from '@/components/primitives/CookieConsentBanner';
 import { ErrorRecoveryState } from '@/components/primitives/ErrorRecoveryState';
+import { SwipeMenu, MenuBtn } from '@/components/primitives/SwipeMenu';
+import { SwipeMenuContext, createSwipeMenuController } from '@/components/primitives/SwipeMenuContext';
 import { env } from '@/lib/env';
 import { registerPushToken } from '@/lib/pushNotifications';
 
 import '../global.css';
 
+const { width: SCREEN_W } = Dimensions.get('window');
+
+const MENU_HIDDEN_SEGMENTS = new Set(['(auth)', 'auth-callback', 'how-it-works', 'login', 'welcome']);
 const PROFILE_SHORTCUT_HIDDEN_SEGMENTS = new Set(['(auth)', 'auth-callback', 'how-it-works', 'login', 'welcome', 'profile']);
 
 if (Platform.OS !== 'web') {
@@ -319,40 +323,96 @@ function RootLayoutInner() {
   }, [fontsLoaded, bootstrapped]);
 
   const showSplash = Platform.OS !== 'web' && (!fontsLoaded || !bootstrapped);
-  const showProfileShortcut = navReady && !(topSegment && PROFILE_SHORTCUT_HIDDEN_SEGMENTS.has(topSegment));
+  const showMenu = navReady && !(topSegment && MENU_HIDDEN_SEGMENTS.has(topSegment));
+
+  const menuCtrl = useRef(createSwipeMenuController()).current;
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const id = menuCtrl.progress.addListener(({ value }) => setMenuOpen(value > 0.05));
+    return () => menuCtrl.progress.removeListener(id);
+  }, [menuCtrl]);
+
+  const contentScale = menuCtrl.progress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [1, 0.88],
+    extrapolate: 'clamp',
+  });
+  const contentTranslateX = menuCtrl.progress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, SCREEN_W * 0.6],
+    extrapolate: 'clamp',
+  });
+  const contentTranslateY = menuCtrl.progress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, 28],
+    extrapolate: 'clamp',
+  });
+  const contentBorderRadius = menuCtrl.progress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, 22],
+    extrapolate: 'clamp',
+  });
 
   return (
-    <View style={styles.container}>
-      <StatusBar style="dark" />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: colors.bg },
-          animation: 'slide_from_right',
-        }}
-      >
-        <Stack.Screen name="(auth)" />
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="auth-callback" />
-        <Stack.Screen name="how-it-works" />
-        <Stack.Screen name="join/[token]" />
-        <Stack.Screen name="login" />
-        <Stack.Screen name="order" />
-        <Stack.Screen name="profile" />
-        <Stack.Screen name="share" />
-        <Stack.Screen name="store" />
-        <Stack.Screen name="user" />
-      </Stack>
-      {showSplash ? <View pointerEvents="none" style={styles.splashOverlay} /> : null}
-      <FloatingProfileButton
-        visible={showProfileShortcut}
-        onPress={() => routerRef.current.push(session ? '/profile' : '/login')}
-      />
-      <FloatingLanguageButton visible={navReady && topSegment !== 'auth-callback'} />
-      <FloatingNewOrderButton />
-      <CookieConsentBanner />
-      <ToastLayer />
-    </View>
+    <SwipeMenuContext.Provider value={menuCtrl}>
+      <View style={styles.container}>
+        <StatusBar style={menuOpen ? 'light' : 'dark'} />
+
+        {/* Dark background revealed as content scales back */}
+        <View style={StyleSheet.absoluteFill} pointerEvents="none">
+          <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#0D0D0F', opacity: menuCtrl.progress }]} />
+        </View>
+
+        {/* Main content — scales back when menu opens */}
+        <Animated.View
+          style={[
+            styles.contentWrap,
+            {
+              transform: [
+                { scale: contentScale },
+                { translateX: contentTranslateX },
+                { translateY: contentTranslateY },
+              ],
+              borderRadius: contentBorderRadius,
+              overflow: 'hidden',
+            },
+          ]}
+        >
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: colors.bg },
+              animation: 'slide_from_right',
+            }}
+          >
+            <Stack.Screen name="(auth)" />
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="auth-callback" />
+            <Stack.Screen name="how-it-works" />
+            <Stack.Screen name="join/[token]" />
+            <Stack.Screen name="login" />
+            <Stack.Screen name="order" />
+            <Stack.Screen name="profile" />
+            <Stack.Screen name="share" />
+            <Stack.Screen name="store" />
+            <Stack.Screen name="user" />
+          </Stack>
+          {showSplash ? <View pointerEvents="none" style={styles.splashOverlay} /> : null}
+        </Animated.View>
+
+        {/* Swipe menu overlay — sits above everything */}
+        <SwipeMenu visible={menuOpen} />
+
+        {/* Hamburger — only on main app screens */}
+        {showMenu ? <MenuBtn /> : null}
+
+        <FloatingLanguageButton visible={navReady && topSegment !== 'auth-callback'} />
+        <FloatingNewOrderButton />
+        <CookieConsentBanner />
+        <ToastLayer />
+      </View>
+    </SwipeMenuContext.Provider>
   );
 }
 
@@ -370,6 +430,10 @@ export default Sentry.wrap(function RootLayout() {
 
 const styles = StyleSheet.create({
   container: {
+    flex: 1,
+    backgroundColor: '#0D0D0F',
+  },
+  contentWrap: {
     flex: 1,
     backgroundColor: colors.bg,
   },
