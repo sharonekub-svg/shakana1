@@ -6,6 +6,8 @@ import { useAuthStore } from '@/stores/authStore';
 import { useProfile } from '@/api/profile';
 import { colors } from '@/theme/tokens';
 
+const STACK_OPTIONS = { headerShown: false, contentStyle: { backgroundColor: colors.bg } };
+
 export default function AdminLayout() {
   const router = useRouter();
   const session = useAuthStore((s) => s.session);
@@ -30,7 +32,7 @@ export default function AdminLayout() {
   }
   if (!profile?.is_admin) return null;
 
-  return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />;
+  return <Stack screenOptions={STACK_OPTIONS} />;
 }
 
 const styles = StyleSheet.create({

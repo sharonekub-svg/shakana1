@@ -24,6 +24,8 @@ const D = {
   accent: '#FFFFFF',
 } as const;
 
+const SCREEN_OPTIONS = { contentStyle: { backgroundColor: D.bg }, headerShown: false };
+
 function LangToggle() {
   const { language, setLanguage } = useLocale();
   return (
@@ -135,7 +137,7 @@ export default function Welcome() {
 
   return (
     <SafeAreaView style={s.safe} edges={['top', 'bottom']}>
-      <Stack.Screen options={{ contentStyle: { backgroundColor: D.bg }, headerShown: false }} />
+      <Stack.Screen options={SCREEN_OPTIONS} />
 
       <View style={s.container}>
         {/* Language toggle — top right */}

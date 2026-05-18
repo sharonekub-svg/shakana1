@@ -35,6 +35,12 @@ import '../global.css';
 
 const { width: SCREEN_W } = Dimensions.get('window');
 
+const ROOT_STACK_OPTIONS = {
+  headerShown: false,
+  contentStyle: { backgroundColor: colors.bg },
+  animation: 'slide_from_right' as const,
+};
+
 const MENU_HIDDEN_SEGMENTS = new Set(['(auth)', 'auth-callback', 'how-it-works', 'login', 'welcome']);
 
 if (Platform.OS !== 'web') {
@@ -47,7 +53,7 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => voi
     Sentry.captureException(error);
   }, [error]);
 
-  const errorMessage = __DEV__ ? error.message : '';
+  const errorMessage = error.message ?? String(error);
   const reload = () => {
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
       window.location.reload();
@@ -376,13 +382,7 @@ function RootLayoutInner() {
               : { transform: [{ scale: contentScale }], borderRadius: contentBorderRadius, overflow: 'hidden' },
           ]}
         >
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: colors.bg },
-              animation: 'slide_from_right',
-            }}
-          >
+          <Stack screenOptions={ROOT_STACK_OPTIONS}>
             <Stack.Screen name="(auth)" />
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="auth-callback" />

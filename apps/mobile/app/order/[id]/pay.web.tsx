@@ -101,6 +101,19 @@ export default function PayWeb() {
     return loadStripe(env.stripePublishableKey);
   }, []);
 
+  const stripeOptions = useMemo(() => ({
+    clientSecret,
+    appearance: {
+      theme: 'stripe' as const,
+      variables: {
+        colorPrimary: colors.acc,
+        colorText: colors.tx,
+        borderRadius: `${radii.sm}px`,
+        fontFamily: 'Rubik, sans-serif',
+      },
+    },
+  }), [clientSecret]);
+
   useEffect(() => {
     if (!orderId || !order || !me || clientSecret || loadingIntent) return;
     if (!['locked', 'paying', 'escrow'].includes(order.status)) return;
@@ -181,21 +194,7 @@ export default function PayWeb() {
           {intentError ? <PrimaryBtn label="Try again" onPress={() => setIntentAttempt((attempt) => attempt + 1)} /> : null}
         </View>
       ) : (
-        <Elements
-          stripe={stripePromise}
-          options={{
-            clientSecret,
-            appearance: {
-              theme: 'stripe',
-              variables: {
-                colorPrimary: colors.acc,
-                colorText: colors.tx,
-                borderRadius: `${radii.sm}px`,
-                fontFamily: 'Rubik, sans-serif',
-              },
-            },
-          }}
-        >
+        <Elements stripe={stripePromise} options={stripeOptions}>
           <StripeCheckoutForm amountLabel={formatAgorot(amountAgorot)} orderId={orderId} />
         </Elements>
       )}

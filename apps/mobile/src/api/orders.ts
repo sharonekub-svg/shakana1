@@ -97,10 +97,17 @@ export function useUserOrders(userId: string | undefined) {
     queryKey: ['userOrders', userId],
     enabled: !!userId,
     queryFn: async () => {
+      const { data: pData, error: pErr } = await supabase
+        .from('participants')
+        .select('order_id')
+        .eq('user_id', userId!);
+      if (pErr) throw pErr;
+      const orderIds = (pData ?? []).map((p) => (p as Record<string, string>).order_id).filter(Boolean);
+      if (orderIds.length === 0) return [] as Order[];
       const { data, error } = await supabase
         .from('orders')
-        .select('*, participants!inner(user_id)')
-        .eq('participants.user_id', userId!)
+        .select('*')
+        .in('id', orderIds)
         .order('created_at', { ascending: false });
       if (error) throw error;
       return (data ?? []) as Order[];
