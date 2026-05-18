@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { stashPendingInvite } from '@/lib/deeplinks';
+import { ErrorRecoveryState } from '@/components/primitives/ErrorRecoveryState';
 import { useAuthStore } from '@/stores/authStore';
 import { useClaimInvite } from '@/api/invites';
 import {
@@ -199,13 +200,17 @@ export default function JoinPreviewWeb() {
 
   if (claimError) {
     return (
-      <View style={[styles.root, styles.centerContent]}>
-        <Text style={styles.wordmark}>shakana</Text>
-        <Text style={styles.closedTitle}>This order is closed or no longer exists</Text>
-        <Pressable style={styles.secondaryBtn} onPress={() => router.replace('/')}>
-          <Text style={styles.secondaryBtnText}>Open a new order</Text>
-        </Pressable>
-      </View>
+      <ErrorRecoveryState
+        title="Could not join this order"
+        message="The invite could not be claimed. Try again, or start a fresh order."
+        detail={claimError}
+        actionLabel="Try again"
+        secondaryLabel="Open a new order"
+        onAction={() => {
+          globalThis.location?.reload();
+        }}
+        onSecondary={() => router.replace('/')}
+      />
     );
   }
 
@@ -281,25 +286,29 @@ export default function JoinPreviewWeb() {
 
   if (fetchError || !data || !data.order) {
     return (
-      <View style={[styles.root, styles.centerContent]}>
-        <Text style={styles.wordmark}>shakana</Text>
-        <Text style={styles.closedTitle}>This order is closed or no longer exists</Text>
-        <Pressable style={styles.secondaryBtn} onPress={() => router.replace('/')}>
-          <Text style={styles.secondaryBtnText}>Open a new order</Text>
-        </Pressable>
-      </View>
+      <ErrorRecoveryState
+        title="This order is unavailable"
+        message="We could not load the invite. The order may be closed, or the link may need another try."
+        actionLabel="Try again"
+        secondaryLabel="Open a new order"
+        onAction={() => {
+          globalThis.location?.reload();
+        }}
+        onSecondary={() => router.replace('/')}
+      />
     );
   }
 
   if (data.is_closed) {
     return (
-      <View style={[styles.root, styles.centerContent]}>
-        <Text style={styles.wordmark}>shakana</Text>
-        <Text style={styles.closedTitle}>This order is closed or no longer exists</Text>
-        <Pressable style={styles.secondaryBtn} onPress={() => router.replace('/')}>
-          <Text style={styles.secondaryBtnText}>Open a new order</Text>
-        </Pressable>
-      </View>
+      <ErrorRecoveryState
+        title="This order is closed"
+        message="The timer ended, so this shared cart is no longer open for new items."
+        actionLabel="Try again"
+        secondaryLabel="Open a new order"
+        onAction={() => globalThis.location?.reload()}
+        onSecondary={() => router.replace('/')}
+      />
     );
   }
 

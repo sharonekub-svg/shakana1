@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Stack, type Href, useRootNavigationState, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { QueryClient, QueryClientProvider, focusManager, onlineManager } from '@tanstack/react-query';
-import { AppState, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AppState, Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import * as SplashScreen from 'expo-splash-screen';
 import * as Linking from 'expo-linking';
@@ -26,6 +26,7 @@ import { FloatingNewOrderButton } from '@/components/demo/FloatingNewOrderButton
 import { FloatingProfileButton } from '@/components/demo/FloatingProfileButton';
 import { FloatingLanguageButton } from '@/components/demo/FloatingLanguageButton';
 import { CookieConsentBanner } from '@/components/primitives/CookieConsentBanner';
+import { ErrorRecoveryState } from '@/components/primitives/ErrorRecoveryState';
 import { env } from '@/lib/env';
 import { registerPushToken } from '@/lib/pushNotifications';
 
@@ -54,22 +55,13 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => voi
 
   return (
     <SafeAreaProvider>
-      <View style={styles.errorScreen}>
-        <View style={styles.errorHalo} />
-        <View style={styles.errorCard}>
-          <View style={styles.errorLogoPill}>
-            <Text style={styles.errorLogo}>shakana</Text>
-          </View>
-          <Text style={styles.errorTitle}>Screen needs a refresh</Text>
-          <Text style={styles.errorBody}>
-            We updated this screen. Tap reload once to load the newest version.
-          </Text>
-          {errorMessage ? <Text style={styles.errorDebug}>{errorMessage}</Text> : null}
-          <Pressable accessibilityRole="button" onPress={reload} style={styles.errorButton}>
-            <Text style={styles.errorButtonText}>Reload</Text>
-          </Pressable>
-        </View>
-      </View>
+      <ErrorRecoveryState
+        title="Something went wrong"
+        message="The app hit a temporary problem. Try again and we will reload this screen safely."
+        detail={errorMessage}
+        actionLabel="Try again"
+        onAction={reload}
+      />
     </SafeAreaProvider>
   );
 }
@@ -384,81 +376,5 @@ const styles = StyleSheet.create({
   splashOverlay: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: colors.bg,
-  },
-  // errorScreen, errorCard etc. use colors.* so auto-update via tokens
-  errorScreen: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 24,
-    backgroundColor: colors.bg,
-  },
-  errorHalo: {
-    position: 'absolute',
-    width: 280,
-    height: 280,
-    borderRadius: 140,
-    backgroundColor: colors.limeSoft,
-    opacity: 0.9,
-    transform: [{ translateY: -42 }],
-  },
-  errorCard: {
-    width: '100%',
-    maxWidth: 420,
-    borderRadius: 36,
-    padding: 28,
-    backgroundColor: colors.s1,
-    borderWidth: 1,
-    borderColor: colors.br,
-    alignItems: 'center',
-    gap: 14,
-    shadowColor: colors.navy,
-    shadowOpacity: 0.08,
-    shadowRadius: 30,
-    shadowOffset: { width: 0, height: 18 },
-    elevation: 6,
-  },
-  errorLogoPill: {
-    minHeight: 44,
-    paddingHorizontal: 18,
-    borderRadius: 999,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.lime,
-  },
-  errorLogo: {
-    fontSize: 24,
-    fontWeight: '800',
-    color: colors.navy,
-    letterSpacing: -1,
-  },
-  errorTitle: {
-    fontSize: 22,
-    fontWeight: '800',
-    color: colors.tx,
-    textAlign: 'center',
-  },
-  errorBody: {
-    fontSize: 15,
-    lineHeight: 24,
-    color: colors.mu,
-    textAlign: 'center',
-  },
-  errorDebug: {
-    fontSize: 12,
-    lineHeight: 18,
-    color: colors.err,
-    textAlign: 'center',
-  },
-  errorButton: {
-    marginTop: 8,
-    borderRadius: 999,
-    backgroundColor: colors.navy,
-    paddingHorizontal: 28,
-    paddingVertical: 14,
-  },
-  errorButtonText: {
-    color: colors.white,
-    fontWeight: '800',
   },
 });
