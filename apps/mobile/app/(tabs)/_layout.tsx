@@ -1,6 +1,6 @@
 import { Tabs, useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Svg, { Circle, Path, Rect, Line } from 'react-native-svg';
+import Svg, { Circle, Path, Rect, Line, Polyline } from 'react-native-svg';
 
 import { colors, shadow } from '@/theme/tokens';
 import { fontFamily } from '@/theme/fonts';
@@ -9,27 +9,6 @@ import { useLocale } from '@/i18n/locale';
 type IconProps = { color: string; active: boolean };
 const sw = (active: boolean) => (active ? 2.2 : 1.7);
 
-function HomeIcon({ color, active }: IconProps) {
-  return (
-    <Svg width={21} height={21} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={sw(active)} strokeLinecap="round" strokeLinejoin="round">
-      <Path d="M3 11l9-7 9 7" />
-      <Path d="M5 10v10h14V10" />
-      <Path d="M9 20v-6h6v6" />
-    </Svg>
-  );
-}
-
-function OrdersIcon({ color, active }: IconProps) {
-  return (
-    <Svg width={21} height={21} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={sw(active)} strokeLinecap="round" strokeLinejoin="round">
-      <Rect x={3} y={4} width={18} height={16} rx={4} />
-      <Line x1={7} y1={9} x2={17} y2={9} />
-      <Line x1={7} y1={13} x2={13} y2={13} />
-      <Path d="M16 13l1.5 1.5L21 11" />
-    </Svg>
-  );
-}
-
 function StoreIcon({ color, active }: IconProps) {
   return (
     <Svg width={21} height={21} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={sw(active)} strokeLinecap="round" strokeLinejoin="round">
@@ -37,6 +16,16 @@ function StoreIcon({ color, active }: IconProps) {
       <Path d="M3 9a2 2 0 002 2 2 2 0 002-2 2 2 0 002 2 2 2 0 002-2 2 2 0 002 2 2 2 0 002-2" />
       <Path d="M5 20h14V11" />
       <Path d="M10 20v-5h4v5" />
+    </Svg>
+  );
+}
+
+function LoginIcon({ color, active }: IconProps) {
+  return (
+    <Svg width={21} height={21} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={sw(active)} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4" />
+      <Polyline points="10 17 15 12 10 7" />
+      <Line x1={15} y1={12} x2={3} y2={12} />
     </Svg>
   );
 }
@@ -50,10 +39,20 @@ function ProfileIcon({ color, active }: IconProps) {
   );
 }
 
+function HowItWorksIcon({ color, active }: IconProps) {
+  return (
+    <Svg width={21} height={21} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={sw(active)} strokeLinecap="round" strokeLinejoin="round">
+      <Circle cx={12} cy={12} r={10} />
+      <Path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3" />
+      <Line x1={12} y1={17} x2={12} y2={17} strokeWidth={2.5} />
+    </Svg>
+  );
+}
+
 export default function TabsLayout() {
   const { language, t } = useLocale();
   const router = useRouter();
-  const mainRoutes = new Set(['building', 'orders', 'merchant', 'account', 'language']);
+  const mainRoutes = new Set(['merchant', 'login', 'language', 'account', 'hiw']);
 
   return (
     <Tabs
@@ -76,15 +75,21 @@ export default function TabsLayout() {
         tabBarHideOnKeyboard: true,
         tabBarButton: mainRoutes.has(route.name) ? undefined : () => null,
         tabBarIcon: ({ color, focused }) => {
-          if (route.name === 'building') return <HomeIcon color={color} active={focused} />;
-          if (route.name === 'orders') return <OrdersIcon color={color} active={focused} />;
           if (route.name === 'merchant') return <StoreIcon color={color} active={focused} />;
-          return <ProfileIcon color={color} active={focused} />;
+          if (route.name === 'login') return <LoginIcon color={color} active={focused} />;
+          if (route.name === 'account') return <ProfileIcon color={color} active={focused} />;
+          if (route.name === 'hiw') return <HowItWorksIcon color={color} active={focused} />;
+          return null;
         },
       })}
     >
-      <Tabs.Screen name="building" options={{ title: language === 'he' ? 'בית' : 'Home' }} />
-      <Tabs.Screen name="orders" options={{ title: t('tabs.orders.title') }} />
+      {/* hidden screens */}
+      <Tabs.Screen name="building" />
+      <Tabs.Screen name="orders" />
+
+      {/* visible tabs */}
+      <Tabs.Screen name="merchant" options={{ title: language === 'he' ? 'חנות' : 'Store' }} />
+      <Tabs.Screen name="login" options={{ title: language === 'he' ? 'כניסה' : 'Login' }} />
       <Tabs.Screen
         name="language"
         options={{
@@ -93,7 +98,7 @@ export default function TabsLayout() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={language === 'he' ? 'הזמנה חדשה' : 'New order'}
-              onPress={() => router.push('/order/new')}
+              onPress={() => router.push('/new-order')}
               style={styles.plusSlot}
             >
               <View style={styles.plusBtn}>
@@ -103,8 +108,8 @@ export default function TabsLayout() {
           ),
         }}
       />
-      <Tabs.Screen name="merchant" options={{ title: language === 'he' ? 'חנות' : 'Store' }} />
       <Tabs.Screen name="account" options={{ title: t('tabs.profile.title') }} />
+      <Tabs.Screen name="hiw" options={{ title: language === 'he' ? 'איך זה עובד' : 'How it works' }} />
     </Tabs>
   );
 }
