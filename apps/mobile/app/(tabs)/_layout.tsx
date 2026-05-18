@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { Tabs, useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path, Rect, Line, Polyline } from 'react-native-svg';
@@ -101,9 +102,35 @@ const SHARED_SCREEN_OPTIONS = {
 };
 
 const HIDDEN_SCREEN_OPTIONS = { ...SHARED_SCREEN_OPTIONS, tabBarButton: renderNull };
+const LANGUAGE_TAB_OPTIONS = { ...SHARED_SCREEN_OPTIONS, title: '', tabBarButton: NewOrderTabButton };
 
 export default function TabsLayout() {
   const { language, t } = useLocale();
+  const isHe = language === 'he';
+
+  const merchantOptions = useMemo(() => ({
+    ...SHARED_SCREEN_OPTIONS,
+    title: isHe ? 'חנות' : 'Store',
+    tabBarIcon: StoreTabIcon,
+  }), [isHe]);
+
+  const loginOptions = useMemo(() => ({
+    ...SHARED_SCREEN_OPTIONS,
+    title: isHe ? 'כניסה' : 'Login',
+    tabBarIcon: LoginTabIcon,
+  }), [isHe]);
+
+  const accountOptions = useMemo(() => ({
+    ...SHARED_SCREEN_OPTIONS,
+    title: t('tabs.profile.title'),
+    tabBarIcon: ProfileTabIcon,
+  }), [isHe]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const hiwOptions = useMemo(() => ({
+    ...SHARED_SCREEN_OPTIONS,
+    title: isHe ? 'איך זה עובד' : 'How it works',
+    tabBarIcon: HowItWorksTabIcon,
+  }), [isHe]);
 
   return (
     <Tabs screenOptions={SHARED_SCREEN_OPTIONS}>
@@ -112,42 +139,11 @@ export default function TabsLayout() {
       <Tabs.Screen name="orders" options={HIDDEN_SCREEN_OPTIONS} />
 
       {/* visible tabs */}
-      <Tabs.Screen
-        name="merchant"
-        options={{
-          ...SHARED_SCREEN_OPTIONS,
-          title: language === 'he' ? 'חנות' : 'Store',
-          tabBarIcon: StoreTabIcon,
-        }}
-      />
-      <Tabs.Screen
-        name="login"
-        options={{
-          ...SHARED_SCREEN_OPTIONS,
-          title: language === 'he' ? 'כניסה' : 'Login',
-          tabBarIcon: LoginTabIcon,
-        }}
-      />
-      <Tabs.Screen
-        name="language"
-        options={{ ...SHARED_SCREEN_OPTIONS, title: '', tabBarButton: NewOrderTabButton }}
-      />
-      <Tabs.Screen
-        name="account"
-        options={{
-          ...SHARED_SCREEN_OPTIONS,
-          title: t('tabs.profile.title'),
-          tabBarIcon: ProfileTabIcon,
-        }}
-      />
-      <Tabs.Screen
-        name="hiw"
-        options={{
-          ...SHARED_SCREEN_OPTIONS,
-          title: language === 'he' ? 'איך זה עובד' : 'How it works',
-          tabBarIcon: HowItWorksTabIcon,
-        }}
-      />
+      <Tabs.Screen name="merchant" options={merchantOptions} />
+      <Tabs.Screen name="login" options={loginOptions} />
+      <Tabs.Screen name="language" options={LANGUAGE_TAB_OPTIONS} />
+      <Tabs.Screen name="account" options={accountOptions} />
+      <Tabs.Screen name="hiw" options={hiwOptions} />
     </Tabs>
   );
 }
