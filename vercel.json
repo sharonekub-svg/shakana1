@@ -72,8 +72,10 @@
       "EXPO_PUBLIC_ENABLE_DEMO": "true"
     }
   },
+  "redirects": [
+    { "source": "/", "destination": "/login", "permanent": false }
+  ],
   "rewrites": [
-    { "source": "/", "destination": "/home.html" },
     { "source": "/api/(.*)", "destination": "/api/$1" },
     {
       "source": "/join/:code",
