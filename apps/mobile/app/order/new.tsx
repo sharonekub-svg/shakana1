@@ -11,6 +11,6 @@ export default function OrderNewRedirect() {
   }
 
   const suffix = query.toString();
-  const href = (suffix ? `/(tabs)/order/new?${suffix}` : '/(tabs)/order/new') as Href;
+  const href = (suffix ? `/new-order?${suffix}` : '/new-order') as Href;
   return <Redirect href={href} />;
 }
