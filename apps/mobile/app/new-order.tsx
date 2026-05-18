@@ -20,9 +20,22 @@ import { fontFamily } from '@/theme/fonts';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const BRAND_ORDER: DemoBrandId[] = ['amazon', 'zara', 'hm'];
-const TIMER_PRESETS = [6, 12, 24, 48, 72] as const;
-const TIMER_CHIP_W = 72;
+const TIMER_VALUES = Array.from({ length: 60 }, (_, i) => i + 1);
+const TIMER_CHIP_W = 60;
 const TIMER_SLOT = TIMER_CHIP_W + 8;
+type TimerUnit = 'minutes' | 'hours' | 'days';
+
+function timerToMinutes(value: number, unit: TimerUnit): number {
+  if (unit === 'days') return value * 1440;
+  if (unit === 'hours') return value * 60;
+  return value;
+}
+
+function timerLabel(value: number, unit: TimerUnit, isHe: boolean): string {
+  if (unit === 'minutes') return isHe ? `${value} דקות` : `${value} min`;
+  if (unit === 'hours') return isHe ? `${value} שע׳` : `${value}h`;
+  return isHe ? `${value} ימים` : `${value}d`;
+}
 
 const FALLBACK_ADDRESSES = [
   'Herzl 12, Petah Tikva',
@@ -73,11 +86,11 @@ function fallbackAddressSuggestions(value: string) {
   return FALLBACK_ADDRESSES.filter((address) => address.toLowerCase().includes(query)).slice(0, 5);
 }
 
-function buildInviteMessage(orderName: string, storeName: string, timerHours: number, link: string, inviteCode: string, isHe: boolean) {
+function buildInviteMessage(orderName: string, storeName: string, tLabel: string, link: string, inviteCode: string, isHe: boolean) {
   if (isHe) {
-    return `"${orderName}" — הזמנה קבוצתית מ-${storeName} ב-Shakana. יש לך ${timerHours} שעות להצטרף וביחד חוסכים במשלוח! ${link} קוד: ${inviteCode}`;
+    return `"${orderName}" — הזמנה קבוצתית מ-${storeName} ב-Shakana. יש לך ${tLabel} להצטרף וביחד חוסכים במשלוח! ${link} קוד: ${inviteCode}`;
   }
-  return `"${orderName}" — group order from ${storeName} on Shakana. You have ${timerHours}h to join and split shipping! ${link} Code: ${inviteCode}`;
+  return `"${orderName}" — group order from ${storeName} on Shakana. You have ${tLabel} to join and split shipping! ${link} Code: ${inviteCode}`;
 }
 
 export default function NewOrderScreen() {
@@ -107,7 +120,8 @@ export default function NewOrderScreen() {
   const [address, setAddress] = useState('');
   const [brand, setBrand] = useState<DemoBrandId | null>(initialBrand);
   const [orderName, setOrderName] = useState('');
-  const [timerHours, setTimerHours] = useState<number>(24);
+  const [timerValue, setTimerValue] = useState<number>(24);
+  const [timerUnit, setTimerUnit] = useState<TimerUnit>('hours');
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [createdOrderId, setCreatedOrderId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -166,7 +180,7 @@ export default function NewOrderScreen() {
   const ensureOrderCreated = () => {
     if (createdOrderId) return createdOrderId;
     const nextBrand = brand ?? 'amazon';
-    const orderId = createNewOrder(nextBrand, participant, timerHours * 60);
+    const orderId = createNewOrder(nextBrand, participant, timerToMinutes(timerValue, timerUnit));
     updateDeliveryAddress(orderId, completeAddress ? address.trim() : '');
     selectBrand(nextBrand);
     setActiveParticipant(participant.id);
@@ -176,7 +190,7 @@ export default function NewOrderScreen() {
 
   const handleCopy = async () => {
     if (!createdOrder) return;
-    const msg = buildInviteMessage(displayName, storeName, timerHours, inviteLink, createdOrder.inviteCode, isHe);
+    const msg = buildInviteMessage(displayName, storeName, timerLabel(timerValue, timerUnit, isHe), inviteLink, createdOrder.inviteCode, isHe);
     await Clipboard.setStringAsync(msg);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -184,7 +198,7 @@ export default function NewOrderScreen() {
 
   const handleWhatsApp = () => {
     if (!createdOrder) return;
-    const msg = buildInviteMessage(displayName, storeName, timerHours, inviteLink, createdOrder.inviteCode, isHe);
+    const msg = buildInviteMessage(displayName, storeName, timerLabel(timerValue, timerUnit, isHe), inviteLink, createdOrder.inviteCode, isHe);
     Linking.openURL(`whatsapp://send?text=${encodeURIComponent(msg)}`).catch(() => {});
   };
 
@@ -297,8 +311,17 @@ export default function NewOrderScreen() {
               <Text style={styles.timerTitle}>{isHe ? 'כמה זמן?' : 'How long?'}</Text>
               <Text style={styles.cardBody}>{isHe ? 'כמה זמן שכנים יוכלו להצטרף.' : 'How long neighbors can join.'}</Text>
               <View style={styles.timerDisplay}>
-                <Text style={styles.timerNum}>{timerHours}</Text>
-                <Text style={styles.timerUnit}>{isHe ? 'שע׳' : 'HRS'}</Text>
+                <Text style={styles.timerNum}>{timerLabel(timerValue, timerUnit, isHe)}</Text>
+              </View>
+              <View style={styles.timerUnitRow}>
+                {(['minutes', 'hours', 'days'] as TimerUnit[]).map((u) => (
+                  <Pressable key={u} onPress={() => setTimerUnit(u)}
+                    style={[styles.timerUnitChip, timerUnit === u && styles.timerUnitChipActive]}>
+                    <Text style={[styles.timerUnitChipText, timerUnit === u && styles.timerUnitChipTextActive]}>
+                      {u === 'minutes' ? (isHe ? 'דקות' : 'min') : u === 'hours' ? (isHe ? 'שעות' : 'hrs') : (isHe ? 'ימים' : 'days')}
+                    </Text>
+                  </Pressable>
+                ))}
               </View>
               <View style={styles.timerTrack}>
                 <ScrollView
@@ -311,23 +334,23 @@ export default function NewOrderScreen() {
                   scrollEventThrottle={16}
                   onScroll={(e) => {
                     const idx = Math.round(e.nativeEvent.contentOffset.x / TIMER_SLOT);
-                    const h = TIMER_PRESETS[Math.max(0, Math.min(idx, TIMER_PRESETS.length - 1))] ?? 1;
-                    if (h !== timerHours) setTimerHours(h);
+                    const v = TIMER_VALUES[Math.max(0, Math.min(idx, TIMER_VALUES.length - 1))] ?? 1;
+                    if (v !== timerValue) setTimerValue(v);
                   }}
                   onMomentumScrollEnd={(e) => {
                     const idx = Math.round(e.nativeEvent.contentOffset.x / TIMER_SLOT);
-                    setTimerHours(TIMER_PRESETS[Math.max(0, Math.min(idx, TIMER_PRESETS.length - 1))] ?? 1);
+                    setTimerValue(TIMER_VALUES[Math.max(0, Math.min(idx, TIMER_VALUES.length - 1))] ?? 1);
                   }}
                 >
                   <View style={{ width: (Math.min(SCREEN_WIDTH - 28, 460) - TIMER_SLOT) / 2 }} />
-                  {TIMER_PRESETS.map((h) => {
-                    const on = timerHours === h;
+                  {TIMER_VALUES.map((v) => {
+                    const on = timerValue === v;
                     return (
-                      <Pressable key={h} onPress={() => {
-                        setTimerHours(h);
-                        timerRef.current?.scrollTo({ x: TIMER_PRESETS.indexOf(h) * TIMER_SLOT, animated: true });
+                      <Pressable key={v} onPress={() => {
+                        setTimerValue(v);
+                        timerRef.current?.scrollTo({ x: (v - 1) * TIMER_SLOT, animated: true });
                       }} style={[styles.timerChip, on && styles.timerChipActive]}>
-                        <Text style={[styles.timerChipText, on && styles.timerChipTextActive]}>{h}h</Text>
+                        <Text style={[styles.timerChipText, on && styles.timerChipTextActive]}>{v}</Text>
                       </Pressable>
                     );
                   })}
@@ -381,7 +404,7 @@ export default function NewOrderScreen() {
             {orderName.trim().length > 0 ? (
               <View style={styles.namePreview}>
                 <Text style={styles.namePreviewLabel}>{isHe ? 'תצוגה מקדימה:' : 'Preview:'}</Text>
-                <Text style={styles.namePreviewValue}>"{orderName.trim()}" · {storeName} · {timerHours}h</Text>
+                <Text style={styles.namePreviewValue}>"{orderName.trim()}" · {storeName} · {timerLabel(timerValue, timerUnit, isHe)}</Text>
               </View>
             ) : null}
           </View>
@@ -410,7 +433,7 @@ export default function NewOrderScreen() {
                 <View style={styles.summaryDivider} />
                 <View style={styles.summaryItem}>
                   <Text style={styles.summaryItemLabel}>{isHe ? 'טיימר' : 'TIMER'}</Text>
-                  <Text style={styles.summaryItemValue}>{timerHours}h</Text>
+                  <Text style={styles.summaryItemValue}>{timerLabel(timerValue, timerUnit, isHe)}</Text>
                 </View>
               </View>
             </View>
@@ -443,7 +466,7 @@ export default function NewOrderScreen() {
             <View style={styles.liveCard}>
               <Text style={styles.liveEmoji} />
               <Text style={styles.liveTitle}>{isHe ? 'ההזמנה פעילה!' : 'Order is live!'}</Text>
-              <Text style={styles.liveSub}>{storeName} · {isHe ? `נסגר בעוד ${timerHours} שעות` : `Closes in ${timerHours} hours`}</Text>
+              <Text style={styles.liveSub}>{storeName} · {isHe ? `נסגר בעוד ${timerLabel(timerValue, timerUnit, isHe)}` : `Closes in ${timerLabel(timerValue, timerUnit, isHe)}`}</Text>
               <View style={styles.liveLockBadge}>
                 <Text style={styles.liveLockTx}>{isHe ? 'נעול — לא ניתן לשנות' : 'Locked — nothing can be changed'}</Text>
               </View>
@@ -536,9 +559,14 @@ const styles = StyleSheet.create({
 
   timerBox: { borderRadius: 22, backgroundColor: colors.s2, borderWidth: 1, borderColor: colors.br, padding: 12, gap: 10 },
   timerTitle: { color: colors.tx, fontFamily: fontFamily.display, fontSize: 22 },
-  timerDisplay: { flexDirection: 'row', alignItems: 'flex-end', gap: 4 },
+  timerDisplay: { alignItems: 'center', marginBottom: 12 },
   timerNum: { fontFamily: fontFamily.display, fontSize: 56, color: colors.tx, lineHeight: 60 },
   timerUnit: { fontFamily: fontFamily.bodyBold, fontSize: 12, color: colors.mu, letterSpacing: 1, paddingBottom: 8 },
+  timerUnitRow: { flexDirection: 'row', gap: 8, marginBottom: 12, justifyContent: 'center' },
+  timerUnitChip: { paddingHorizontal: 16, paddingVertical: 7, borderRadius: radii.xl, borderWidth: 1.5, borderColor: colors.br, backgroundColor: colors.s1 },
+  timerUnitChipActive: { borderColor: colors.acc, backgroundColor: colors.accLight },
+  timerUnitChipText: { fontFamily: fontFamily.bodyBold, fontSize: 13, color: colors.mu },
+  timerUnitChipTextActive: { color: colors.acc },
   timerTrack: { position: 'relative' },
   timerRow: { alignItems: 'center' },
   timerChip: { width: TIMER_CHIP_W, height: 48, borderRadius: radii.xl, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: colors.br, backgroundColor: colors.s1, marginHorizontal: 4 },

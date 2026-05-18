@@ -7,6 +7,7 @@
 import type {
   Order,
   OrderItem,
+  OrderMessage,
   Participant,
   Profile,
   Invite,
@@ -29,6 +30,11 @@ export type Database = {
         Update: Update<Participant>;
       };
       order_items: { Row: Row<OrderItem>; Insert: Insert<OrderItem>; Update: Update<OrderItem> };
+      order_messages: {
+        Row: Row<OrderMessage>;
+        Insert: Insert<OrderMessage>;
+        Update: Update<OrderMessage>;
+      };
       invites: { Row: Row<Invite>; Insert: Insert<Invite>; Update: Update<Invite> };
     };
     Views: Record<string, never>;
