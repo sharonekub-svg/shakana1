@@ -1,23 +1,27 @@
+import { useEffect, useRef } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { Redirect, useRootNavigationState } from 'expo-router';
+import { useRootNavigationState, useRouter } from 'expo-router';
 import { useAuthStore } from '@/stores/authStore';
 import { colors } from '@/theme/tokens';
 
 export default function Index() {
+  const router = useRouter();
   const rootNavigationState = useRootNavigationState();
   const session = useAuthStore((s) => s.session);
   const hydrated = useAuthStore((s) => s.hydrated);
+  const redirectedRef = useRef(false);
 
-  if (!rootNavigationState?.key || !hydrated) {
-    return (
-      <View style={styles.loading}>
-        <ActivityIndicator size="small" color={colors.mu} />
-      </View>
-    );
-  }
+  useEffect(() => {
+    if (!rootNavigationState?.key || !hydrated || redirectedRef.current) return;
+    redirectedRef.current = true;
+    router.replace(session ? '/(tabs)/building' : '/how-it-works');
+  }, [hydrated, rootNavigationState?.key, router, session]);
 
-  if (session) return <Redirect href="/(tabs)/building" />;
-  return <Redirect href="/how-it-works" />;
+  return (
+    <View style={styles.loading}>
+      <ActivityIndicator size="small" color={colors.mu} />
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({

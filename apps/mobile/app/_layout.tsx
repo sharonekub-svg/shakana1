@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { Stack, type Href, useRootNavigationState, useRouter, useSegments } from 'expo-router';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Stack, type Href, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { QueryClient, QueryClientProvider, focusManager, onlineManager } from '@tanstack/react-query';
 import { Animated, AppState, Dimensions, PanResponder, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -42,6 +42,7 @@ const ROOT_STACK_OPTIONS = {
 };
 
 const MENU_HIDDEN_SEGMENTS = new Set(['(auth)', 'auth-callback', 'how-it-works', 'login', 'welcome']);
+const AUTH_PATH_SEGMENTS = new Set(['address', 'name', 'phone', 'success']);
 
 if (Platform.OS !== 'web') {
   SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -132,9 +133,7 @@ onlineManager.setEventListener((setOnline) => {
 });
 
 function RootLayoutInner() {
-  const segments = useSegments();
   const router = useRouter();
-  const rootNavigationState = useRootNavigationState();
   const [bootstrapped, setBootstrapped] = useState(false);
   const setSession = useAuthStore((s) => s.setSession);
   const setProfile = useAuthStore((s) => s.setProfile);
@@ -146,9 +145,14 @@ function RootLayoutInner() {
   const profileQuery = useProfile(session?.user.id);
   const profile = profileQuery.data;
   const fontsLoaded = useAppFonts();
-  const navReady = !!rootNavigationState?.key;
-  const topSegment = segments[0];
-  const secondSegment = segments[1];
+  const navReady = true;
+  const pathname =
+    Platform.OS === 'web' && typeof window !== 'undefined'
+      ? window.location.pathname
+      : '';
+  const stableSegments = useMemo(() => pathname.split('/').filter(Boolean), [pathname]);
+  const topSegment = stableSegments[0];
+  const secondSegment = stableSegments[1];
   const navReadyRef = useRef(navReady);
   const pendingRoute = useRef<Href | null>(null);
   const pendingShareRoute = useRef<Href | null>(null);
@@ -261,12 +265,16 @@ function RootLayoutInner() {
         routerRef.current.replace(route);
       }, 0);
     };
-    const inAuth = topSegment === '(auth)';
+    const inAuth = topSegment === '(auth)' || AUTH_PATH_SEGMENTS.has(String(topSegment));
     const inCallback = topSegment === 'auth-callback';
     const inShare = topSegment === 'share';
     const inJoin = topSegment === 'join';
     const isPublicRoute = topSegment === 'welcome' || topSegment === 'login' || String(topSegment) === 'how-it-works';
-    const isDemoRoute = topSegment === 'user' || topSegment === 'store' || String(topSegment) === 'new-order';
+    const isDemoRoute =
+      topSegment === 'user' ||
+      topSegment === 'store' ||
+      topSegment === 'profile' ||
+      String(topSegment) === 'new-order';
     if (inCallback) return;
     if (inShare) return;
     if (inJoin && Platform.OS === 'web') return;
@@ -293,7 +301,7 @@ function RootLayoutInner() {
         if (join) void stashPendingInvite(join);
       }
       replaceFromGuard('/login');
-    } else if (session && profileComplete && !profileAddressComplete) {
+    } else if (session && !env.enableDemo && profileComplete && !profileAddressComplete) {
       if (!inAuth || secondSegment !== 'address') {
         replaceFromGuard('/(auth)/address');
       }

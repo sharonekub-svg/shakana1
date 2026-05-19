@@ -74,10 +74,18 @@ export default function LoginScreen() {
     router.replace('/user');
   }, [hydrated, params.recovered, router, session]);
 
-  const continueAsUser = () => {
-    if (!env.enableDemo) return;
-    // Route through real auth — _layout.tsx redirects to /user after sign-in
+  const openDemoUser = () => {
+    if (env.enableDemo) {
+      setDemoMode(true);
+      setDemoRole('user');
+      router.replace('/user');
+      return;
+    }
     router.push('/(auth)/phone');
+  };
+
+  const continueAsUser = () => {
+    openDemoUser();
   };
   const continueAsStore = () => {
     if (!env.enableDemo) return;
@@ -173,9 +181,15 @@ export default function LoginScreen() {
       <View style={s.authGroup}>
         <Pressable
           accessibilityRole="button"
-          onPress={() => googleSignIn.mutate(undefined, {
-            onError: (e) => pushToast(e instanceof Error ? e.message : isHebrew ? 'שגיאה בכניסה' : 'Sign-in error', 'error'),
-          })}
+          onPress={() => {
+            if (env.enableDemo) {
+              openDemoUser();
+              return;
+            }
+            googleSignIn.mutate(undefined, {
+              onError: (e) => pushToast(e instanceof Error ? e.message : isHebrew ? 'שגיאה בכניסה' : 'Sign-in error', 'error'),
+            });
+          }}
           disabled={googleSignIn.isPending}
           style={({ pressed }) => [s.googleBtn, pressed && { opacity: 0.9 }]}
         >
@@ -184,7 +198,7 @@ export default function LoginScreen() {
             {googleSignIn.isPending ? (isHebrew ? 'פותח...' : 'Opening...') : (isHebrew ? 'המשך עם Google' : 'Continue with Google')}
           </Text>
         </Pressable>
-        <Pressable accessibilityRole="button" onPress={() => router.push('/(auth)/phone')}
+        <Pressable accessibilityRole="button" onPress={openDemoUser}
           style={({ pressed }) => [s.phoneBtn, pressed && { opacity: 0.88 }]}>
           <Text style={s.phoneBtnTx}>{isHebrew ? 'המשך עם אימייל' : 'Continue with email'}</Text>
         </Pressable>
