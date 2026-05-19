@@ -7,8 +7,17 @@ import { env } from '@/lib/env';
 export function useSendOtp() {
   return useMutation({
     mutationFn: async (email: string) => {
-      const { error } = await supabase.auth.signInWithOtp({ email });
-      if (error) throw error;
+      const { error } = await supabase.auth.signInWithOtp({
+        email,
+        options: { shouldCreateUser: true },
+      });
+      if (error) {
+        const msg = error.message ?? '';
+        if (msg.toLowerCase().includes('rate') || (error as { status?: number }).status === 429) {
+          throw new Error('Too many attempts — please wait a minute and try again.');
+        }
+        throw error;
+      }
       return { phone: email };
     },
   });
