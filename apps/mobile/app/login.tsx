@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { useGoogleSignIn } from '@/api/auth';
+import { useAuthStore } from '@/stores/authStore';
 import { initDemoCommerceSync, useDemoCommerceStore } from '@/stores/demoCommerceStore';
 import { useUiStore } from '@/stores/uiStore';
 import { colors, radii, shadow } from '@/theme/tokens';
@@ -55,8 +56,11 @@ function GoogleIcon() {
 
 export default function LoginScreen() {
   const router = useRouter();
+  const params = useLocalSearchParams<{ recovered?: string }>();
   const { language, setLanguage } = useLocale();
   const isHebrew = language === 'he';
+  const session = useAuthStore((state) => state.session);
+  const hydrated = useAuthStore((state) => state.hydrated);
   const setDemoRole = useDemoCommerceStore((state) => state.setDemoRole);
   const setDemoMode = useDemoCommerceStore((state) => state.setDemoMode);
   const resetDemo = useDemoCommerceStore((state) => state.resetDemo);
@@ -64,6 +68,11 @@ export default function LoginScreen() {
   const pushToast = useUiStore((state) => state.pushToast);
 
   useEffect(() => { initDemoCommerceSync(); }, []);
+
+  useEffect(() => {
+    if (!hydrated || !session || params.recovered === '1') return;
+    router.replace('/user');
+  }, [hydrated, params.recovered, router, session]);
 
   const continueAsUser = () => {
     if (!env.enableDemo) return;

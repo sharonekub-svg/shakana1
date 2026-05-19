@@ -54,6 +54,9 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => voi
   }, [error]);
 
   const errorMessage = error.message ?? String(error);
+  const isRenderLoopError =
+    errorMessage.includes('185') ||
+    errorMessage.toLowerCase().includes('maximum update depth');
   const resetAndOpenLogin = () => {
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
       try {
@@ -80,6 +83,13 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => voi
     }
     retry();
   };
+
+  useEffect(() => {
+    if (!isRenderLoopError || Platform.OS !== 'web' || typeof window === 'undefined') return;
+    const timer = window.setTimeout(resetAndOpenLogin, 400);
+    return () => window.clearTimeout(timer);
+  }, [isRenderLoopError]);
+
   const reloadOnly = () => {
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
       window.location.replace(`${window.location.pathname}?reload=${Date.now()}`);
