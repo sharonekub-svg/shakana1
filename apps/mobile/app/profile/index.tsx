@@ -854,7 +854,7 @@ function ToggleRow({
 }
 
 const styles = StyleSheet.create({
-  screen: { flexGrow: 1, width: '100%', maxWidth: 430, alignSelf: 'center', paddingHorizontal: 16, paddingTop: 18, paddingBottom: 104, gap: 14 },
+  screen: { flexGrow: 1, width: '100%', maxWidth: 860, alignSelf: 'center', paddingHorizontal: 16, paddingTop: 18, paddingBottom: 104, gap: 14 },
   header: { gap: 5, paddingTop: 4, alignItems: 'center' },
   homeBackButton: {
     alignSelf: 'flex-start',

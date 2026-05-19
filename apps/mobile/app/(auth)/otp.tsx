@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
+  ActivityIndicator,
   NativeSyntheticEvent,
   StyleSheet,
   Text,
@@ -7,6 +8,7 @@ import {
   TextInputKeyPressEventData,
   View,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { ScreenBase } from '@/components/primitives/ScreenBase';
@@ -35,6 +37,7 @@ export default function Otp() {
   const [digits, setDigits] = useState<string[]>(() => Array.from({ length: LEN }, () => ''));
   const refs = useMemo(() => Array.from({ length: LEN }, () => ({ current: null as TextInput | null })), []);
   const [resent, setResent] = useState(false);
+  const [verified, setVerified] = useState(false);
 
   const full = digits.every((d) => d.length === 1);
   const code = digits.join('');
@@ -52,14 +55,18 @@ export default function Otp() {
   };
 
   const submit = async () => {
-    if (!full || verify.isPending) return;
+    if (!full || verify.isPending || verified) return;
     try {
       const session = await verify.mutateAsync({ phone: String(phoneE164), token: code });
       setSession(session);
       setHydrated(true);
-      // Yield a macrotask so the route guard sees the new session before navigation.
       await new Promise<void>((r) => setTimeout(r, 0));
-      router.replace('/(auth)/name');
+      const onboardingDone = await AsyncStorage.getItem('shakana.onboardingComplete');
+      if (!onboardingDone) {
+        router.replace('/how-it-works?onboarding=1' as never);
+      } else {
+        setVerified(true);
+      }
     } catch (e) {
       pushToast(e instanceof Error ? e.message : t('auth.otp.verifyError'), 'error');
       setDigits(Array.from({ length: LEN }, () => ''));
@@ -76,6 +83,14 @@ export default function Otp() {
       pushToast(e instanceof Error ? e.message : t('auth.otp.resendError'), 'error');
     }
   };
+
+  if (verified) {
+    return (
+      <ScreenBase style={[styles.screen, { alignItems: 'center', justifyContent: 'center' }]}>
+        <ActivityIndicator size="large" color={colors.acc} />
+      </ScreenBase>
+    );
+  }
 
   return (
     <ScreenBase style={styles.screen}>

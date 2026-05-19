@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { NativeScrollEvent, NativeSyntheticEvent, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
@@ -11,6 +11,7 @@ import { fontFamily } from '@/theme/fonts';
 import { useLocale } from '@/i18n/locale';
 
 const REFERRAL_STORAGE_KEY = 'shakana.referralSource';
+const ONBOARDING_KEY = 'shakana.onboardingComplete';
 
 const STEPS = {
   en: [
@@ -56,9 +57,10 @@ export default function HowItWorksScreen() {
   const session = useAuthStore((s) => s.session);
   const profile = useAuthStore((s) => s.profile);
   const [referralSource, setReferralSource] = useState('');
+  const [scrolledToBottom, setScrolledToBottom] = useState(false);
   const isHe = language === 'he';
   const localeKey = isHe ? 'he' : 'en';
-  const isOnboarding = params.onboarding === '1' || Boolean(session?.user);
+  const isOnboarding = params.onboarding === '1';
   const referralOptions = useMemo(
     () => isHe
       ? ['Instagram', 'TikTok', 'מחבר', 'מהבניין', 'אחר']
@@ -74,23 +76,33 @@ export default function HowItWorksScreen() {
       .catch(() => {});
   }, []);
 
-  function continueFlow() {
+  async function continueFlow() {
+    await AsyncStorage.setItem(ONBOARDING_KEY, '1').catch(() => {});
     if (!session?.user) {
       router.replace('/(auth)/welcome');
       return;
     }
     const hasAddress = !!profile?.city?.trim() && !!profile?.street?.trim() && !!profile?.building?.trim();
     const hasName = !!profile?.first_name?.trim() && !!profile?.last_name?.trim();
-    if (!hasAddress) {
-      router.replace('/(auth)/address');
-      return;
-    }
     if (!hasName) {
       router.replace('/(auth)/name');
       return;
     }
+    if (!hasAddress) {
+      router.replace('/(auth)/address');
+      return;
+    }
     router.replace('/user');
   }
+
+  function handleScroll(e: NativeSyntheticEvent<NativeScrollEvent>) {
+    const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
+    if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 60) {
+      setScrolledToBottom(true);
+    }
+  }
+
+  const continueEnabled = !isOnboarding || scrolledToBottom;
 
   function selectReferral(value: string) {
     setReferralSource(value);
@@ -98,11 +110,24 @@ export default function HowItWorksScreen() {
   }
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+    <ScrollView
+      style={styles.scroll}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      onScroll={handleScroll}
+      scrollEventThrottle={200}
+    >
       <View style={styles.topRow}>
-        <BackBtn fallback="/(auth)/welcome" />
-        <Pressable onPress={continueFlow} hitSlop={10} accessibilityRole="button">
-          <Text style={styles.continueText}>{isHe ? 'המשך' : 'Continue'}</Text>
+        {!isOnboarding ? <BackBtn fallback="/(auth)/welcome" /> : <View style={{ width: 40 }} />}
+        <Pressable
+          onPress={() => void continueFlow()}
+          hitSlop={10}
+          accessibilityRole="button"
+          disabled={!continueEnabled}
+        >
+          <Text style={[styles.continueText, !continueEnabled && { opacity: 0.35 }]}>
+            {isHe ? 'המשך' : 'Continue'}
+          </Text>
         </Pressable>
       </View>
 
@@ -196,7 +221,16 @@ export default function HowItWorksScreen() {
       </View>
 
       <View style={styles.actions}>
-        <PrimaryBtn label={isHe ? 'התחל עכשיו' : 'Get started'} onPress={continueFlow} />
+        {isOnboarding && !scrolledToBottom ? (
+          <Text style={styles.scrollHint}>
+            {isHe ? '↓ גלול עד הסוף כדי להמשיך' : '↓ Scroll to the bottom to continue'}
+          </Text>
+        ) : null}
+        <PrimaryBtn
+          label={isHe ? 'התחל עכשיו' : 'Get started'}
+          onPress={() => void continueFlow()}
+          disabled={!continueEnabled}
+        />
       </View>
 
       <View style={{ height: 40 }} />
@@ -254,5 +288,6 @@ const styles = StyleSheet.create({
   whyTitle: { fontFamily: fontFamily.bodyBold, fontSize: 15, color: colors.tx },
   whyBody: { fontFamily: fontFamily.body, fontSize: 13, color: colors.mu, lineHeight: 20 },
   actions: { gap: 10 },
+  scrollHint: { fontFamily: fontFamily.bodyBold, fontSize: 13, color: colors.mu, textAlign: 'center' },
   videoNudge: { fontFamily: fontFamily.bodyBold, fontSize: 12, color: colors.mu, textAlign: 'center', lineHeight: 18 },
 });
