@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { fontFamily } from '@/theme/fonts';
+import { colors, shadow } from '@/theme/tokens';
 
 type Props = {
   eyebrow?: string;
@@ -68,7 +69,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.bg,
   },
   algorithm: {
     position: 'absolute',
@@ -84,34 +85,34 @@ const styles = StyleSheet.create({
     height: 210,
     borderRadius: 105,
     borderWidth: 2,
-    borderColor: '#000000',
+    borderColor: colors.ink,
   },
   nodeSmall: {
     position: 'absolute',
     width: 96,
     height: 96,
     borderRadius: 48,
-    backgroundColor: '#000000',
+    backgroundColor: colors.ink,
   },
   trackOne: {
     position: 'absolute',
     width: 280,
     height: 1,
-    backgroundColor: '#000000',
+    backgroundColor: colors.ink,
     transform: [{ rotate: '18deg' }],
   },
   trackTwo: {
     position: 'absolute',
     width: 250,
     height: 1,
-    backgroundColor: '#000000',
+    backgroundColor: colors.ink,
     transform: [{ rotate: '-28deg' }],
   },
   trackThree: {
     position: 'absolute',
     width: 1,
     height: 280,
-    backgroundColor: '#000000',
+    backgroundColor: colors.ink,
     transform: [{ rotate: '8deg' }],
   },
   card: {
@@ -119,15 +120,12 @@ const styles = StyleSheet.create({
     maxWidth: 420,
     borderRadius: 28,
     padding: 28,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: '#E6E6E6',
+    borderColor: colors.br,
     alignItems: 'center',
     gap: 14,
-    shadowColor: '#000000',
-    shadowOpacity: 0.08,
-    shadowRadius: 28,
-    shadowOffset: { width: 0, height: 18 },
+    ...shadow.card,
     elevation: 5,
   },
   badge: {
@@ -136,26 +134,26 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#000000',
+    backgroundColor: colors.ink,
   },
   badgeText: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 11,
     letterSpacing: 2,
-    color: '#FFFFFF',
+    color: colors.white,
   },
   title: {
     fontFamily: fontFamily.display,
     fontSize: 26,
     lineHeight: 31,
-    color: '#000000',
+    color: colors.tx,
     textAlign: 'center',
   },
   message: {
     fontFamily: fontFamily.body,
     fontSize: 15,
     lineHeight: 23,
-    color: '#4A4A4A',
+    color: colors.mu,
     textAlign: 'center',
   },
   detail: {
@@ -163,8 +161,8 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    backgroundColor: '#F4F4F4',
-    color: '#111111',
+    backgroundColor: colors.s2,
+    color: colors.tx,
     fontFamily: fontFamily.body,
     fontSize: 12,
     lineHeight: 18,
@@ -177,12 +175,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#000000',
+    backgroundColor: colors.ink,
   },
   primaryText: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 15,
-    color: '#FFFFFF',
+    color: colors.white,
   },
   secondary: {
     minHeight: 42,
@@ -193,7 +191,7 @@ const styles = StyleSheet.create({
   secondaryText: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 14,
-    color: '#000000',
+    color: colors.tx,
     textDecorationLine: 'underline',
   },
 });

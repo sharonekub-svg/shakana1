@@ -1,11 +1,12 @@
 import { View, Text, StyleSheet } from 'react-native';
 import Svg, { Path, Ellipse } from 'react-native-svg';
 import { fontFamily } from '@/theme/fonts';
+import { colors } from '@/theme/tokens';
 
-const CLAY = '#000000';
-const LEAF = '#D72638';
-const FIELD_DARK = '#000000';
-const FIELD_ACCENT = '#D72638';
+const CLAY = colors.ink;
+const LEAF = colors.acc;
+const FIELD_DARK = colors.ink;
+const FIELD_ACCENT = colors.acc;
 
 export function PlantMark({ size = 44, grainColor = CLAY, leafColor = LEAF }: { size?: number; grainColor?: string; leafColor?: string }) {
   return (
@@ -86,11 +87,11 @@ export function ShakanaLogoHero({ width = 300 }: { width?: number }) {
 
 // Compact: plant mark + "shakana" text side by side (for headers)
 export function ShakanaLogoCompact({ light = false, size = 28 }: { light?: boolean; size?: number }) {
-  const textColor = light ? '#FFFFFF' : CLAY;
-  const leafColor = light ? '#FFFFFF' : LEAF;
+  const textColor = light ? colors.white : CLAY;
+  const leafColor = light ? colors.white : LEAF;
   return (
     <View style={s.compact}>
-      <PlantMark size={size} grainColor={light ? '#FFFFFF' : CLAY} leafColor={leafColor} />
+      <PlantMark size={size} grainColor={light ? colors.white : CLAY} leafColor={leafColor} />
       <Text style={[s.compactText, { color: textColor, fontSize: size * 0.75 }]}>shakana</Text>
     </View>
   );

@@ -4,6 +4,7 @@ import Svg, { Circle, Line, Path, Rect } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { fontFamily } from '@/theme/fonts';
+import { colors } from '@/theme/tokens';
 import { useGoogleSignIn } from '@/api/auth';
 import { useLocale } from '@/i18n/locale';
 import { useUiStore } from '@/stores/uiStore';
@@ -12,16 +13,16 @@ const TERMS_URL = 'https://shakana.app/legal/terms';
 const PRIVACY_URL = 'https://shakana.app/legal/privacy';
 
 const D = {
-  bg: '#000000',
-  surface: 'rgba(255,255,255,0.07)',
-  border: 'rgba(255,255,255,0.16)',
-  borderStrong: 'rgba(255,255,255,0.28)',
-  paper: '#FFFFFF',
-  paperMu: 'rgba(255,255,255,0.62)',
-  paperMu2: 'rgba(255,255,255,0.38)',
-  primary: '#D72638',
-  gold: '#D72638',
-  accent: '#FFFFFF',
+  bg: colors.bg,
+  surface: colors.card,
+  border: colors.br,
+  borderStrong: colors.brBr,
+  paper: colors.tx,
+  paperMu: colors.mu,
+  paperMu2: colors.mu2,
+  primary: colors.acc,
+  gold: colors.hot,
+  accent: colors.ink,
 } as const;
 
 const SCREEN_OPTIONS = { contentStyle: { backgroundColor: D.bg }, headerShown: false };
