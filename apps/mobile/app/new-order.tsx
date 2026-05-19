@@ -143,7 +143,7 @@ export default function NewOrderScreen() {
     [isHe],
   );
 
-  useEffect(() => { initDemoCommerceSync(); if (demoMode) setDemoRole('user'); }, [demoMode, setDemoRole]);
+  useEffect(() => { initDemoCommerceSync(); if (demoMode) setDemoRole('user'); }, [demoMode]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (initialBrand) setBrand(initialBrand); }, [initialBrand]);
 
   useEffect(() => {
