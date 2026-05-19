@@ -1,16 +1,23 @@
-import { Redirect, type Href, useLocalSearchParams } from 'expo-router';
+import { useEffect, useRef } from 'react';
+import { View } from 'react-native';
+import { type Href, useLocalSearchParams, useRouter } from 'expo-router';
 
 export default function OrderNewRedirect() {
+  const router = useRouter();
   const params = useLocalSearchParams();
-  const query = new URLSearchParams();
+  const navigated = useRef(false);
 
-  for (const [key, value] of Object.entries(params)) {
-    if (typeof value === 'string') {
-      query.set(key, value);
+  useEffect(() => {
+    if (navigated.current) return;
+    navigated.current = true;
+    const query = new URLSearchParams();
+    for (const [key, value] of Object.entries(params)) {
+      if (typeof value === 'string') query.set(key, value);
     }
-  }
+    const suffix = query.toString();
+    const href = (suffix ? `/new-order?${suffix}` : '/new-order') as Href;
+    router.replace(href);
+  }, [router, params]);
 
-  const suffix = query.toString();
-  const href = (suffix ? `/new-order?${suffix}` : '/new-order') as Href;
-  return <Redirect href={href} />;
+  return <View />;
 }
