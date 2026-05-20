@@ -1,7 +1,7 @@
 import { ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import Svg, { Circle, Line, Path, Rect } from 'react-native-svg';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { ScreenBase } from '@/components/primitives/ScreenBase';
 import { colors, radii, shadow } from '@/theme/tokens';
@@ -12,6 +12,15 @@ import { useUserOrders } from '@/api/orders';
 import { formatAgorot } from '@/utils/format';
 import { formatCompactDuration } from '@/utils/timer';
 import { useLocale } from '@/i18n/locale';
+import {
+  useDemoCommerceStore,
+  initDemoCommerceSync,
+  getGoalProgress,
+  getOrderTotal,
+  getRemainingToGoal,
+  type DemoOrder,
+} from '@/stores/demoCommerceStore';
+import { findProduct, FREE_SHIPPING_GOAL, demoStores } from '@/demo/catalog';
 
 const SHOPPING_FLOWS = [
   {
@@ -163,6 +172,146 @@ function OrderCard({
   );
 }
 
+function BuildingOrderCard({ order, isHe, nowMs }: { order: DemoOrder; isHe: boolean; nowMs: number }) {
+  const store = demoStores[order.brand];
+  const msLeft = order.closesAt - nowMs;
+  const timerEnded = msLeft <= 0;
+  const timeLeft = timerEnded
+    ? (isHe ? 'הסתיים' : 'Ended')
+    : formatCompactDuration(msLeft);
+  const remaining = getRemainingToGoal(order);
+  const progress = getGoalProgress(order);
+  const orderTotal = getOrderTotal(order);
+
+  const itemsByParticipant = order.participants.map((p) => ({
+    participant: p,
+    isFounder: p.id === order.createdBy,
+    items: order.items.filter((item) => item.participantId === p.id),
+  }));
+
+  return (
+    <View style={bStyles.card}>
+      {/* Header */}
+      <View style={bStyles.cardHeader}>
+        <View style={bStyles.storeBadge}>
+          <Text style={bStyles.storeBadgeText}>{store.name.slice(0, 2).toUpperCase()}</Text>
+        </View>
+        <View style={{ flex: 1, gap: 3 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Text style={bStyles.orderId}>{order.id}</Text>
+            <View style={[bStyles.statusPill, timerEnded && bStyles.statusPillDone]}>
+              <Text style={[bStyles.statusPillText, timerEnded && bStyles.statusPillTextDone]}>
+                {timerEnded ? (isHe ? 'נסגר' : 'CLOSED') : (isHe ? 'פעיל' : 'OPEN')}
+              </Text>
+            </View>
+          </View>
+          <Text style={bStyles.storeNameText}>{store.name}</Text>
+        </View>
+        <View style={bStyles.timerChip}>
+          <Text style={bStyles.timerChipText}>{timeLeft}</Text>
+        </View>
+      </View>
+
+      {/* Address */}
+      {order.deliveryAddress ? (
+        <View style={bStyles.addressRow}>
+          <Text style={bStyles.addressIcon}>📍</Text>
+          <Text style={bStyles.addressText} numberOfLines={1}>{order.deliveryAddress}</Text>
+        </View>
+      ) : null}
+
+      {/* Free-shipping progress */}
+      <View style={bStyles.goalBox}>
+        <View style={bStyles.goalTopRow}>
+          <Text style={bStyles.goalLabel}>
+            {isHe ? 'התקדמות למשלוח חינם' : 'Free delivery progress'}
+          </Text>
+          <Text style={[bStyles.goalRemaining, remaining <= 0 && bStyles.goalReached]}>
+            {remaining <= 0
+              ? (isHe ? '🎉 משלוח חינם!' : '🎉 Free shipping!')
+              : isHe
+                ? `עוד ₪${Math.ceil(remaining)} לחופשי`
+                : `₪${Math.ceil(remaining)} to free`}
+          </Text>
+        </View>
+        <View style={bStyles.progressTrack}>
+          <View style={[bStyles.progressFill, { width: `${Math.min(progress, 100)}%` as `${number}%` }]} />
+        </View>
+        <View style={bStyles.goalFooterRow}>
+          <Text style={bStyles.goalFooterText}>₪{Math.round(orderTotal)}</Text>
+          <Text style={bStyles.goalFooterText}>₪{FREE_SHIPPING_GOAL} {isHe ? 'יעד' : 'goal'}</Text>
+        </View>
+      </View>
+
+      {/* Participants + items */}
+      <Text style={bStyles.participantsHeading}>
+        {isHe
+          ? `${order.participants.length} משתתפים`
+          : `${order.participants.length} participant${order.participants.length === 1 ? '' : 's'}`}
+      </Text>
+      {itemsByParticipant.map(({ participant, isFounder, items }) => (
+        <View key={participant.id} style={bStyles.participantBlock}>
+          <View style={bStyles.participantRow}>
+            <View style={bStyles.pAvatar}>
+              <Text style={bStyles.pAvatarText}>{participant.name.slice(0, 1).toUpperCase()}</Text>
+            </View>
+            <Text style={bStyles.pName}>{participant.name}</Text>
+            {isFounder ? (
+              <View style={bStyles.founderTag}>
+                <Text style={bStyles.founderTagText}>{isHe ? 'מייסד' : 'Founder'}</Text>
+              </View>
+            ) : (
+              <View style={bStyles.memberTag}>
+                <Text style={bStyles.memberTagText}>{isHe ? 'חבר' : 'Member'}</Text>
+              </View>
+            )}
+          </View>
+          {items.length > 0 ? (
+            <View style={bStyles.itemsList}>
+              {items.map((item) => {
+                const product = findProduct(item.productId);
+                const lineTotal = (product?.price ?? 0) * item.quantity;
+                if (item.private) {
+                  return (
+                    <View key={item.id} style={bStyles.itemRow}>
+                      <Text style={bStyles.privateItemText}>{isHe ? '🔒 פריט פרטי' : '🔒 Private item'}</Text>
+                    </View>
+                  );
+                }
+                return (
+                  <View key={item.id} style={bStyles.itemRow}>
+                    <View style={{ flex: 1, gap: 1 }}>
+                      <Text style={bStyles.itemName} numberOfLines={1}>
+                        {item.quantity > 1 ? `${item.quantity}× ` : ''}{product?.name ?? 'Unknown product'}
+                      </Text>
+                      {item.size || item.color ? (
+                        <Text style={bStyles.itemDetail}>
+                          {[item.size, item.color].filter(Boolean).join(' · ')}
+                        </Text>
+                      ) : null}
+                    </View>
+                    <Text style={bStyles.itemPrice}>₪{lineTotal}</Text>
+                  </View>
+                );
+              })}
+            </View>
+          ) : (
+            <Text style={bStyles.noItemsText}>
+              {isHe ? 'טרם נוספו פריטים' : 'No items yet'}
+            </Text>
+          )}
+        </View>
+      ))}
+
+      {/* Order total footer */}
+      <View style={bStyles.totalsRow}>
+        <Text style={bStyles.totalsLabel}>{isHe ? 'סה"כ הזמנה' : 'Order total'}</Text>
+        <Text style={bStyles.totalsValue}>₪{Math.round(orderTotal)}</Text>
+      </View>
+    </View>
+  );
+}
+
 export default function BuildingTab() {
   const router = useRouter();
   const [selectedCat, setSelectedCat] = useState(0);
@@ -184,6 +333,15 @@ export default function BuildingTab() {
   const user = useAuthStore((s) => s.user);
   const { data: profile } = useProfile(user?.id);
   const { data: orders = [] } = useUserOrders(user?.id);
+  const demoOrders = useDemoCommerceStore((s) => s.orders);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    initDemoCommerceSync();
+    timerRef.current = setInterval(() => setNowMs(Date.now()), 10_000);
+    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+  }, []);
 
   const completedOrders = orders.filter((order) => order.status === 'completed').length;
   const openOrders = orders.filter((order) => !['completed', 'cancelled'].includes(order.status));
@@ -398,6 +556,38 @@ export default function BuildingTab() {
             )}
           </View>
 
+          {/* ── BUILDING ORDERS SECTION ─────────────────────────── */}
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>
+              {isHebrew ? 'הזמנות הבניין' : 'Building orders'}
+            </Text>
+            <Text style={styles.sectionLink}>
+              {demoOrders.length} {isHebrew ? 'הזמנות' : 'orders'}
+            </Text>
+          </View>
+
+          {demoOrders.length > 0 ? (
+            <View style={styles.ordersList}>
+              {demoOrders.map((order) => (
+                <BuildingOrderCard key={order.id} order={order} isHe={isHebrew} nowMs={nowMs} />
+              ))}
+            </View>
+          ) : (
+            <View style={bStyles.emptyOrders}>
+              <Text style={bStyles.emptyOrdersTitle}>
+                {isHebrew ? 'אין הזמנות בניין עדיין' : 'No building orders yet'}
+              </Text>
+              <Text style={bStyles.emptyOrdersBody}>
+                {isHebrew
+                  ? 'פתח הזמנה חדשה ושכנים שנמצאים באותה כתובת יראו אותה כאן.'
+                  : 'Open a new order and neighbors at the same address will see it here.'}
+              </Text>
+              <Pressable style={bStyles.emptyOrdersBtn} onPress={() => router.push('/order/new')}>
+                <Text style={bStyles.emptyOrdersBtnText}>{isHebrew ? '+ הזמנה חדשה' : '+ New order'}</Text>
+              </Pressable>
+            </View>
+          )}
+
           <Pressable style={({ pressed }) => [styles.newOrderCta, pressed && { opacity: 0.88 }]} onPress={() => router.push('/order/new')}>
             <View style={styles.newOrderCtaLeft}>
               <Text style={styles.newOrderCtaPlus}>+</Text>
@@ -420,8 +610,7 @@ const styles = StyleSheet.create({
   },
   shell: {
     width: '100%',
-    maxWidth: 980,
-    alignSelf: 'center',
+    alignSelf: 'stretch',
     paddingHorizontal: 14,
     paddingTop: 8,
     gap: 16,
@@ -968,6 +1157,308 @@ const styles = StyleSheet.create({
   newOrderCtaArrow: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 20,
+    color: colors.white,
+  },
+});
+
+const bStyles = StyleSheet.create({
+  card: {
+    borderRadius: radii.xxl,
+    backgroundColor: colors.s1,
+    borderWidth: 1,
+    borderColor: colors.br,
+    padding: 16,
+    gap: 14,
+    ...shadow.card,
+  },
+  cardHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  storeBadge: {
+    width: 46,
+    height: 46,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.acc,
+    flexShrink: 0,
+  },
+  storeBadgeText: {
+    color: colors.white,
+    fontFamily: fontFamily.display,
+    fontSize: 15,
+    letterSpacing: -0.5,
+  },
+  orderId: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 13,
+    color: colors.tx,
+  },
+  statusPill: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: radii.pill,
+    backgroundColor: colors.accLight,
+  },
+  statusPillDone: {
+    backgroundColor: colors.s3,
+  },
+  statusPillText: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 9,
+    letterSpacing: 0.8,
+    color: colors.acc,
+  },
+  statusPillTextDone: {
+    color: colors.mu,
+  },
+  storeNameText: {
+    fontFamily: fontFamily.body,
+    fontSize: 12,
+    color: colors.mu,
+  },
+  timerChip: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    borderColor: colors.br,
+    backgroundColor: colors.s2,
+  },
+  timerChipText: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 12,
+    color: colors.tx,
+  },
+  addressRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: colors.s2,
+    borderRadius: radii.md,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+  },
+  addressIcon: {
+    fontSize: 13,
+  },
+  addressText: {
+    flex: 1,
+    fontFamily: fontFamily.bodySemi,
+    fontSize: 12,
+    color: colors.tx,
+  },
+  goalBox: {
+    borderRadius: radii.lg,
+    backgroundColor: colors.s2,
+    borderWidth: 1,
+    borderColor: colors.br,
+    padding: 12,
+    gap: 8,
+  },
+  goalTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 4,
+  },
+  goalLabel: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 10,
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
+    color: colors.mu,
+  },
+  goalRemaining: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 12,
+    color: colors.acc,
+  },
+  goalReached: {
+    color: colors.grn,
+  },
+  progressTrack: {
+    height: 6,
+    borderRadius: radii.pill,
+    backgroundColor: colors.s3,
+    overflow: 'hidden',
+  },
+  progressFill: {
+    height: '100%',
+    borderRadius: radii.pill,
+    backgroundColor: colors.acc,
+  },
+  goalFooterRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  goalFooterText: {
+    fontFamily: fontFamily.body,
+    fontSize: 11,
+    color: colors.mu,
+  },
+  participantsHeading: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 10,
+    letterSpacing: 1.4,
+    textTransform: 'uppercase',
+    color: colors.mu,
+  },
+  participantBlock: {
+    borderRadius: radii.lg,
+    backgroundColor: colors.s2,
+    borderWidth: 1,
+    borderColor: colors.br,
+    padding: 10,
+    gap: 8,
+  },
+  participantRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  pAvatar: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.ink,
+    flexShrink: 0,
+  },
+  pAvatarText: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 12,
+    color: colors.white,
+  },
+  pName: {
+    flex: 1,
+    fontFamily: fontFamily.bodySemi,
+    fontSize: 13,
+    color: colors.tx,
+  },
+  founderTag: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: radii.pill,
+    backgroundColor: colors.accLight,
+    borderWidth: 1,
+    borderColor: colors.acc,
+  },
+  founderTagText: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 10,
+    color: colors.acc,
+    letterSpacing: 0.3,
+  },
+  memberTag: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: radii.pill,
+    backgroundColor: colors.s3,
+    borderWidth: 1,
+    borderColor: colors.br,
+  },
+  memberTagText: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 10,
+    color: colors.mu,
+    letterSpacing: 0.3,
+  },
+  itemsList: {
+    gap: 6,
+    paddingLeft: 38,
+  },
+  itemRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  itemName: {
+    fontFamily: fontFamily.bodySemi,
+    fontSize: 12,
+    color: colors.tx,
+  },
+  itemDetail: {
+    fontFamily: fontFamily.body,
+    fontSize: 10,
+    color: colors.mu,
+  },
+  itemPrice: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 12,
+    color: colors.tx,
+    flexShrink: 0,
+  },
+  privateItemText: {
+    fontFamily: fontFamily.body,
+    fontSize: 12,
+    color: colors.mu,
+    fontStyle: 'italic',
+  },
+  noItemsText: {
+    paddingLeft: 38,
+    fontFamily: fontFamily.body,
+    fontSize: 12,
+    color: colors.mu2,
+    fontStyle: 'italic',
+  },
+  totalsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingTop: 6,
+    borderTopWidth: 1,
+    borderTopColor: colors.br,
+  },
+  totalsLabel: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 12,
+    letterSpacing: 0.8,
+    color: colors.mu,
+    textTransform: 'uppercase',
+  },
+  totalsValue: {
+    fontFamily: fontFamily.display,
+    fontSize: 20,
+    color: colors.tx,
+  },
+  emptyOrders: {
+    borderRadius: radii.xxl,
+    backgroundColor: colors.s1,
+    borderWidth: 1,
+    borderColor: colors.br,
+    padding: 18,
+    gap: 10,
+    ...shadow.card,
+  },
+  emptyOrdersTitle: {
+    fontFamily: fontFamily.display,
+    fontSize: 20,
+    color: colors.tx,
+  },
+  emptyOrdersBody: {
+    fontFamily: fontFamily.body,
+    fontSize: 13,
+    lineHeight: 20,
+    color: colors.mu,
+  },
+  emptyOrdersBtn: {
+    alignSelf: 'flex-start',
+    height: 40,
+    paddingHorizontal: 14,
+    borderRadius: radii.pill,
+    backgroundColor: colors.acc,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  emptyOrdersBtnText: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 11,
+    letterSpacing: 1.2,
     color: colors.white,
   },
 });

@@ -29,5 +29,5 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   container: { flex: 1, backgroundColor: colors.bg },
   padded: { paddingHorizontal: 18 },
-  webContainer: { maxWidth: 960, alignSelf: 'center', width: '100%' },
+  webContainer: { alignSelf: 'stretch', width: '100%' },
 });
