@@ -461,6 +461,29 @@ export default function NewOrderScreen() {
               </View>
             </View>
 
+            {/* Participants */}
+            {createdOrder ? (
+              <View style={styles.participantsBox}>
+                <Text style={styles.participantsLabel}>{isHe ? 'משתתפים' : 'PARTICIPANTS'}</Text>
+                {createdOrder.participants.map((p) => {
+                  const isFounder = p.id === createdOrder.createdBy;
+                  return (
+                    <View key={p.id} style={styles.participantRow}>
+                      <View style={styles.participantAvatar}>
+                        <Text style={styles.participantAvatarText}>{p.name.slice(0, 1).toUpperCase()}</Text>
+                      </View>
+                      <Text style={styles.participantName} numberOfLines={1}>{p.name}</Text>
+                      {isFounder ? (
+                        <View style={styles.founderBadge}>
+                          <Text style={styles.founderBadgeText}>{isHe ? 'מייסד' : 'Founder'}</Text>
+                        </View>
+                      ) : null}
+                    </View>
+                  );
+                })}
+              </View>
+            ) : null}
+
             {/* Invite link */}
             {createdOrder ? (
               <View style={styles.inviteBox}>
@@ -588,6 +611,15 @@ const styles = StyleSheet.create({
   liveSub: { fontFamily: fontFamily.body, fontSize: 14, color: colors.mu, textAlign: 'center' },
   liveLockBadge: { backgroundColor: colors.s2, borderRadius: radii.pill, paddingHorizontal: 14, paddingVertical: 7, borderWidth: 1, borderColor: colors.br, marginTop: 4 },
   liveLockTx: { fontFamily: fontFamily.bodyBold, fontSize: 12, color: colors.mu },
+
+  participantsBox: { borderRadius: 18, backgroundColor: colors.s2, borderWidth: 1, borderColor: colors.br, padding: 14, gap: 10 },
+  participantsLabel: { fontFamily: fontFamily.bodyBold, fontSize: 10, letterSpacing: 1.8, color: colors.mu, textTransform: 'uppercase' },
+  participantRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  participantAvatar: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.ink },
+  participantAvatarText: { fontFamily: fontFamily.bodyBold, fontSize: 13, color: colors.white },
+  participantName: { flex: 1, fontFamily: fontFamily.bodySemi, fontSize: 14, color: colors.tx },
+  founderBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: radii.pill, backgroundColor: colors.accLight, borderWidth: 1, borderColor: colors.acc },
+  founderBadgeText: { fontFamily: fontFamily.bodyBold, fontSize: 11, color: colors.acc, letterSpacing: 0.5 },
 
   inviteBox: { borderRadius: 18, backgroundColor: colors.s2, borderWidth: 1, borderColor: colors.br, padding: 14, gap: 8 },
   inviteLabel: { fontFamily: fontFamily.bodyBold, fontSize: 10, letterSpacing: 1.8, color: colors.mu, textTransform: 'uppercase' },

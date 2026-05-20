@@ -420,8 +420,7 @@ const styles = StyleSheet.create({
   },
   shell: {
     width: '100%',
-    maxWidth: 980,
-    alignSelf: 'center',
+    alignSelf: 'stretch',
     paddingHorizontal: 14,
     paddingTop: 8,
     gap: 16,
