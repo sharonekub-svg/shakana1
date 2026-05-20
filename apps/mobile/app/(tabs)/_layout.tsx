@@ -137,6 +137,7 @@ export default function TabsLayout() {
       {/* hidden screens */}
       <Tabs.Screen name="building" options={HIDDEN_SCREEN_OPTIONS} />
       <Tabs.Screen name="orders" options={HIDDEN_SCREEN_OPTIONS} />
+      <Tabs.Screen name="messages" options={HIDDEN_SCREEN_OPTIONS} />
 
       {/* visible tabs */}
       <Tabs.Screen name="merchant" options={merchantOptions} />
