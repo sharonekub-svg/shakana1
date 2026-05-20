@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   NativeSyntheticEvent,
+  Pressable,
   StyleSheet,
   Text,
   TextInput,
@@ -14,8 +15,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ScreenBase } from '@/components/primitives/ScreenBase';
 import { PrimaryBtn, TextBtn } from '@/components/primitives/Button';
 import { BackBtn } from '@/components/primitives/BackBtn';
-import { StepDots } from '@/components/primitives/StepDots';
-import { colors, radii, shadow } from '@/theme/tokens';
+import { colors } from '@/theme/tokens';
 import { fontFamily } from '@/theme/fonts';
 import { useSendOtp, useVerifyOtp } from '@/api/auth';
 import { useUiStore } from '@/stores/uiStore';
@@ -23,6 +23,40 @@ import { useAuthStore } from '@/stores/authStore';
 import { useLocale } from '@/i18n/locale';
 
 const LEN = 6;
+
+function ProgressDots({ step }: { step: number }) {
+  return (
+    <View style={pd.row}>
+      {Array.from({ length: 5 }).map((_, i) => (
+        <View
+          key={i}
+          style={[pd.segment, i === step ? pd.active : pd.inactive]}
+        />
+      ))}
+    </View>
+  );
+}
+
+const pd = StyleSheet.create({
+  row: {
+    flex: 1,
+    flexDirection: 'row',
+    gap: 6,
+    marginTop: 18,
+    alignItems: 'center',
+  },
+  segment: {
+    flex: 1,
+    height: 3,
+    borderRadius: 2,
+  },
+  active: {
+    backgroundColor: colors.primary,
+  },
+  inactive: {
+    backgroundColor: colors.line2,
+  },
+});
 
 export default function Otp() {
   const { phone: phoneE164, display } = useLocalSearchParams<{ phone: string; display: string }>();
@@ -94,50 +128,49 @@ export default function Otp() {
 
   return (
     <ScreenBase style={styles.screen}>
-      <View style={styles.header}>
+      <View style={styles.topRow}>
         <BackBtn onPress={() => router.back()} />
-        <StepDots total={4} current={0} />
+        <ProgressDots step={1} />
       </View>
 
       <View style={styles.hero}>
-        <Text style={styles.kicker}>SHAKANA</Text>
         <Text style={styles.title}>{t('auth.otp.title')}</Text>
-        <Text style={styles.subtitle}>{t('auth.otp.subtitle', { phone: String(display ?? phoneE164 ?? '') })}</Text>
+        <Text style={styles.subtitle}>
+          <Text style={styles.phoneBold}>{String(display ?? phoneE164 ?? '')}</Text>
+          {'  '}
+          <Text style={styles.changeLink} onPress={() => router.back()}>{t('common.change') ?? 'change'}</Text>
+        </Text>
       </View>
 
-      <View style={styles.codeCard}>
-        <View style={styles.codeRow}>
-          {digits.map((d, i) => (
-            <TextInput
-              key={i}
-              ref={(r) => {
-                refs[i]!.current = r;
-              }}
-              value={d}
-              onChangeText={(v) => update(i, v)}
-              onKeyPress={(e) => onKey(i, e)}
-              keyboardType="number-pad"
-              maxLength={1}
-              autoFocus={i === 0}
-              selectionColor={colors.primary}
-              style={[
-                styles.box,
-                {
-                  borderColor: d ? colors.primary : colors.line,
-                  backgroundColor: d ? colors.bgPaper : colors.bgPage,
-                },
-              ]}
-            />
-          ))}
-        </View>
-        <View style={styles.resendBlock}>
-          <Text style={styles.resendPrompt}>{t('auth.otp.needAnother')}</Text>
-          {resent ? (
-            <Text style={styles.resentOk}>{t('auth.otp.codeSent')}</Text>
-          ) : (
-            <TextBtn label={t('common.resend')} onPress={handleResend} />
-          )}
-        </View>
+      <View style={styles.otpRow}>
+        {digits.map((d, i) => (
+          <TextInput
+            key={i}
+            ref={(r) => { refs[i]!.current = r; }}
+            value={d}
+            onChangeText={(v) => update(i, v)}
+            onKeyPress={(e) => onKey(i, e)}
+            keyboardType="number-pad"
+            maxLength={1}
+            autoFocus={i === 0}
+            selectionColor={colors.primary}
+            style={[
+              styles.box,
+              {
+                borderColor: d ? colors.primary : colors.line,
+                backgroundColor: d ? colors.bgPaper : colors.bgPaper,
+              },
+            ]}
+          />
+        ))}
+      </View>
+
+      <View style={styles.resendRow}>
+        {resent ? (
+          <Text style={styles.resentOk}>{t('auth.otp.codeSent')}</Text>
+        ) : (
+          <TextBtn label={`${t('auth.otp.needAnother')} ${t('common.resend')}`} onPress={handleResend} />
+        )}
       </View>
 
       <View style={styles.spacer} />
@@ -150,53 +183,63 @@ export default function Otp() {
 const styles = StyleSheet.create({
   screen: {
     paddingTop: 20,
-    paddingBottom: 36,
-    gap: 24,
+    paddingBottom: 28,
+    gap: 0,
   },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 14,
+  },
   hero: {
+    marginTop: 22,
     gap: 10,
-  },
-  kicker: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 10,
-    letterSpacing: 2.4,
-    color: colors.primary,
   },
   title: {
     fontFamily: fontFamily.display,
-    fontSize: 30,
+    fontSize: 28,
     color: colors.ink,
     lineHeight: 34,
   },
-  subtitle: { fontFamily: fontFamily.body, fontSize: 15, color: colors.ink3, lineHeight: 24 },
-  codeCard: {
-    gap: 16,
-    padding: 18,
-    borderRadius: 22,
-    backgroundColor: colors.bgPaper,
-    borderWidth: 1,
-    borderColor: colors.line,
-    ...shadow.card,
+  subtitle: {
+    fontFamily: fontFamily.body,
+    fontSize: 13,
+    color: colors.ink2,
+    lineHeight: 20,
   },
-  codeRow: {
+  phoneBold: {
+    fontFamily: fontFamily.bodyBold,
+    color: colors.ink,
+  },
+  changeLink: {
+    fontFamily: fontFamily.bodySemi,
+    color: colors.primary,
+  },
+  otpRow: {
     flexDirection: 'row',
-    gap: 10,
-    justifyContent: 'center',
+    gap: 12,
+    marginTop: 28,
     writingDirection: 'ltr',
   },
   box: {
-    width: 46,
-    height: 58,
-    borderWidth: 1,
-    borderRadius: radii.lg,
+    flex: 1,
+    aspectRatio: 1,
+    maxHeight: 56,
+    borderWidth: 1.5,
+    borderRadius: 14,
     textAlign: 'center',
     fontSize: 24,
     color: colors.ink,
+    fontFamily: fontFamily.display,
+  },
+  resendRow: {
+    alignItems: 'center',
+    marginTop: 16,
+  },
+  resentOk: {
+    fontSize: 13,
+    color: colors.leaf,
     fontFamily: fontFamily.bodyBold,
   },
-  resendBlock: { alignItems: 'center', gap: 4 },
-  resendPrompt: { fontSize: 13, color: colors.ink3, fontFamily: fontFamily.body },
-  resentOk: { fontSize: 13, color: colors.leaf, fontFamily: fontFamily.bodyBold },
   spacer: { flex: 1 },
 });

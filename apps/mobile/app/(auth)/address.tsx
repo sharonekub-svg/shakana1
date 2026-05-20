@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import Svg, { Path } from 'react-native-svg';
 
 import { ScreenBase } from '@/components/primitives/ScreenBase';
 import { PrimaryBtn } from '@/components/primitives/Button';
 import { BackBtn } from '@/components/primitives/BackBtn';
-import { StepDots } from '@/components/primitives/StepDots';
 import { AutoField } from '@/components/primitives/AutoField';
 import { NumField } from '@/components/primitives/NumField';
 import { colors, radii, shadow } from '@/theme/tokens';
@@ -17,6 +17,49 @@ import { useProfileDraftStore } from '@/stores/profileDraftStore';
 import { consumePendingInvite } from '@/lib/deeplinks';
 import { useLocale } from '@/i18n/locale';
 import { searchCities, searchStreets } from '@/lib/locationAutocomplete';
+
+function ProgressDots({ step }: { step: number }) {
+  return (
+    <View style={pd.row}>
+      {Array.from({ length: 5 }).map((_, i) => (
+        <View
+          key={i}
+          style={[pd.segment, i === step ? pd.active : pd.inactive]}
+        />
+      ))}
+    </View>
+  );
+}
+
+const pd = StyleSheet.create({
+  row: {
+    flex: 1,
+    flexDirection: 'row',
+    gap: 6,
+    marginTop: 18,
+    alignItems: 'center',
+  },
+  segment: {
+    flex: 1,
+    height: 3,
+    borderRadius: 2,
+  },
+  active: {
+    backgroundColor: colors.primary,
+  },
+  inactive: {
+    backgroundColor: colors.line2,
+  },
+});
+
+function BuildingIcon() {
+  return (
+    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={colors.primary} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+      <Path d="M9 22V12h6v10" />
+    </Svg>
+  );
+}
 
 export default function Address() {
   const router = useRouter();
@@ -280,17 +323,19 @@ export default function Address() {
     }
   };
 
+  const previewStreet = street.trim() || 'Vital 14';
+  const previewCity = city.trim() || 'Florentin';
+
   return (
     <ScreenBase style={styles.screen}>
-      <View style={styles.header}>
+      <View style={styles.topRow}>
         <BackBtn onPress={() => router.back()} />
-        <StepDots total={4} current={2} />
+        <ProgressDots step={3} />
       </View>
 
       <View style={styles.hero}>
-        <Text style={styles.kicker}>SHAKANA</Text>
         <Text style={styles.title}>
-          {language === 'he' ? 'כתובת בניין להתראות שכנים' : 'Building address for neighbor alerts'}
+          {language === 'he' ? 'איפה אתם גרים?' : "Where do you live?"}
         </Text>
         <Text style={styles.subtitle}>
           {language === 'he'
@@ -299,7 +344,12 @@ export default function Address() {
         </Text>
       </View>
 
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 14, paddingBottom: 6 }}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+        style={styles.scrollArea}
+      >
         {!cityLocked ? (
           <AutoField
             label={language === 'he' ? 'עיר' : 'City'}
@@ -317,7 +367,7 @@ export default function Address() {
             direction={language === 'en' ? 'ltr' : 'rtl'}
           />
         ) : (
-          <View style={{ gap: 8 }}>
+          <View style={styles.cityChipGroup}>
             <Text style={styles.fieldLabel}>{language === 'he' ? 'עיר' : 'City'}</Text>
             <View style={styles.cityChip}>
               <Text style={styles.cityChipText}>{city}</Text>
@@ -359,12 +409,12 @@ export default function Address() {
           direction={language === 'en' ? 'ltr' : 'rtl'}
         />
 
-        <View style={styles.row}>
+        <View style={styles.numRow}>
           <NumField
-            label={language === 'he' ? 'בניין' : t('auth.address.building')}
-            value={building}
-            onChange={setBuilding}
-            placeholder="22"
+            label={language === 'he' ? 'קומה' : t('auth.address.floor')}
+            value={floor}
+            onChange={setFloor}
+            placeholder="2"
           />
           <NumField
             label={language === 'he' ? 'דירה' : t('auth.address.apartment')}
@@ -372,20 +422,17 @@ export default function Address() {
             onChange={setApt}
             placeholder="4"
           />
-          <NumField
-            label={language === 'he' ? 'קומה' : t('auth.address.floor')}
-            value={floor}
-            onChange={setFloor}
-            placeholder="2"
-          />
         </View>
 
-        <View style={styles.privacy}>
-          <Text style={styles.privacyText}>
-            {language === 'he'
-              ? 'נשתמש בזה כדי להציג הזמנות מאותו בניין ולשמור כתובות משלוח מדויקות.'
-              : 'We use this to show orders from the same building and keep delivery addresses exact.'}
-          </Text>
+        <View style={styles.previewCard}>
+          <View style={styles.previewIcon}>
+            <BuildingIcon />
+          </View>
+          <View style={styles.previewText}>
+            <Text style={styles.previewLabel}>{language === 'he' ? 'תצטרפו ל' : "You'll join"}</Text>
+            <Text style={styles.previewBuilding}>{`${previewStreet} · ${previewCity}`}</Text>
+            <Text style={styles.previewNeighbors}>{language === 'he' ? '12 שכנים כבר משתמשים בשכנה' : '12 neighbors already use Shakana'}</Text>
+          </View>
         </View>
       </ScrollView>
 
@@ -404,34 +451,54 @@ export default function Address() {
 const styles = StyleSheet.create({
   screen: {
     paddingTop: 20,
-    paddingBottom: 36,
-    gap: 22,
+    paddingBottom: 0,
+    gap: 0,
   },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 14,
+    paddingHorizontal: 0,
+  },
   hero: {
-    gap: 10,
-  },
-  kicker: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 10,
-    letterSpacing: 2.4,
-    color: colors.primary,
+    marginTop: 22,
+    gap: 8,
   },
   title: {
     fontFamily: fontFamily.display,
-    fontSize: 30,
+    fontSize: 28,
     color: colors.ink,
     lineHeight: 34,
   },
-  subtitle: { fontFamily: fontFamily.body, fontSize: 15, color: colors.ink3, lineHeight: 24 },
-  fieldLabel: { fontSize: 13, color: colors.ink3, fontFamily: fontFamily.bodyBold },
+  subtitle: {
+    fontFamily: fontFamily.body,
+    fontSize: 13,
+    color: colors.ink2,
+    lineHeight: 20,
+  },
+  scrollArea: {
+    flex: 1,
+    marginTop: 24,
+  },
+  scrollContent: {
+    gap: 14,
+    paddingBottom: 16,
+  },
+  cityChipGroup: {
+    gap: 8,
+  },
+  fieldLabel: {
+    fontSize: 13,
+    color: colors.ink3,
+    fontFamily: fontFamily.bodyBold,
+  },
   cityChip: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: colors.bgPaper,
     borderColor: colors.line,
     borderWidth: 1,
-    borderRadius: radii.pill,
+    borderRadius: 999,
     paddingVertical: 13,
     paddingHorizontal: 16,
     minHeight: 54,
@@ -449,24 +516,51 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     fontFamily: fontFamily.bodyBold,
   },
-  row: {
+  numRow: {
     flexDirection: 'row',
     gap: 10,
   },
-  privacy: {
-    backgroundColor: colors.bgTint,
+  previewCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: colors.bgPaper,
     borderRadius: 22,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: colors.line,
+    ...shadow.card,
   },
-  privacyText: {
-    fontSize: 13,
-    color: colors.primary,
-    lineHeight: 20,
+  previewIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: colors.bgTint,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  previewText: {
+    flex: 1,
+    gap: 2,
+  },
+  previewLabel: {
     fontFamily: fontFamily.body,
+    fontSize: 11,
+    color: colors.ink3,
+  },
+  previewBuilding: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 14,
+    color: colors.ink,
+  },
+  previewNeighbors: {
+    fontFamily: fontFamily.body,
+    fontSize: 11,
+    color: colors.ink3,
   },
   footer: {
     paddingTop: 16,
+    paddingBottom: 28,
     gap: 10,
   },
 });

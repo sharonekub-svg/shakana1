@@ -5,7 +5,6 @@ import { useRouter } from 'expo-router';
 import { ScreenBase } from '@/components/primitives/ScreenBase';
 import { PrimaryBtn } from '@/components/primitives/Button';
 import { BackBtn } from '@/components/primitives/BackBtn';
-import { StepDots } from '@/components/primitives/StepDots';
 import { Field } from '@/components/primitives/Field';
 import { colors } from '@/theme/tokens';
 import { fontFamily } from '@/theme/fonts';
@@ -15,6 +14,40 @@ import { useLocale } from '@/i18n/locale';
 import { useUpsertProfile } from '@/api/profile';
 import { consumePendingInvite } from '@/lib/deeplinks';
 import { useUiStore } from '@/stores/uiStore';
+
+function ProgressDots({ step }: { step: number }) {
+  return (
+    <View style={pd.row}>
+      {Array.from({ length: 5 }).map((_, i) => (
+        <View
+          key={i}
+          style={[pd.segment, i === step ? pd.active : pd.inactive]}
+        />
+      ))}
+    </View>
+  );
+}
+
+const pd = StyleSheet.create({
+  row: {
+    flex: 1,
+    flexDirection: 'row',
+    gap: 6,
+    marginTop: 18,
+    alignItems: 'center',
+  },
+  segment: {
+    flex: 1,
+    height: 3,
+    borderRadius: 2,
+  },
+  active: {
+    backgroundColor: colors.primary,
+  },
+  inactive: {
+    backgroundColor: colors.line2,
+  },
+});
 
 export default function Name() {
   const router = useRouter();
@@ -75,17 +108,27 @@ export default function Name() {
     }
   };
 
+  const initial = first.trim().charAt(0).toUpperCase() || '?';
+
   return (
     <ScreenBase style={styles.screen}>
-      <View style={styles.header}>
+      <View style={styles.topRow}>
         <BackBtn onPress={() => router.back()} />
-        <StepDots total={4} current={1} />
+        <ProgressDots step={2} />
       </View>
 
       <View style={styles.hero}>
-        <Text style={styles.kicker}>SHAKANA</Text>
         <Text style={styles.title}>{t('auth.name.title')}</Text>
         <Text style={styles.subtitle}>{t('auth.name.subtitle')}</Text>
+      </View>
+
+      <View style={styles.avatarWrap}>
+        <View style={styles.avatar}>
+          <Text style={styles.avatarLetter}>{initial}</Text>
+        </View>
+        <View style={styles.editBadge}>
+          <Text style={styles.editBadgePlus}>+</Text>
+        </View>
       </View>
 
       <View style={styles.form}>
@@ -110,32 +153,72 @@ export default function Name() {
 const styles = StyleSheet.create({
   screen: {
     paddingTop: 20,
-    paddingBottom: 36,
-    gap: 24,
+    paddingBottom: 28,
+    gap: 0,
   },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 14,
+  },
   hero: {
-    gap: 10,
-  },
-  kicker: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 10,
-    letterSpacing: 2.4,
-    color: colors.primary,
+    marginTop: 22,
+    gap: 8,
   },
   title: {
     fontFamily: fontFamily.display,
-    fontSize: 30,
+    fontSize: 28,
     color: colors.ink,
     lineHeight: 34,
   },
   subtitle: {
     fontFamily: fontFamily.body,
-    fontSize: 15,
-    color: colors.ink3,
-    lineHeight: 24,
+    fontSize: 13,
+    color: colors.ink2,
+    lineHeight: 20,
+  },
+  avatarWrap: {
+    alignSelf: 'center',
+    marginTop: 24,
+    marginBottom: 4,
+    position: 'relative',
+    width: 96,
+    height: 96,
+  },
+  avatar: {
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    backgroundColor: colors.bgTint,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarLetter: {
+    fontFamily: fontFamily.display,
+    fontSize: 40,
+    color: colors.primary,
+  },
+  editBadge: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: colors.bgPaper,
+    borderWidth: 2,
+    borderColor: colors.bgPage,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  editBadgePlus: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 18,
+    color: colors.ink2,
+    lineHeight: 22,
   },
   form: {
+    marginTop: 20,
     gap: 14,
   },
   spacer: { flex: 1 },
