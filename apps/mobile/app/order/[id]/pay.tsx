@@ -15,7 +15,7 @@ import { usePaymentSettingsStore } from '@/stores/paymentSettingsStore';
 import { useAuthStore } from '@/stores/authStore';
 import { useLocale } from '@/i18n/locale';
 
-function ShieldCheckIcon({ size = 22, color = colors.primary }: { size?: number; color?: string }) {
+function ShieldIcon({ size = 24, color = colors.primary }: { size?: number; color?: string }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
       <Path d="M12 2L3 6v6c0 5 4 9 9 10 5-1 9-5 9-10V6l-9-4z" />
@@ -33,6 +33,14 @@ function LockIcon() {
   );
 }
 
+function RadioCircle({ selected }: { selected: boolean }) {
+  return (
+    <View style={[styles.radio, selected && styles.radioSelected]}>
+      {selected && <View style={styles.radioDot} />}
+    </View>
+  );
+}
+
 const TOTAL_STEPS = 3;
 
 export default function Pay() {
@@ -41,6 +49,7 @@ export default function Pay() {
   const { language } = useLocale();
   const isHe = language === 'he';
   const [guaranteeOpen, setGuaranteeOpen] = useState(false);
+  const [selectedMethod, setSelectedMethod] = useState<string | null>(null);
   const { data } = useOrder(id);
   const userId = useAuthStore((s) => s.user?.id);
   const pay = usePayForOrder(String(id));
@@ -70,7 +79,6 @@ export default function Pay() {
       ? order.estimated_shipping_agorot
       : 3000;
   const splitShippingAgorot = Math.round(estimatedShipping / Math.max(1, participantCount));
-  const productOnlyAgorot = amountAgorot - splitShippingAgorot;
   const groupDiscount = breakdown ? Math.max(0, myItemsAgorot - breakdown.totalAgorot + splitShippingAgorot) : 0;
 
   useEffect(() => {
@@ -80,6 +88,12 @@ export default function Pay() {
   useEffect(() => {
     if (!paymentsHydrated) void loadPayments();
   }, [loadPayments, paymentsHydrated]);
+
+  useEffect(() => {
+    if (readyPaymentMethods.length > 0 && !selectedMethod) {
+      setSelectedMethod(readyPaymentMethods[0][0]);
+    }
+  }, [readyPaymentMethods, selectedMethod]);
 
   const go = async () => {
     if (!me) {
@@ -99,12 +113,20 @@ export default function Pay() {
     }
   };
 
+  const orderName = order?.product_title ?? (isHe ? 'הזמנה' : 'Order');
+  const groupName = order?.store_label ? `${order.store_label} group` : (isHe ? 'קבוצה' : 'group');
+
   return (
     <ScreenBase padded={false} safeEdges={['top']}>
-      {/* Header */}
+      {/* TopBar */}
       <View style={styles.header}>
         <BackBtn onPress={() => router.back()} />
-        <Text style={styles.headerKicker}>SHAKANA</Text>
+        <View style={styles.headerCenter}>
+          <Text style={styles.headerTitle}>{isHe ? 'שלם פריטים' : 'Pay your items'}</Text>
+          <Text style={styles.headerSub} numberOfLines={1}>
+            {groupName} · {formatAgorot(amountAgorot)}
+          </Text>
+        </View>
         <View style={{ width: 40 }} />
       </View>
 
@@ -115,163 +137,136 @@ export default function Pay() {
       ) : (
         <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
 
-          {/* Step indicator */}
-          <View style={styles.stepRow}>
-            {Array.from({ length: TOTAL_STEPS }, (_, i) => (
-              <View key={i} style={[styles.stepDot, i + 1 <= TOTAL_STEPS && styles.stepDotActive, i + 1 === TOTAL_STEPS && styles.stepDotCurrent]} />
-            ))}
-            <Text style={styles.stepLabel}>STEP {TOTAL_STEPS} OF {TOTAL_STEPS}</Text>
-          </View>
+          {/* Payment method heading */}
+          <Text style={styles.methodHeading}>{isHe ? 'אמצעי תשלום' : 'Payment method'}</Text>
 
-          {/* Title */}
-          <View style={styles.titleBlock}>
-            <Text style={styles.title}>Review & pay</Text>
-            <Text style={styles.subtitle}>
-              {order.store_label ? `${order.store_label} · ` : ''}{order.product_title ?? 'Your order'}
-            </Text>
-          </View>
+          {/* Payment methods list */}
+          {!hasPaymentOption ? (
+            <View style={styles.warningCard}>
+              <Text style={styles.warningTitle}>{isHe ? 'נדרש אמצעי תשלום' : 'Payment option required'}</Text>
+              <Text style={styles.warningBody}>
+                {isHe ? 'הוסף Bit, PayBox, Venmo, או אמצעי תשלום אחר כדי להמשיך.' : 'Add Bit, PayBox, Venmo, or another payment option to continue.'}
+              </Text>
+              <Pressable onPress={() => router.push('/profile/payment')} style={styles.warningBtn} accessibilityRole="button">
+                <Text style={styles.warningBtnText}>{isHe ? 'הגדר תשלום' : 'Set up payment'}</Text>
+              </Pressable>
+            </View>
+          ) : (
+            <View style={styles.methodsList}>
+              {readyPaymentMethods.map(([key, method]) => {
+                const isSelected = selectedMethod === key;
+                return (
+                  <Pressable
+                    key={key}
+                    accessibilityRole="button"
+                    onPress={() => {
+                      setSelectedMethod(key);
+                      if (/^https?:\/\//i.test(method.link)) void Linking.openURL(method.link);
+                    }}
+                    style={[styles.methodCard, isSelected && styles.methodCardSelected]}
+                  >
+                    <View style={styles.methodIcon}>
+                      <Text style={styles.methodIconText}>{key.slice(0, 2).toUpperCase()}</Text>
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.methodName}>{key.toUpperCase()}</Text>
+                      <Text style={styles.methodSub} numberOfLines={1}>{method.link}</Text>
+                    </View>
+                    <RadioCircle selected={isSelected} />
+                  </Pressable>
+                );
+              })}
+            </View>
+          )}
 
-          {/* Items list */}
-          <View style={styles.itemsCard}>
-            <Text style={styles.itemsCardTitle}>Your items</Text>
-            {myItems.length === 0 ? (
-              <View style={styles.itemRow}>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.itemName}>{order.product_title ?? 'Main product'}</Text>
-                </View>
-                <View style={styles.privateBadge}>
-                  <LockIcon />
-                  <Text style={styles.privateBadgeText}>PRIVATE</Text>
-                </View>
-                <Text style={styles.itemPrice}>{formatAgorot(order.product_price_agorot)}</Text>
-              </View>
-            ) : myItems.map((item, i) => (
-              <View key={item.id} style={[styles.itemRow, i > 0 && styles.itemRowBorder]}>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.itemName} numberOfLines={1}>{item.title}</Text>
-                  {item.size ? <Text style={styles.itemMeta}>{item.size}</Text> : null}
-                </View>
-                <View style={styles.privateBadge}>
-                  <LockIcon />
-                  <Text style={styles.privateBadgeText}>PRIVATE</Text>
-                </View>
-                <Text style={styles.itemPrice}>{formatAgorot(item.price_agorot)}</Text>
-              </View>
-            ))}
-          </View>
+          {/* Escrow info */}
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setGuaranteeOpen(true)}
+            style={styles.escrowCard}
+          >
+            <View style={styles.escrowIconWrap}>
+              <ShieldIcon size={22} color={colors.primary} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.escrowTitle}>
+                {isHe ? 'מוחזק בנאמנות.' : 'Held in escrow.'}
+              </Text>
+              <Text style={styles.escrowBody}>
+                {isHe
+                  ? 'הכסף מועבר ל-Stripe — לא למוכר — עד לאישור קבלה.'
+                  : 'Money goes to Stripe — not the seller — until delivery is confirmed.'}
+              </Text>
+            </View>
+          </Pressable>
 
           {/* Cost breakdown */}
           <View style={styles.breakdownCard}>
-            <Text style={styles.breakdownTitle}>Cost breakdown</Text>
+            <Text style={styles.breakdownTitle}>{isHe ? 'פירוט עלויות' : 'Cost breakdown'}</Text>
             <View style={styles.breakdownRow}>
-              <Text style={styles.breakdownLabel}>Product price</Text>
+              <Text style={styles.breakdownLabel}>{isHe ? 'מחיר מוצר' : 'Product price'}</Text>
               <Text style={styles.breakdownValue}>{formatAgorot(myItemsAgorot || order.product_price_agorot)}</Text>
             </View>
             {groupDiscount > 0 ? (
               <View style={styles.breakdownRow}>
-                <Text style={[styles.breakdownLabel, styles.breakdownLabelGreen]}>Group discount</Text>
-                <Text style={[styles.breakdownValue, styles.breakdownValueGreen]}>−{formatAgorot(groupDiscount)}</Text>
+                <Text style={[styles.breakdownLabel, { color: colors.leaf }]}>{isHe ? 'הנחת קבוצה' : 'Group discount'}</Text>
+                <Text style={[styles.breakdownValue, { color: colors.leaf }]}>−{formatAgorot(groupDiscount)}</Text>
               </View>
             ) : null}
             <View style={styles.breakdownRow}>
-              <Text style={styles.breakdownLabel}>Split shipping ({participantCount} neighbors)</Text>
+              <Text style={styles.breakdownLabel}>
+                {isHe ? `משלוח מפוצל (${participantCount} שכנים)` : `Split shipping (${participantCount} neighbors)`}
+              </Text>
               <Text style={styles.breakdownValue}>{formatAgorot(splitShippingAgorot)}</Text>
             </View>
             <View style={styles.breakdownDivider} />
             <View style={styles.breakdownRow}>
-              <Text style={styles.breakdownLabelTotal}>Total</Text>
-              <Text style={styles.breakdownValueTotal}>{formatAgorot(amountAgorot)}</Text>
+              <Text style={styles.breakdownLabelBold}>{isHe ? 'סה״כ' : 'Total'}</Text>
+              <Text style={styles.breakdownTotal}>{formatAgorot(amountAgorot)}</Text>
             </View>
           </View>
-
-          {/* Payment methods */}
-          {!hasPaymentOption ? (
-            <View style={styles.warningCard}>
-              <Text style={styles.warningTitle}>Payment option required</Text>
-              <Text style={styles.warningBody}>
-                Add Bit, PayBox, Venmo, or another payment option to continue.
-              </Text>
-              <Pressable onPress={() => router.push('/profile/payment')} style={styles.warningBtn} accessibilityRole="button">
-                <Text style={styles.warningBtnText}>Set up payment</Text>
-              </Pressable>
-            </View>
-          ) : (
-            <View style={styles.methodsCard}>
-              <Text style={styles.methodsTitle}>Pay via</Text>
-              {readyPaymentMethods.map(([key, method]) => (
-                <Pressable
-                  key={key}
-                  style={styles.methodRow}
-                  accessibilityRole="button"
-                  onPress={() => {
-                    if (/^https?:\/\//i.test(method.link)) void Linking.openURL(method.link);
-                  }}
-                >
-                  <Text style={styles.methodName}>{key.toUpperCase()}</Text>
-                  <Text style={styles.methodLink} numberOfLines={1}>{method.link}</Text>
-                </Pressable>
-              ))}
-            </View>
-          )}
-
-          {/* Escrow guarantee */}
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setGuaranteeOpen(true)}
-            style={({ pressed }) => [styles.guaranteeCard, pressed && { opacity: 0.92 }]}
-          >
-            <View style={styles.guaranteeIcon}>
-              <ShieldCheckIcon size={22} color={colors.primary} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.guaranteeTitle}>
-                {isHe ? 'מוגן בנאמנות Stripe' : 'Protected by Stripe escrow'}
-              </Text>
-              <Text style={styles.guaranteeBody}>
-                {isHe
-                  ? 'אם המוצר לא יגיע — תקבל החזר מלא. המוכר עוד לא קיבל כסף.'
-                  : "If your item doesn't arrive, you get a full refund. The seller hasn't been paid yet."}
-              </Text>
-            </View>
-            <Text style={styles.guaranteeChevron}>{isHe ? '‹' : '›'}</Text>
-          </Pressable>
 
           {/* Fine print */}
           <View style={styles.finePrintRow}>
             <LockIcon />
             <Text style={styles.finePrint}>
-              Your order details are private. Neighbors only see the group total. Minimum 5 neighbors required for free shipping.
+              {isHe
+                ? 'פרטי ההזמנה שלך פרטיים. שכנים רואים רק את הסכום הכולל.'
+                : 'Your order details are private. Neighbors only see the group total.'}
             </Text>
           </View>
 
-          {/* CTA */}
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => void go()}
-            disabled={(!canPay && hasPaymentOption) || pay.isPending}
-            style={({ pressed }) => [
-              styles.payBtn,
-              (!canPay && hasPaymentOption) && styles.payBtnDisabled,
-              pressed && canPay && { opacity: 0.92 },
-            ]}
-          >
-            <Text style={styles.payBtnText}>
-              {pay.isPending
-                ? 'Processing...'
-                : !hasPaymentOption
-                  ? 'Add payment option'
-                  : `Pay ${formatAgorot(amountAgorot)} & join group`}
-            </Text>
-          </Pressable>
-
+          <View style={{ height: 100 }} />
         </ScrollView>
       )}
 
+      {/* Bottom CTA */}
+      <View style={styles.bottomBar}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => void go()}
+          disabled={(!canPay && hasPaymentOption) || pay.isPending}
+          style={[
+            styles.payBtn,
+            (!canPay && hasPaymentOption) && styles.payBtnDisabled,
+          ]}
+        >
+          <Text style={styles.payBtnText}>
+            {pay.isPending
+              ? (isHe ? 'מעבד...' : 'Processing...')
+              : !hasPaymentOption
+                ? (isHe ? 'הוסף אמצעי תשלום' : 'Add payment option')
+                : `${isHe ? 'אשר והצטרף ·' : 'Confirm & join ·'} ${formatAgorot(amountAgorot)}`}
+          </Text>
+        </Pressable>
+      </View>
+
+      {/* Guarantee Modal */}
       <Modal visible={guaranteeOpen} transparent animationType="fade" onRequestClose={() => setGuaranteeOpen(false)}>
         <Pressable style={styles.modalBackdrop} onPress={() => setGuaranteeOpen(false)}>
           <Pressable style={styles.modalSheet} onPress={(e) => e.stopPropagation()}>
             <View style={styles.modalIconWrap}>
-              <ShieldCheckIcon size={32} color={colors.primary} />
+              <ShieldIcon size={32} color={colors.primary} />
             </View>
             <Text style={styles.modalTitle}>
               {isHe ? 'איך הכסף שלך מוגן' : 'How your money is protected'}
@@ -279,16 +274,16 @@ export default function Pay() {
             <View style={{ gap: 14 }}>
               {(isHe
                 ? [
-                    { n: '1', t: 'הכסף מועבר ל-Stripe', b: 'התשלום נשמר בנאמנות אצל Stripe — לא אצל שכנה, לא אצל מארגן ההזמנה.' },
+                    { n: '1', t: 'הכסף מועבר ל-Stripe', b: 'התשלום נשמר בנאמנות אצל Stripe.' },
                     { n: '2', t: 'ההזמנה נשלחת', b: 'המוכר מקבל את ההזמנה ושולח. אם הוא לא שולח — הכסף לא משוחרר.' },
-                    { n: '3', t: 'אישור קבלה', b: 'אחרי שתאשר באפליקציה שהמוצר הגיע — Stripe משחרר את התשלום למוכר.' },
-                    { n: '4', t: 'בעיה? החזר מלא', b: 'אם המוצר לא מגיע או פגום — פותח דיווח. הכסף חוזר אליך כי המוכר עוד לא קיבל אותו.' },
+                    { n: '3', t: 'אישור קבלה', b: 'אחרי שתאשר שהמוצר הגיע — Stripe משחרר את התשלום למוכר.' },
+                    { n: '4', t: 'בעיה? החזר מלא', b: 'אם המוצר לא מגיע — הכסף חוזר אליך.' },
                   ]
                 : [
-                    { n: '1', t: 'Money goes to Stripe', b: 'Your payment is held in escrow by Stripe — not by Shakana, not by the order organiser.' },
-                    { n: '2', t: 'Order ships', b: 'The seller receives the order and ships it. If they never ship, the money is never released.' },
-                    { n: '3', t: 'You confirm receipt', b: 'When you confirm in the app that the item arrived, Stripe releases payment to the seller.' },
-                    { n: '4', t: 'Problem? Full refund', b: "If the item never arrives or is damaged, you file a dispute. You get refunded because the seller hasn't been paid yet." },
+                    { n: '1', t: 'Money goes to Stripe', b: 'Your payment is held in escrow by Stripe — not by Shakana.' },
+                    { n: '2', t: 'Order ships', b: "If they never ship, the money is never released." },
+                    { n: '3', t: 'You confirm receipt', b: 'When you confirm the item arrived, Stripe releases payment to the seller.' },
+                    { n: '4', t: 'Problem? Full refund', b: "If the item never arrives, you file a dispute and get refunded." },
                   ]
               ).map((step) => (
                 <View key={step.n} style={styles.modalStep}>
@@ -305,7 +300,7 @@ export default function Pay() {
             <Pressable
               accessibilityRole="button"
               onPress={() => setGuaranteeOpen(false)}
-              style={({ pressed }) => [styles.modalCta, pressed && { opacity: 0.92 }]}
+              style={styles.modalCta}
             >
               <Text style={styles.modalCtaText}>{isHe ? 'הבנתי' : 'Got it'}</Text>
             </Pressable>
@@ -320,118 +315,124 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     paddingHorizontal: 18,
     paddingTop: 8,
-    paddingBottom: 8,
+    paddingBottom: 10,
+    gap: 8,
   },
-  headerKicker: {
+  headerCenter: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  headerTitle: {
     fontFamily: fontFamily.display,
     fontSize: 18,
     color: colors.ink,
   },
-  scroll: {
-    paddingHorizontal: 18,
-    paddingBottom: 48,
-    gap: 16,
-  },
-  stepRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingTop: 4,
-  },
-  stepDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors.line,
-  },
-  stepDotActive: {
-    backgroundColor: colors.primary,
-    opacity: 0.4,
-  },
-  stepDotCurrent: {
-    opacity: 1,
-    width: 22,
-    borderRadius: 4,
-  },
-  stepLabel: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 10,
-    letterSpacing: 1.6,
-    color: colors.mauve,
-    marginLeft: 4,
-  },
-  titleBlock: { gap: 6 },
-  title: {
-    fontFamily: fontFamily.display,
-    fontSize: 30,
-    color: colors.ink,
-  },
-  subtitle: {
-    fontFamily: fontFamily.body,
-    fontSize: 14,
-    color: colors.ink3,
-    lineHeight: 20,
-  },
-  itemsCard: {
-    backgroundColor: colors.bgPaper,
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: 18,
-    gap: 0,
-    ...shadow.card,
-  },
-  itemsCardTitle: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 11,
-    letterSpacing: 1.6,
-    color: colors.ink3,
-    textTransform: 'uppercase',
-    marginBottom: 14,
-  },
-  itemRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    paddingVertical: 10,
-  },
-  itemRowBorder: {
-    borderTopWidth: 1,
-    borderTopColor: colors.line,
-  },
-  itemName: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 15,
-    color: colors.ink,
-  },
-  itemMeta: {
+  headerSub: {
     fontFamily: fontFamily.body,
     fontSize: 12,
     color: colors.ink3,
-    marginTop: 2,
+    marginTop: 1,
   },
-  privateBadge: {
+  scroll: {
+    paddingHorizontal: 18,
+    paddingTop: 4,
+    gap: 14,
+  },
+  methodHeading: {
+    fontFamily: fontFamily.display,
+    fontSize: 17,
+    color: colors.ink,
+    marginBottom: -4,
+  },
+  methodsList: {
+    gap: 8,
+  },
+  methodCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: colors.bgSoft,
-    borderRadius: radii.pill,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    gap: 12,
+    borderRadius: 22,
+    padding: 12,
+    backgroundColor: colors.bgPaper,
+    borderWidth: 1,
+    borderColor: colors.line,
+    ...shadow.card,
   },
-  privateBadgeText: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 9,
-    letterSpacing: 1,
-    color: colors.ink3,
+  methodCardSelected: {
+    borderWidth: 1.5,
+    borderColor: colors.primary,
   },
-  itemPrice: {
+  methodIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: colors.bgPage,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  methodIconText: {
     fontFamily: fontFamily.bodyBold,
-    fontSize: 15,
+    fontSize: 11,
+    color: colors.ink2,
+  },
+  methodName: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 13,
     color: colors.ink,
+  },
+  methodSub: {
+    fontFamily: fontFamily.body,
+    fontSize: 11,
+    color: colors.ink3,
+    marginTop: 1,
+  },
+  radio: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 1.5,
+    borderColor: colors.line2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  radioSelected: {
+    borderColor: colors.primary,
+  },
+  radioDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: colors.primary,
+  },
+  escrowCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: colors.bgTint,
+    borderRadius: 22,
+    padding: 14,
+  },
+  escrowIconWrap: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: colors.bgPaper,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  escrowTitle: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 13,
+    color: colors.primary,
+    marginBottom: 2,
+  },
+  escrowBody: {
+    fontFamily: fontFamily.body,
+    fontSize: 12,
+    color: colors.primary,
+    lineHeight: 17,
   },
   breakdownCard: {
     backgroundColor: colors.bgPaper,
@@ -461,29 +462,23 @@ const styles = StyleSheet.create({
     color: colors.ink3,
     flex: 1,
   },
-  breakdownLabelGreen: {
-    color: colors.leaf,
+  breakdownLabelBold: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 16,
+    color: colors.ink,
+    flex: 1,
   },
   breakdownValue: {
     fontFamily: fontFamily.bodySemi,
     fontSize: 14,
     color: colors.ink,
   },
-  breakdownValueGreen: {
-    color: colors.leaf,
-  },
   breakdownDivider: {
     height: 1,
     backgroundColor: colors.line,
     marginVertical: 2,
   },
-  breakdownLabelTotal: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 16,
-    color: colors.ink,
-    flex: 1,
-  },
-  breakdownValueTotal: {
+  breakdownTotal: {
     fontFamily: fontFamily.display,
     fontSize: 22,
     color: colors.ink,
@@ -520,57 +515,37 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: colors.primaryInk,
   },
-  methodsCard: {
-    backgroundColor: colors.bgPaper,
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: 18,
-    gap: 10,
-    ...shadow.card,
-  },
-  methodsTitle: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 11,
-    letterSpacing: 1.6,
-    color: colors.ink3,
-    textTransform: 'uppercase',
-  },
-  methodRow: {
-    gap: 4,
-    paddingVertical: 10,
-    borderTopWidth: 1,
-    borderTopColor: colors.line,
-  },
-  methodName: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 13,
-    color: colors.ink,
-  },
-  methodLink: {
-    fontFamily: fontFamily.body,
-    fontSize: 13,
-    color: colors.primary,
-  },
   finePrintRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 8,
     paddingHorizontal: 4,
+    marginBottom: 8,
   },
   finePrint: {
     fontFamily: fontFamily.body,
     fontSize: 12,
-    color: colors.mauve,
+    color: colors.ink3,
     lineHeight: 18,
     flex: 1,
+  },
+  bottomBar: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    paddingHorizontal: 18,
+    paddingTop: 14,
+    paddingBottom: 28,
+    backgroundColor: colors.bgPage,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
   },
   payBtn: {
     backgroundColor: colors.primary,
     borderRadius: radii.pill,
-    paddingVertical: 18,
+    paddingVertical: 16,
     alignItems: 'center',
-    marginTop: 4,
     ...shadow.cta,
   },
   payBtnDisabled: {
@@ -581,42 +556,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.primaryInk,
     letterSpacing: 0.4,
-  },
-  guaranteeCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: colors.bgTint,
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: colors.mauve,
-    padding: 14,
-  },
-  guaranteeIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: colors.bgPaper,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  guaranteeTitle: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 13,
-    color: colors.ink,
-    marginBottom: 3,
-  },
-  guaranteeBody: {
-    fontFamily: fontFamily.body,
-    fontSize: 12,
-    color: colors.ink3,
-    lineHeight: 17,
-  },
-  guaranteeChevron: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 20,
-    color: colors.ink3,
-    paddingHorizontal: 4,
   },
   modalBackdrop: {
     flex: 1,
