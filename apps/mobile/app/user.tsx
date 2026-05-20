@@ -515,6 +515,7 @@ export default function DemoUserScreen() {
   );
 
   useEffect(() => {
+    if (env.enableDemo) return;
     if (!session?.user.id || profile === null) return;
     if (!profile?.city?.trim() || !profile?.street?.trim() || !profile?.building?.trim()) {
       router.replace('/(auth)/address');

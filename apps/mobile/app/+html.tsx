@@ -8,7 +8,7 @@ export default function Html({ children }: PropsWithChildren) {
         <meta charSet="utf-8" />
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-        <meta name="theme-color" content="#FFFFFF" />
+        <meta name="theme-color" content="#FBF7F2" />
         <title>Shakana – הזמנות שכנים</title>
         <meta name="description" content="Shakana – הזמנות קבוצתיות לשכנים. מדביקים קישור למוצר, שכנים מצטרפים ומשלמים, המייסד קונה מהחנות." />
         <meta property="og:type" content="website" />
@@ -30,7 +30,7 @@ export default function Html({ children }: PropsWithChildren) {
             __html: `
               body {
                 margin: 0;
-                background: #FFFFFF;
+                background: #FBF7F2;
                 font-family: 'Rubik', Arial, sans-serif;
               }
               #root {
@@ -45,7 +45,7 @@ export default function Html({ children }: PropsWithChildren) {
                 align-items: center;
                 justify-content: center;
                 padding: 24px;
-                background: #FFFFFF;
+                background: #FBF7F2;
                 text-align: center;
                 animation: shakana-fade-out 0.4s ease 8s forwards;
               }
@@ -54,18 +54,18 @@ export default function Html({ children }: PropsWithChildren) {
               }
               .shakana-fallback-card {
                 width: min(400px, 100%);
-                border: 1px solid #E8E8E8;
-                border-radius: 20px;
-                background: #FFFFFF;
+                border: 1px solid #EADFD5;
+                border-radius: 26px;
+                background: #FFFDF9;
                 padding: 32px 28px;
-                box-shadow: 0 18px 48px rgba(0,0,0,0.08);
+                box-shadow: 0 18px 48px rgba(141,110,95,0.14);
               }
               .shakana-fallback-dot {
                 display: inline-block;
                 width: 7px;
                 height: 7px;
                 border-radius: 50%;
-                background: #000000;
+                background: #FF8A72;
                 margin-bottom: 14px;
               }
               .shakana-fallback-logo {
@@ -74,11 +74,11 @@ export default function Html({ children }: PropsWithChildren) {
                 font-weight: 700;
                 letter-spacing: 0.18em;
                 text-transform: uppercase;
-                color: #000000;
+                color: #312723;
               }
               .shakana-fallback-text {
                 margin: 0;
-                color: #767676;
+                color: #786E67;
                 font-size: 14px;
                 line-height: 1.7;
               }

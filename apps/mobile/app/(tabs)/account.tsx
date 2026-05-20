@@ -15,8 +15,8 @@ import { useSignOut } from '@/api/auth';
 import { resetAnalytics } from '@/lib/posthog';
 import { useUiStore } from '@/stores/uiStore';
 
-const ECO_BG = '#F5F5F5';
-const ECO_DARK = '#111111';
+const ECO_BG = colors.bg;
+const ECO_DARK = colors.ink;
 
 function IconOrders() {
   return (

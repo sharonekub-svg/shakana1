@@ -21,18 +21,19 @@ import {
 } from '@/stores/demoCommerceStore';
 import { demoStores } from '@/demo/catalog';
 import { formatAgorotMoney, formatMoney } from '@/utils/money';
+import { colors } from '@/theme/tokens';
 
 const C = {
-  bg: '#FFFFFF',
-  tx: '#000000',
-  mu: '#767676',
-  acc: '#000000',
-  accLight: '#F5F5F5',
-  lime: '#F5F5F5',
-  br: '#E8E8E8',
-  white: '#FFFFFF',
-  err: '#E53935',
-  skel: '#F5F5F5',
+  bg: colors.bg,
+  tx: colors.tx,
+  mu: colors.mu,
+  acc: colors.acc,
+  accLight: colors.accLight,
+  lime: colors.hotSoft,
+  br: colors.br,
+  white: colors.white,
+  err: colors.err,
+  skel: colors.s2,
 };
 
 type OrderPreview = {

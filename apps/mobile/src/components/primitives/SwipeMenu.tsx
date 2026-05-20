@@ -3,6 +3,7 @@ import { useRouter, useSegments } from 'expo-router';
 import { useEffect, useRef } from 'react';
 
 import { fontFamily } from '@/theme/fonts';
+import { colors, shadow } from '@/theme/tokens';
 import { useLocale } from '@/i18n/locale';
 import { useSwipeMenu } from './SwipeMenuContext';
 
@@ -144,7 +145,7 @@ const styles = StyleSheet.create({
   },
   sheet: {
     flex: 1,
-    backgroundColor: '#0D0D0F',
+    backgroundColor: colors.ink,
     paddingTop: Platform.OS === 'ios' ? 60 : 36,
     paddingBottom: 40,
     paddingHorizontal: 32,
@@ -159,7 +160,7 @@ const styles = StyleSheet.create({
   },
   closeX: {
     fontSize: 36,
-    color: 'rgba(255,255,255,0.6)',
+    color: 'rgba(255,253,249,0.72)',
     lineHeight: 40,
   },
   nav: {
@@ -170,22 +171,22 @@ const styles = StyleSheet.create({
   navItem: {
     paddingVertical: 14,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: 'rgba(255,255,255,0.07)',
+    borderBottomColor: 'rgba(255,253,249,0.12)',
   },
   navLabel: {
     fontFamily: fontFamily.display,
     fontSize: W > 375 ? 52 : 42,
-    color: 'rgba(255,255,255,0.75)',
+    color: 'rgba(255,253,249,0.72)',
     letterSpacing: -1.5,
     lineHeight: W > 375 ? 58 : 48,
   },
   navLabelActive: {
-    color: '#FFFFFF',
+    color: colors.white,
   },
   navSub: {
     fontFamily: fontFamily.body,
     fontSize: 13,
-    color: 'rgba(255,255,255,0.35)',
+    color: 'rgba(255,253,249,0.46)',
     marginTop: 2,
     letterSpacing: 0.2,
   },
@@ -196,7 +197,7 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bodyBold,
     fontSize: 11,
     letterSpacing: 3,
-    color: 'rgba(255,255,255,0.2)',
+    color: 'rgba(255,253,249,0.3)',
   },
   menuBtn: {
     position: 'absolute',
@@ -206,13 +207,10 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: '#0D0D0F',
+    backgroundColor: colors.ink,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOpacity: 0.22,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
+    ...shadow.cta,
     elevation: 6,
   },
   menuBtnLines: { gap: 5, alignItems: 'flex-end' },
@@ -220,6 +218,6 @@ const styles = StyleSheet.create({
     width: 22,
     height: 2,
     borderRadius: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.white,
   },
 });

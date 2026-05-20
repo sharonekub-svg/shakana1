@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { type Href, useLocalSearchParams, useRouter } from 'expo-router';
+import { colors } from '@/theme/tokens';
 
 export default function OrderNewRedirect() {
   const router = useRouter();
@@ -19,5 +20,18 @@ export default function OrderNewRedirect() {
     router.replace(href);
   }, [router, params]);
 
-  return <View />;
+  return (
+    <View style={styles.loading}>
+      <ActivityIndicator size="small" color={colors.mu} />
+    </View>
+  );
 }
+
+const styles = StyleSheet.create({
+  loading: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.bg,
+  },
+});
