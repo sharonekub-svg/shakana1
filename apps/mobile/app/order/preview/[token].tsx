@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 
 import { ScreenBase } from '@/components/primitives/ScreenBase';
 import { BackBtn } from '@/components/primitives/BackBtn';
@@ -34,29 +34,18 @@ type OrderPreview = {
   is_closed: boolean;
 };
 
-function PersonIcon() {
+function CloseIcon() {
   return (
-    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-      <Circle cx="12" cy="8" r="4" stroke={colors.primary} strokeWidth={2} />
-      <Path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke={colors.primary} strokeWidth={2} strokeLinecap="round" />
+    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={colors.ink3} strokeWidth={2} strokeLinecap="round">
+      <Path d="M18 6L6 18M6 6l12 12" />
     </Svg>
   );
 }
 
-function ClockIcon() {
+function ShareIcon() {
   return (
-    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-      <Circle cx="12" cy="12" r="9" stroke={colors.primary} strokeWidth={2} />
-      <Path d="M12 7v5l3 3" stroke={colors.primary} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-    </Svg>
-  );
-}
-
-function LocationIcon() {
-  return (
-    <Svg width={16} height={16} viewBox="0 0 24 24" fill="none">
-      <Path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" stroke={colors.ink3} strokeWidth={2} />
-      <Circle cx="12" cy="9" r="2.5" stroke={colors.ink3} strokeWidth={2} />
+    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={colors.ink3} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8M16 6l-4-4-4 4M12 2v13" />
     </Svg>
   );
 }
@@ -127,7 +116,7 @@ export default function OrderPreviewScreen() {
     ? (isHe ? 'ללא טיימר' : 'No timer')
     : remainingMs === 0
       ? (isHe ? 'הטיימר הסתיים' : 'Timer ended')
-      : `${isHe ? 'נסגר בעוד' : 'Closes in'} ${formatCompactDuration(remainingMs)}`;
+      : `${formatCompactDuration(remainingMs)}`;
 
   if (loading) {
     return (
@@ -157,118 +146,89 @@ export default function OrderPreviewScreen() {
 
   return (
     <ScreenBase padded={false} safeEdges={['top']}>
+      {/* TopBar */}
       <View style={styles.header}>
-        <BackBtn />
-        <Text style={styles.headerKicker}>SHAKANA</Text>
-        <View style={{ width: 40 }} />
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.back()}
+          style={styles.closeBtn}
+        >
+          <CloseIcon />
+        </Pressable>
+        <View style={{ flex: 1 }} />
+        <Pressable accessibilityRole="button" style={styles.shareBtn}>
+          <ShareIcon />
+        </Pressable>
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        {/* Title */}
-        <View style={styles.titleBlock}>
-          <Text style={styles.kicker}>{isHe ? 'הזמנה קבוצתית' : 'GROUP ORDER'}</Text>
-          <Text style={styles.title} numberOfLines={3}>
+
+        {/* Store header */}
+        <View style={styles.storeHeader}>
+          <View style={styles.storeLogo}>
+            <Text style={styles.storeLogoText}>
+              {(order.store_label ?? 'S').slice(0, 1).toUpperCase()}
+            </Text>
+          </View>
+          <Text style={styles.displayName} numberOfLines={2}>
             {order.product_title ?? (isHe ? 'הזמנה' : 'Order')}
           </Text>
-          <View style={styles.metaRow}>
-            {order.store_label ? (
-              <View style={styles.pill}>
-                <Text style={styles.pillText}>{order.store_label.toUpperCase()}</Text>
-              </View>
-            ) : null}
-            <View style={[styles.pill, is_closed && styles.pillClosed]}>
-              <Text style={[styles.pillText, is_closed && styles.pillTextClosed]}>
-                {is_closed ? (isHe ? 'סגורה' : 'CLOSED') : timerLabel}
-              </Text>
-            </View>
+          {founder ? (
+            <Text style={styles.hostInfo}>
+              {isHe ? `נפתח על ידי ${founder.name}` : `Opened by ${founder.name}`}
+              {founder.city ? ` · ${founder.city}` : ''}
+            </Text>
+          ) : null}
+        </View>
+
+        {/* Timer hero card */}
+        <View style={styles.timerHero}>
+          <View style={styles.timerLeft}>
+            <Text style={styles.timerKicker}>{is_closed ? (isHe ? 'סגורה' : 'CLOSED') : (isHe ? 'נסגר בעוד' : 'CLOSES IN')}</Text>
+            <Text style={styles.timerValue}>{is_closed ? '—' : timerLabel}</Text>
           </View>
-        </View>
-
-        {/* Savings hero */}
-        <View style={styles.savingsCard}>
-          <Text style={styles.savingsKicker}>{isHe ? 'חיסכון משוער בהצטרפות' : 'Estimated savings by joining'}</Text>
-          <Text style={styles.savingsAmount}>{formatAgorot(savings)}</Text>
-          <Text style={styles.savingsSub}>
-            {isHe
-              ? `${participants_count} משתתפים חולקים ${formatAgorot(shipping)} משלוח`
-              : `${participants_count} participants share ${formatAgorot(shipping)} shipping`}
-          </Text>
-        </View>
-
-        {/* Founder */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>{isHe ? 'מייסד ההזמנה' : 'ORDER FOUNDER'}</Text>
-          <View style={styles.infoCard}>
-            <View style={styles.infoRow}>
-              <PersonIcon />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.infoName}>
-                  {founder?.name || (isHe ? 'משתמש' : 'User')}
-                </Text>
-                {founder?.city ? (
-                  <View style={styles.cityRow}>
-                    <LocationIcon />
-                    <Text style={styles.infoCity}>{founder.city}</Text>
-                  </View>
-                ) : null}
-              </View>
-              <View style={styles.founderBadge}>
-                <Text style={styles.founderBadgeText}>{isHe ? 'מייסד' : 'FOUNDER'}</Text>
-              </View>
-            </View>
-          </View>
-        </View>
-
-        {/* Timer */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>{isHe ? 'מועד סיום ההזמנה' : 'ORDER DEADLINE'}</Text>
-          <View style={styles.infoCard}>
-            <View style={styles.infoRow}>
-              <ClockIcon />
-              <Text style={styles.infoName}>{timerLabel}</Text>
-            </View>
+          <View style={styles.timerDivider} />
+          <View style={styles.timerRight}>
+            <Text style={styles.timerKicker}>{isHe ? 'חיסכון לאדם' : 'SAVED PER PERSON'}</Text>
+            <Text style={styles.timerValue}>{formatAgorot(savings)}</Text>
           </View>
         </View>
 
         {/* Participants */}
         {participant_details.length > 0 ? (
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>
-              {isHe ? `משתתפים (${participants_count})` : `PARTICIPANTS (${participants_count})`}
+            <Text style={styles.sectionLabel}>
+              {isHe ? `כבר בהזמנה · ${participants_count}` : `ALREADY IN THIS ORDER · ${participants_count}`}
             </Text>
             <View style={styles.participantsList}>
-              {participant_details.map((p, i) => (
-                <View key={i} style={styles.participantCard}>
-                  <View style={styles.avatar}>
-                    <Text style={styles.avatarText}>{(p.name || '?').slice(0, 1).toUpperCase()}</Text>
+              {participant_details.slice(0, 6).map((p, i) => (
+                <View key={i} style={styles.participantItem}>
+                  <View style={styles.participantAvatar}>
+                    <Text style={styles.participantAvatarText}>{(p.name || '?').slice(0, 1).toUpperCase()}</Text>
                   </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.participantName}>{p.name || (isHe ? 'משתתף' : 'Participant')}</Text>
-                    {p.city ? (
-                      <View style={styles.cityRow}>
-                        <LocationIcon />
-                        <Text style={styles.infoCity}>{p.city}</Text>
-                      </View>
-                    ) : null}
-                  </View>
+                  <Text style={styles.participantName}>{p.name || (isHe ? 'משתתף' : 'Participant')}</Text>
                 </View>
               ))}
             </View>
           </View>
         ) : null}
 
-        {/* CTA */}
+        <View style={{ height: 100 }} />
+      </ScrollView>
+
+      {/* CTA */}
+      <View style={styles.bottomBar}>
         {!is_closed ? (
           <Pressable
             accessibilityRole="button"
             onPress={() => void handleJoin()}
             disabled={claim.isPending}
-            style={({ pressed }) => [styles.joinBtn, pressed && { opacity: 0.9 }]}
+            style={styles.joinBtn}
           >
             <Text style={styles.joinBtnText}>
               {claim.isPending
                 ? (isHe ? 'מצטרף...' : 'Joining...')
-                : (isHe ? 'הצטרף להזמנה' : 'Join the order')}
+                : (isHe ? 'הצטרף להזמנה' : 'Join this order')}
             </Text>
           </Pressable>
         ) : (
@@ -278,7 +238,7 @@ export default function OrderPreviewScreen() {
             </Text>
           </View>
         )}
-      </ScrollView>
+      </View>
     </ScreenBase>
   );
 }
@@ -287,156 +247,152 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     paddingHorizontal: 18,
     paddingTop: 8,
     paddingBottom: 12,
   },
-  headerKicker: {
-    fontFamily: fontFamily.display,
-    fontSize: 18,
-    color: colors.ink,
-  },
-  scroll: {
-    paddingHorizontal: 18,
-    paddingBottom: 48,
-    gap: 20,
-  },
-  titleBlock: { gap: 10, paddingTop: 4 },
-  kicker: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 11,
-    letterSpacing: 2,
-    color: colors.ink3,
-    textTransform: 'uppercase',
-  },
-  title: {
-    fontFamily: fontFamily.display,
-    fontSize: 28,
-    color: colors.ink,
-    lineHeight: 34,
-  },
-  metaRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
-  pill: {
-    backgroundColor: colors.bgTint,
-    borderRadius: radii.pill,
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-  },
-  pillClosed: { backgroundColor: colors.bgSoft },
-  pillText: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 11,
-    letterSpacing: 0.8,
-    color: colors.primary,
-  },
-  pillTextClosed: { color: colors.ink3 },
-  savingsCard: {
-    backgroundColor: colors.primary,
-    borderRadius: 22,
-    padding: 22,
-    gap: 6,
-    ...shadow.cta,
-  },
-  savingsKicker: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 10,
-    letterSpacing: 1.4,
-    color: 'rgba(251,245,234,0.65)',
-    textTransform: 'uppercase',
-  },
-  savingsAmount: {
-    fontFamily: fontFamily.display,
-    fontSize: 40,
-    color: colors.primaryInk,
-  },
-  savingsSub: {
-    fontFamily: fontFamily.body,
-    fontSize: 13,
-    color: 'rgba(251,245,234,0.72)',
-  },
-  section: { gap: 10 },
-  sectionTitle: {
-    fontFamily: fontFamily.display,
-    fontSize: 19,
-    color: colors.ink,
-  },
-  infoCard: {
-    backgroundColor: colors.bgPaper,
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: 16,
-    ...shadow.card,
-  },
-  infoRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  infoName: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 16,
-    color: colors.ink,
-  },
-  cityRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    marginTop: 2,
-  },
-  infoCity: {
-    fontFamily: fontFamily.body,
-    fontSize: 13,
-    color: colors.ink3,
-  },
-  founderBadge: {
-    backgroundColor: colors.primary,
-    borderRadius: radii.pill,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-  },
-  founderBadgeText: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 10,
-    letterSpacing: 1,
-    color: colors.primaryInk,
-  },
-  participantsList: { gap: 8 },
-  participantCard: {
-    backgroundColor: colors.bgPaper,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    ...shadow.card,
-  },
-  avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.mauve,
+  closeBtn: {
+    width: 36,
+    height: 36,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarText: {
+  shareBtn: {
+    width: 36,
+    height: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  scroll: {
+    paddingHorizontal: 18,
+    paddingTop: 4,
+    gap: 18,
+  },
+  storeHeader: {
+    alignItems: 'center',
+    gap: 10,
+    paddingBottom: 4,
+  },
+  storeLogo: {
+    width: 56,
+    height: 56,
+    borderRadius: 16,
+    backgroundColor: colors.bgSoft,
+    borderWidth: 1,
+    borderColor: colors.line,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  storeLogoText: {
+    fontFamily: fontFamily.display,
+    fontSize: 24,
+    color: colors.ink,
+  },
+  displayName: {
+    fontFamily: fontFamily.display,
+    fontSize: 24,
+    color: colors.ink,
+    textAlign: 'center',
+    lineHeight: 30,
+  },
+  hostInfo: {
+    fontFamily: fontFamily.body,
+    fontSize: 13,
+    color: colors.ink3,
+    textAlign: 'center',
+  },
+  timerHero: {
+    backgroundColor: colors.primary,
+    borderRadius: 22,
+    padding: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    ...shadow.cta,
+  },
+  timerLeft: {
+    flex: 1,
+    alignItems: 'center',
+    gap: 4,
+  },
+  timerDivider: {
+    width: 1,
+    height: 40,
+    backgroundColor: 'rgba(251,245,234,0.2)',
+    marginHorizontal: 16,
+  },
+  timerRight: {
+    flex: 1,
+    alignItems: 'center',
+    gap: 4,
+  },
+  timerKicker: {
     fontFamily: fontFamily.bodyBold,
-    fontSize: 16,
-    color: colors.bgPaper,
+    fontSize: 9,
+    letterSpacing: 1.2,
+    color: colors.primaryInk,
+    opacity: 0.7,
+    textTransform: 'uppercase',
+  },
+  timerValue: {
+    fontFamily: fontFamily.display,
+    fontSize: 22,
+    color: colors.primaryInk,
+  },
+  section: {
+    gap: 12,
+  },
+  sectionLabel: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 11,
+    letterSpacing: 1.6,
+    color: colors.ink3,
+    textTransform: 'uppercase',
+  },
+  participantsList: {
+    flexDirection: 'column',
+    gap: 8,
+  },
+  participantItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  participantAvatar: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: colors.bgTint,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  participantAvatarText: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 18,
+    color: colors.primary,
   },
   participantName: {
     fontFamily: fontFamily.bodyBold,
-    fontSize: 15,
+    fontSize: 14,
     color: colors.ink,
   },
+  bottomBar: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    paddingHorizontal: 18,
+    paddingTop: 14,
+    paddingBottom: 36,
+    backgroundColor: colors.bgPage,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+  },
   joinBtn: {
-    backgroundColor: colors.primary,
+    height: 54,
     borderRadius: radii.pill,
-    paddingVertical: 18,
+    backgroundColor: colors.primary,
     alignItems: 'center',
+    justifyContent: 'center',
     ...shadow.cta,
   },
   joinBtnText: {

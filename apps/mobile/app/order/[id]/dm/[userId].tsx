@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import Svg, { Path, Circle } from 'react-native-svg';
 
 import { ScreenBase } from '@/components/primitives/ScreenBase';
 import { BackBtn } from '@/components/primitives/BackBtn';
@@ -31,6 +32,24 @@ type DmMessage = {
   body: string;
   created_at: string;
 };
+
+function SendIcon() {
+  return (
+    <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
+      <Path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke={colors.primaryInk} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
+function MoreIcon() {
+  return (
+    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+      <Circle cx="5" cy="12" r="1.5" fill={colors.ink3} />
+      <Circle cx="12" cy="12" r="1.5" fill={colors.ink3} />
+      <Circle cx="19" cy="12" r="1.5" fill={colors.ink3} />
+    </Svg>
+  );
+}
 
 function formatTime(iso: string, isHe: boolean) {
   const d = new Date(iso);
@@ -156,14 +175,23 @@ export default function DmChat() {
   const questions = isHe ? QUICK_QUESTIONS_HE : QUICK_QUESTIONS_EN;
 
   return (
-    <ScreenBase padded={false} safeEdges={['top']}>
+    <ScreenBase padded={false} safeEdges={['top']} style={{ backgroundColor: colors.bgPage }}>
+      {/* DM header */}
       <View style={styles.header}>
         <BackBtn />
-        <View style={{ flex: 1, paddingHorizontal: 12 }}>
-          <Text style={styles.headerKicker}>{isHe ? 'שיח פרטי' : 'PRIVATE CHAT'}</Text>
-          <Text style={styles.headerTitle} numberOfLines={1}>{recipientName}</Text>
+        <View style={styles.recipientAvatar}>
+          <Text style={styles.recipientAvatarText}>{recipientName.slice(0, 1).toUpperCase()}</Text>
+          <View style={styles.onlineDot} />
         </View>
-        <View style={{ width: 40 }} />
+        <View style={styles.headerTextWrap}>
+          <Text style={styles.headerName} numberOfLines={1}>{recipientName}</Text>
+          <Text style={styles.headerSub} numberOfLines={1}>
+            {isHe ? `בנוגע להזמנה` : `About this order`}
+          </Text>
+        </View>
+        <Pressable accessibilityRole="button" style={styles.moreBtn}>
+          <MoreIcon />
+        </Pressable>
       </View>
 
       <KeyboardAvoidingView
@@ -208,8 +236,10 @@ export default function DmChat() {
               const mine = item.sender_id === me;
               return (
                 <View style={[styles.row, mine ? styles.rowMine : styles.rowTheirs]}>
-                  <View style={[styles.bubble, mine ? styles.bubbleMine : styles.bubbleTheirs]}>
-                    <Text style={[styles.body, mine && styles.bodyMine]}>{item.body}</Text>
+                  <View style={styles.bubbleCol}>
+                    <View style={[styles.bubble, mine ? styles.bubbleMine : styles.bubbleTheirs]}>
+                      <Text style={[styles.body, mine && styles.bodyMine]}>{item.body}</Text>
+                    </View>
                     <Text style={[styles.time, mine && styles.timeMine]}>
                       {formatTime(item.created_at, isHe)}
                     </Text>
@@ -220,33 +250,26 @@ export default function DmChat() {
           />
         )}
 
-        <View style={styles.composerWrap}>
-          <View style={styles.composer}>
-            <TextInput
-              value={draft}
-              onChangeText={setDraft}
-              placeholder={isHe ? `כתוב ל-${recipientName}…` : `Message ${recipientName}…`}
-              placeholderTextColor={colors.mauve}
-              style={styles.input}
-              multiline
-              maxLength={1000}
-              editable={!sendMessage.isPending}
-            />
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => void handleSend()}
-              disabled={!canSend}
-              style={({ pressed }) => [
-                styles.sendBtn,
-                !canSend && styles.sendBtnDisabled,
-                pressed && canSend && { opacity: 0.92 },
-              ]}
-            >
-              <Text style={styles.sendBtnText}>
-                {sendMessage.isPending ? '…' : isHe ? 'שלח' : 'Send'}
-              </Text>
-            </Pressable>
-          </View>
+        {/* Input bar */}
+        <View style={styles.inputBar}>
+          <TextInput
+            value={draft}
+            onChangeText={setDraft}
+            placeholder={isHe ? `כתוב ל-${recipientName}…` : `Message ${recipientName}…`}
+            placeholderTextColor={colors.ink3}
+            style={styles.input}
+            multiline
+            maxLength={1000}
+            editable={!sendMessage.isPending}
+          />
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => void handleSend()}
+            disabled={!canSend}
+            style={[styles.sendBtn, !canSend && styles.sendBtnDisabled]}
+          >
+            <SendIcon />
+          </Pressable>
         </View>
       </KeyboardAvoidingView>
     </ScreenBase>
@@ -257,24 +280,57 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 18,
+    paddingHorizontal: 16,
     paddingTop: 8,
     paddingBottom: 12,
     borderBottomWidth: 1,
     borderBottomColor: colors.line,
+    backgroundColor: colors.bgPaper,
+    gap: 10,
   },
-  headerKicker: {
+  recipientAvatar: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: colors.bgTint,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  recipientAvatarText: {
     fontFamily: fontFamily.bodyBold,
-    fontSize: 10,
-    letterSpacing: 2,
+    fontSize: 14,
     color: colors.primary,
   },
-  headerTitle: {
-    fontFamily: fontFamily.display,
-    fontSize: 18,
+  onlineDot: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: colors.leaf,
+    borderWidth: 2,
+    borderColor: colors.bgPaper,
+  },
+  headerTextWrap: {
+    flex: 1,
+  },
+  headerName: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 14,
     color: colors.ink,
-    marginTop: 2,
+  },
+  headerSub: {
+    fontFamily: fontFamily.body,
+    fontSize: 11,
+    color: colors.ink3,
+    marginTop: 1,
+  },
+  moreBtn: {
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24, gap: 12 },
@@ -285,7 +341,7 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bodyBold,
     fontSize: 11,
     letterSpacing: 1,
-    color: colors.mauve,
+    color: colors.ink3,
     textTransform: 'uppercase',
     marginBottom: 2,
   },
@@ -306,35 +362,40 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', marginVertical: 2 },
   rowMine: { justifyContent: 'flex-end' },
   rowTheirs: { justifyContent: 'flex-start' },
-  bubble: {
+  bubbleCol: {
     maxWidth: '78%',
+    gap: 2,
+  },
+  bubble: {
     borderRadius: radii.lg,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    gap: 2,
   },
   bubbleMine: { backgroundColor: colors.primary, borderBottomRightRadius: 4 },
   bubbleTheirs: { backgroundColor: colors.bgPaper, borderBottomLeftRadius: 4, borderWidth: 1, borderColor: colors.line },
   body: { fontFamily: fontFamily.body, fontSize: 14, color: colors.ink, lineHeight: 19 },
   bodyMine: { color: colors.primaryInk },
-  time: { fontFamily: fontFamily.body, fontSize: 10, color: colors.mauve, alignSelf: 'flex-end', marginTop: 2 },
-  timeMine: { color: 'rgba(251,245,234,0.75)' },
-  composerWrap: {
+  time: { fontFamily: fontFamily.body, fontSize: 9, color: colors.ink3, paddingHorizontal: 4 },
+  timeMine: { color: colors.ink3, alignSelf: 'flex-end' },
+  inputBar: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingTop: 8,
+    paddingBottom: 24,
     borderTopWidth: 1,
     borderTopColor: colors.line,
-    backgroundColor: colors.bgPage,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    backgroundColor: colors.bgPaper,
   },
-  composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
   input: {
     flex: 1,
-    minHeight: 44,
+    minHeight: 38,
     maxHeight: 120,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    backgroundColor: colors.bgPaper,
-    borderRadius: radii.lg,
+    backgroundColor: colors.bgPage,
+    borderRadius: 999,
     borderWidth: 1,
     borderColor: colors.line,
     fontFamily: fontFamily.body,
@@ -342,15 +403,13 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   sendBtn: {
-    minHeight: 44,
-    minWidth: 64,
-    paddingHorizontal: 18,
-    borderRadius: radii.pill,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
     ...shadow.cta,
   },
   sendBtnDisabled: { backgroundColor: colors.line2 },
-  sendBtnText: { fontFamily: fontFamily.bodyBold, fontSize: 14, color: colors.primaryInk },
 });

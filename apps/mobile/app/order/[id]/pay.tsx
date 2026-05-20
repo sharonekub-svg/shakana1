@@ -90,8 +90,9 @@ export default function Pay() {
   }, [loadPayments, paymentsHydrated]);
 
   useEffect(() => {
-    if (readyPaymentMethods.length > 0 && !selectedMethod) {
-      setSelectedMethod(readyPaymentMethods[0][0]);
+    const first = readyPaymentMethods[0];
+    if (first && !selectedMethod) {
+      setSelectedMethod(first[0]);
     }
   }, [readyPaymentMethods, selectedMethod]);
 

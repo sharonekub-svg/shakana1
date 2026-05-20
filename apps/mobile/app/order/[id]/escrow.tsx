@@ -1,7 +1,7 @@
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import Svg, { Path, Rect } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
 
 import { ScreenBase } from '@/components/primitives/ScreenBase';
 import { BackBtn } from '@/components/primitives/BackBtn';
@@ -15,11 +15,20 @@ import { useLocale } from '@/i18n/locale';
 import { formatAgorot } from '@/utils/format';
 import type { Participant, ShippingStatus, TrackingEvent } from '@/types/domain';
 
-function Lock() {
+function ShieldIcon({ size = 32, color = colors.primary }: { size?: number; color?: string }) {
   return (
-    <Svg width={44} height={44} viewBox="0 0 24 24" fill="none">
-      <Rect x="4" y="11" width="16" height="10" rx="2" stroke={colors.primaryInk} strokeWidth={2} />
-      <Path d="M8 11V8a4 4 0 018 0v3" stroke={colors.primaryInk} strokeWidth={2} strokeLinecap="round" />
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M12 2L3 6v6c0 5 4 9 9 10 5-1 9-5 9-10V6l-9-4z" />
+      <Path d="M9 12l2 2 4-4" />
+    </Svg>
+  );
+}
+
+function ReceiptIcon({ size = 18, color = colors.ink3 }: { size?: number; color?: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z" />
+      <Path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" />
     </Svg>
   );
 }
@@ -53,6 +62,20 @@ const nextActionsEn: Partial<Record<ShippingStatus, { action: DeliveryAction; la
   ready_for_pickup: { action: 'mark_picked_up', label: 'Mark as picked up' },
   picked_up: { action: 'mark_ready_for_distribution', label: 'Ready for distribution' },
 };
+
+const ESCROW_STEPS_EN = [
+  { title: 'Payment received', desc: 'Your payment was held safely by Stripe.' },
+  { title: 'Order placed', desc: 'The group order was placed with the store.' },
+  { title: 'Shipping in progress', desc: 'Your order is on its way to the pickup point.' },
+  { title: 'Confirm & release', desc: 'Once you confirm receipt, funds are released to the seller.' },
+];
+
+const ESCROW_STEPS_HE = [
+  { title: 'תשלום התקבל', desc: 'התשלום שלך מוחזק בבטחה אצל Stripe.' },
+  { title: 'ההזמנה בוצעה', desc: 'ההזמנה הקבוצתית בוצעה מול החנות.' },
+  { title: 'משלוח בדרך', desc: 'ההזמנה בדרך לנקודת האיסוף.' },
+  { title: 'אישור ושחרור', desc: 'לאחר אישור הקבלה, הכסף ישוחרר למוכר.' },
+];
 
 export default function Escrow() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -150,137 +173,87 @@ export default function Escrow() {
   const canConfirmReceived =
     me?.status === 'paid' && Boolean(me.delivered_to_user_at) && !me.received_confirmed_at;
 
+  const escrowSteps = isHe ? ESCROW_STEPS_HE : ESCROW_STEPS_EN;
+  const STATUS_ORDER: ShippingStatus[] = ['not_shipped', 'shipped', 'ready_for_pickup', 'picked_up', 'ready_for_distribution'];
+  const currentStepIdx = STATUS_ORDER.indexOf(shippingStatus);
+
+  const orderRef = `SH·${order.id.slice(0, 4).toUpperCase()}`;
+
   return (
-    <ScreenBase padded={false}>
-      <ScrollView contentContainerStyle={styles.screen} showsVerticalScrollIndicator={false}>
-        <View style={styles.header}>
-          <BackBtn onPress={() => router.replace('/(tabs)/orders')} />
-          <Text style={styles.headerTitle}>{isHe ? 'איסוף' : 'Pickup'}</Text>
-          <View style={{ width: 40 }} />
+    <ScreenBase padded={false} safeEdges={['top']}>
+      {/* TopBar */}
+      <View style={styles.header}>
+        <BackBtn onPress={() => router.replace('/(tabs)/orders')} />
+        <View style={styles.headerCenter}>
+          <Text style={styles.headerTitle}>{isHe ? 'נאמנות' : 'Escrow'}</Text>
+          <Text style={styles.headerSub}>{isHe ? `הזמנה ${orderRef}` : `Order ${orderRef}`}</Text>
         </View>
+        <View style={{ width: 40 }} />
+      </View>
 
-        <View style={styles.lockBox}>
-          <Lock />
-          <Text style={styles.lockTitle}>
-            {isHe ? 'הכסף מוחזק בבטחה' : 'Funds held in escrow'}
-          </Text>
-          <Text style={styles.lockSub}>
-            {allPaid
-              ? isHe
-                ? 'כולם שילמו. Stripe ישחרר את הכסף רק לאחר שכל המשתתפים יאשרו קבלה.'
-                : 'Everyone paid. Stripe releases the funds only after every participant confirms delivery.'
-              : isHe
-              ? `שילמו: ${paidCount} מתוך ${total}. שליטת המשלוח תיפתח כשהקבוצה תשלם במלואה.`
-              : `Paid: ${paidCount} of ${total}. Delivery controls unlock once the group is fully paid.`}
-          </Text>
-          <Text style={styles.amount}>{formatAgorot(order.product_price_agorot)}</Text>
-        </View>
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
 
-        <View style={styles.card}>
-          <Text style={styles.kicker}>{isHe ? 'תוכנית איסוף' : 'PICKUP PLAN'}</Text>
-          <Text style={styles.cardTitle}>
-            {order.pickup_responsible_name || (isHe ? 'אחראי איסוף' : 'Pickup manager')}
-          </Text>
-          <Text style={styles.body}>
-            {isHe ? 'מיקום מועדף: ' : 'Preferred location: '}
-            {order.preferred_pickup_location || (isHe ? 'לא הוגדר' : 'not set')}
-          </Text>
-          <Text style={styles.warning}>
-            {order.pickup_location_note ||
-              (isHe
-                ? 'מיקום האיסוף עשוי להשתנות בהתאם לחנות או ספק המשלוח'
-                : 'The pickup location may change depending on the store or carrier')}
+        {/* Hero card */}
+        <View style={styles.heroCard}>
+          <View style={styles.shieldCircle}>
+            <ShieldIcon size={32} color={colors.primary} />
+          </View>
+          <Text style={styles.heroTitle}>{isHe ? 'הכסף שלך בטוח.' : 'Your money is safe.'}</Text>
+          <Text style={styles.heroPara}>
+            {isHe
+              ? `${formatAgorot(order.product_price_agorot)} מוחזקים בנאמנות אצל Stripe. הכסף ישוחרר למוכר רק לאחר שתאשר קבלת ההזמנה.`
+              : `${formatAgorot(order.product_price_agorot)} is held in escrow by Stripe. Funds will only be released to the seller after you confirm receipt.`}
           </Text>
         </View>
 
-        <View style={styles.card}>
-          <Text style={styles.kicker}>{isHe ? 'סטטוס משלוח' : 'SHIPPING STATUS'}</Text>
-          <Text style={styles.cardTitle}>{statusLabels[shippingStatus]}</Text>
-          <TrackingTimeline events={trackingEvents} shippingStatus={shippingStatus} statusLabels={statusLabels} isHe={isHe} />
-          {canManageDelivery && next ? (
+        {/* How escrow works */}
+        <View style={styles.stepsSection}>
+          <Text style={styles.stepsLabel}>{isHe ? 'איך הנאמנות עובדת' : 'HOW ESCROW WORKS'}</Text>
+          <View style={styles.stepsList}>
+            {escrowSteps.map((step, i) => {
+              const isDone = i < currentStepIdx + 1;
+              const isActive = i === currentStepIdx;
+              return (
+                <View key={i} style={styles.stepRow}>
+                  <View style={[
+                    styles.stepCircle,
+                    isDone && styles.stepCircleDone,
+                    isActive && styles.stepCircleActive,
+                  ]}>
+                    <Text style={[
+                      styles.stepNum,
+                      isDone && styles.stepNumDone,
+                    ]}>{i + 1}</Text>
+                  </View>
+                  <View style={styles.stepContent}>
+                    <Text style={[styles.stepTitle, !isDone && styles.stepTitlePending]}>{step.title}</Text>
+                    <Text style={styles.stepDesc}>{step.desc}</Text>
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        </View>
+
+        {/* Shipping status / delivery management */}
+        {canManageDelivery && next ? (
+          <View style={styles.card}>
+            <Text style={styles.cardKicker}>{isHe ? 'סטטוס משלוח' : 'SHIPPING STATUS'}</Text>
+            <Text style={styles.cardTitle}>{statusLabels[shippingStatus]}</Text>
+            <TrackingTimeline events={trackingEvents} shippingStatus={shippingStatus} statusLabels={statusLabels} isHe={isHe} />
             <PrimaryBtn
               label={next.label}
               onPress={() => runAction(next.action)}
               loading={updateDelivery.isPending}
               disabled={!allPaid}
             />
-          ) : null}
-          {!canManageDelivery ? (
-            <Text style={styles.body}>
-              {isHe
-                ? 'רק יוצר ההזמנה או אחראי האיסוף יכולים לעדכן את הסטטוס.'
-                : 'Only the order creator or the pickup manager can update the status.'}
-            </Text>
-          ) : null}
-        </View>
-
-        {isCreator && order.status !== 'completed' && order.status !== 'cancelled' ? (
-          <View style={styles.card}>
-            <Text style={styles.kicker}>{isHe ? 'ביטול והחזר כספי' : 'CANCEL & REFUND'}</Text>
-            <Text style={styles.cardTitle}>
-              {withinRefundWindow
-                ? isHe
-                  ? daysLeft === 1
-                    ? 'נותר יום אחד לביטול'
-                    : `נותרו ${daysLeft} ימים לביטול`
-                  : daysLeft === 1
-                  ? '1 day left to cancel'
-                  : `${daysLeft} days left to cancel`
-                : isHe
-                ? 'חלון הביטול הסתיים'
-                : 'Cancellation window has closed'}
-            </Text>
-            {withinRefundWindow ? (
-              <>
-                <Text style={styles.body}>
-                  {isHe
-                    ? 'לפי חוק הגנת הצרכן, ניתן לבטל עד 14 ימים מיצירת ההזמנה.'
-                    : 'Under Israeli Consumer Protection Law you can cancel up to 14 days after creating the order.'}
-                  {shippingStatus !== 'not_shipped'
-                    ? isHe
-                      ? ' ההזמנה כבר בדרך — ביטול עדיין אפשרי וכל הכסף יוחזר למשתתפים.'
-                      : ' The order is already on its way — cancellation is still possible and every participant will be refunded in full.'
-                    : isHe
-                    ? ' כל הכסף יוחזר לכל המשתתפים.'
-                    : ' Everyone will be refunded in full.'}
-                </Text>
-                {!confirmRefund ? (
-                  <Pressable style={styles.cancelBtn} onPress={() => setConfirmRefund(true)}>
-                    <Text style={styles.cancelBtnText}>
-                      {isHe ? 'בטל הזמנה והחזר כספי' : 'Cancel order & refund'}
-                    </Text>
-                  </Pressable>
-                ) : (
-                  <View style={{ gap: 10 }}>
-                    <Text style={[styles.body, { color: colors.error }]}>
-                      {isHe
-                        ? 'בטוח? לא ניתן לבטל את הפעולה. כל המשתתפים יזוכו במלואם.'
-                        : 'Are you sure? This cannot be undone. Every participant will be refunded in full.'}
-                    </Text>
-                    <PrimaryBtn
-                      label={isHe ? 'כן, בטל והחזר' : 'Yes, cancel and refund'}
-                      onPress={onCancelOrder}
-                      loading={refund.isPending}
-                    />
-                    <Pressable style={styles.cancelBtn} onPress={() => setConfirmRefund(false)}>
-                      <Text style={styles.cancelBtnText}>{isHe ? 'חזור' : 'Back'}</Text>
-                    </Pressable>
-                  </View>
-                )}
-              </>
-            ) : (
-              <Text style={styles.body}>
-                {isHe
-                  ? `חלון הביטול של 14 ימים הסתיים ב-${refundDeadline?.toLocaleDateString('he-IL', { day: 'numeric', month: 'long', year: 'numeric' })}.\nלמקרים חריגים פנה לתמיכה.`
-                  : `The 14-day cancellation window closed on ${refundDeadline?.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.\nContact support for exceptional cases.`}
-              </Text>
-            )}
           </View>
         ) : null}
 
+        {/* Distribution */}
         {shippingStatus === 'ready_for_distribution' ? (
           <View style={styles.card}>
-            <Text style={styles.kicker}>{isHe ? 'חלוקה' : 'DISTRIBUTION'}</Text>
+            <Text style={styles.cardKicker}>{isHe ? 'חלוקה' : 'DISTRIBUTION'}</Text>
             <Text style={styles.cardTitle}>
               {isHe ? 'העבר פריטים למשתתפים' : 'Hand out items to participants'}
             </Text>
@@ -304,7 +277,7 @@ export default function Escrow() {
               />
             ) : null}
             {allDelivered && !allReceived ? (
-              <Text style={styles.body}>
+              <Text style={styles.bodyText}>
                 {isHe
                   ? 'כל הפריטים נמסרו. ממתין לאישור קבלה מכל המשתתפים.'
                   : 'All items handed out. Waiting for everyone to confirm receipt.'}
@@ -312,12 +285,79 @@ export default function Escrow() {
             ) : null}
           </View>
         ) : null}
+
+        {/* Cancel & refund */}
+        {isCreator && order.status !== 'completed' && order.status !== 'cancelled' ? (
+          <View style={styles.card}>
+            <Text style={styles.cardKicker}>{isHe ? 'ביטול והחזר' : 'CANCEL & REFUND'}</Text>
+            <Text style={styles.cardTitle}>
+              {withinRefundWindow
+                ? isHe
+                  ? daysLeft === 1 ? 'נותר יום אחד לביטול' : `נותרו ${daysLeft} ימים לביטול`
+                  : daysLeft === 1 ? '1 day left to cancel' : `${daysLeft} days left to cancel`
+                : isHe ? 'חלון הביטול הסתיים' : 'Cancellation window has closed'}
+            </Text>
+            {withinRefundWindow ? (
+              <>
+                <Text style={styles.bodyText}>
+                  {isHe ? 'ניתן לבטל עד 14 ימים מיצירת ההזמנה.' : 'You can cancel up to 14 days after creating the order.'}
+                  {shippingStatus !== 'not_shipped'
+                    ? isHe ? ' ההזמנה כבר בדרך — ביטול אפשרי וכל הכסף יוחזר.' : ' The order is already on its way — cancellation is still possible and everyone will be refunded.'
+                    : isHe ? ' כל הכסף יוחזר לכל המשתתפים.' : ' Everyone will be refunded in full.'}
+                </Text>
+                {!confirmRefund ? (
+                  <Pressable style={styles.cancelBtn} onPress={() => setConfirmRefund(true)}>
+                    <Text style={styles.cancelBtnText}>
+                      {isHe ? 'בטל הזמנה והחזר כספי' : 'Cancel order & refund'}
+                    </Text>
+                  </Pressable>
+                ) : (
+                  <View style={{ gap: 10 }}>
+                    <Text style={[styles.bodyText, { color: colors.error }]}>
+                      {isHe
+                        ? 'בטוח? לא ניתן לבטל את הפעולה. כל המשתתפים יזוכו במלואם.'
+                        : 'Are you sure? This cannot be undone. Every participant will be refunded in full.'}
+                    </Text>
+                    <PrimaryBtn
+                      label={isHe ? 'כן, בטל והחזר' : 'Yes, cancel and refund'}
+                      onPress={onCancelOrder}
+                      loading={refund.isPending}
+                    />
+                    <Pressable style={styles.cancelBtn} onPress={() => setConfirmRefund(false)}>
+                      <Text style={styles.cancelBtnText}>{isHe ? 'חזור' : 'Back'}</Text>
+                    </Pressable>
+                  </View>
+                )}
+              </>
+            ) : (
+              <Text style={styles.bodyText}>
+                {isHe
+                  ? `חלון הביטול הסתיים ב-${refundDeadline?.toLocaleDateString('he-IL', { day: 'numeric', month: 'long', year: 'numeric' })}.\nלמקרים חריגים פנה לתמיכה.`
+                  : `The 14-day cancellation window closed on ${refundDeadline?.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.\nContact support for exceptional cases.`}
+              </Text>
+            )}
+          </View>
+        ) : null}
+
+        <View style={{ flex: 1 }} />
       </ScrollView>
+
+      {/* View receipt button */}
+      <View style={styles.bottomBar}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.replace('/(tabs)/orders')}
+          style={styles.receiptBtn}
+        >
+          <ReceiptIcon size={18} color={colors.primary} />
+          <Text style={styles.receiptBtnText}>{isHe ? 'צפה בקבלה' : 'View receipt'}</Text>
+        </Pressable>
+      </View>
     </ScreenBase>
   );
 }
 
-const STATUS_ORDER = ['shipped', 'ready_for_pickup', 'picked_up', 'ready_for_distribution'];
+const STATUS_ORDER_TIMELINE = ['shipped', 'ready_for_pickup', 'picked_up', 'ready_for_distribution'];
 
 function TrackingTimeline({
   events,
@@ -336,21 +376,21 @@ function TrackingTimeline({
   };
 
   if (events.length === 0) {
-    const pendingLabels = STATUS_ORDER.filter(
-      (s) => STATUS_ORDER.indexOf(s) > STATUS_ORDER.indexOf(shippingStatus),
+    const pendingLabels = STATUS_ORDER_TIMELINE.filter(
+      (s) => STATUS_ORDER_TIMELINE.indexOf(s) > STATUS_ORDER_TIMELINE.indexOf(shippingStatus),
     );
-    const doneLabels = STATUS_ORDER.filter(
-      (s) => STATUS_ORDER.indexOf(s) <= STATUS_ORDER.indexOf(shippingStatus),
+    const doneLabels = STATUS_ORDER_TIMELINE.filter(
+      (s) => STATUS_ORDER_TIMELINE.indexOf(s) <= STATUS_ORDER_TIMELINE.indexOf(shippingStatus),
     );
     const allLabels = [...doneLabels, ...pendingLabels];
     return (
-      <View style={styles.timeline}>
+      <View style={tlStyles.timeline}>
         {allLabels.map((s) => {
           const done = doneLabels.includes(s);
           return (
-            <View key={s} style={styles.timelineRow}>
-              <View style={[styles.dot, done && styles.dotOn]} />
-              <Text style={[styles.timelineText, done && styles.timelineTextOn]}>
+            <View key={s} style={tlStyles.timelineRow}>
+              <View style={[tlStyles.dot, done && tlStyles.dotOn]} />
+              <Text style={[tlStyles.timelineText, done && tlStyles.timelineTextOn]}>
                 {statusLabels[s as ShippingStatus] ?? s}
               </Text>
             </View>
@@ -361,18 +401,18 @@ function TrackingTimeline({
   }
 
   return (
-    <View style={styles.timeline}>
+    <View style={tlStyles.timeline}>
       {events.map((ev, i) => (
-        <View key={ev.id} style={styles.timelineEventRow}>
-          <View style={styles.timelineStem}>
-            <View style={styles.dotOn} />
-            {i < events.length - 1 ? <View style={styles.stemLine} /> : null}
+        <View key={ev.id} style={tlStyles.timelineEventRow}>
+          <View style={tlStyles.timelineStem}>
+            <View style={tlStyles.dotOn} />
+            {i < events.length - 1 ? <View style={tlStyles.stemLine} /> : null}
           </View>
-          <View style={styles.timelineEventContent}>
-            <Text style={styles.timelineTextOn}>{ev.label}</Text>
-            {ev.location ? <Text style={styles.timelineMeta}>{ev.location}</Text> : null}
-            {ev.note ? <Text style={styles.timelineNote}>{ev.note}</Text> : null}
-            <Text style={styles.timelineTime}>{fmt(ev.at)}</Text>
+          <View style={tlStyles.timelineEventContent}>
+            <Text style={tlStyles.timelineTextOn}>{ev.label}</Text>
+            {ev.location ? <Text style={tlStyles.timelineMeta}>{ev.location}</Text> : null}
+            {ev.note ? <Text style={tlStyles.timelineNote}>{ev.note}</Text> : null}
+            <Text style={tlStyles.timelineTime}>{fmt(ev.at)}</Text>
           </View>
         </View>
       ))}
@@ -400,12 +440,12 @@ function ParticipantDeliveryRow({
   const delivered = Boolean(participant.delivered_to_user_at);
   const received = Boolean(participant.received_confirmed_at);
   return (
-    <View style={styles.participantRow}>
+    <View style={tlStyles.participantRow}>
       <View style={{ flex: 1 }}>
-        <Text style={styles.participantTitle}>
+        <Text style={tlStyles.participantTitle}>
           {isMe ? (isHe ? 'אתה' : 'You') : isHe ? `משתתף ${index + 1}` : `Participant ${index + 1}`}
         </Text>
-        <Text style={styles.participantState}>
+        <Text style={tlStyles.participantState}>
           {received
             ? isHe ? 'קבלה אושרה' : 'Receipt confirmed'
             : delivered
@@ -421,37 +461,130 @@ function ParticipantDeliveryRow({
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    gap: 14,
-    paddingHorizontal: 18,
-    paddingTop: 20,
-    paddingBottom: 110,
-  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 6,
+    paddingHorizontal: 18,
+    paddingTop: 8,
+    paddingBottom: 10,
+    gap: 8,
   },
-  headerTitle: { fontFamily: fontFamily.display, fontSize: 22, color: colors.ink },
-  lockBox: {
-    backgroundColor: colors.leaf,
-    borderRadius: radii.xl,
-    padding: 24,
+  headerCenter: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  headerTitle: {
+    fontFamily: fontFamily.display,
+    fontSize: 18,
+    color: colors.ink,
+  },
+  headerSub: {
+    fontFamily: fontFamily.body,
+    fontSize: 12,
+    color: colors.ink3,
+    marginTop: 1,
+  },
+  scroll: {
+    paddingHorizontal: 18,
+    paddingTop: 4,
+    paddingBottom: 100,
+    gap: 16,
+  },
+  heroCard: {
+    backgroundColor: colors.bgPaper,
+    borderRadius: 22,
+    padding: 22,
     alignItems: 'center',
     gap: 12,
     ...shadow.card,
   },
-  lockTitle: { fontFamily: fontFamily.display, fontSize: 22, color: colors.primaryInk, textAlign: 'center' },
-  lockSub: {
-    fontFamily: fontFamily.body,
-    color: 'rgba(255,255,255,0.88)',
-    fontSize: 14,
-    textAlign: 'center',
-    maxWidth: 300,
-    lineHeight: 22,
+  shieldCircle: {
+    width: 64,
+    height: 64,
+    borderRadius: 18,
+    backgroundColor: colors.bgTint,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  amount: { fontFamily: fontFamily.display, fontSize: 32, color: colors.primaryInk, marginTop: 8 },
+  heroTitle: {
+    fontFamily: fontFamily.display,
+    fontSize: 22,
+    color: colors.ink,
+    textAlign: 'center',
+    marginTop: 2,
+  },
+  heroPara: {
+    fontFamily: fontFamily.body,
+    fontSize: 14,
+    color: colors.ink3,
+    textAlign: 'center',
+    lineHeight: 21,
+    maxWidth: 300,
+  },
+  stepsSection: {
+    gap: 10,
+  },
+  stepsLabel: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 11,
+    letterSpacing: 1.6,
+    color: colors.ink3,
+    textTransform: 'uppercase',
+  },
+  stepsList: {
+    gap: 18,
+  },
+  stepRow: {
+    flexDirection: 'row',
+    gap: 14,
+    alignItems: 'flex-start',
+  },
+  stepCircle: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: colors.line,
+    backgroundColor: colors.bgPaper,
+  },
+  stepCircleDone: {
+    backgroundColor: colors.bgTint,
+    borderColor: colors.primary,
+  },
+  stepCircleActive: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+    ...shadow.cta,
+  },
+  stepNum: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 13,
+    color: colors.ink3,
+  },
+  stepNumDone: {
+    color: colors.primary,
+  },
+  stepContent: {
+    flex: 1,
+    paddingTop: 6,
+    gap: 3,
+  },
+  stepTitle: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 13,
+    color: colors.ink,
+  },
+  stepTitlePending: {
+    color: colors.ink3,
+  },
+  stepDesc: {
+    fontFamily: fontFamily.body,
+    fontSize: 11,
+    color: colors.ink3,
+    lineHeight: 16,
+  },
   card: {
     gap: 12,
     padding: 16,
@@ -461,16 +594,67 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bgPaper,
     ...shadow.card,
   },
-  kicker: {
+  cardKicker: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 11,
     letterSpacing: 1.2,
     color: colors.primary,
     textTransform: 'uppercase',
   },
-  cardTitle: { fontFamily: fontFamily.display, fontSize: 21, color: colors.ink },
-  body: { fontFamily: fontFamily.body, fontSize: 13, color: colors.ink3, lineHeight: 20 },
-  warning: { fontFamily: fontFamily.bodySemi, fontSize: 12, color: colors.primary, lineHeight: 18 },
+  cardTitle: {
+    fontFamily: fontFamily.display,
+    fontSize: 21,
+    color: colors.ink,
+  },
+  bodyText: {
+    fontFamily: fontFamily.body,
+    fontSize: 13,
+    color: colors.ink3,
+    lineHeight: 20,
+  },
+  cancelBtn: {
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: radii.pill,
+    paddingVertical: 13,
+    alignItems: 'center',
+    backgroundColor: colors.bgPaper,
+  },
+  cancelBtnText: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 15,
+    color: colors.ink3,
+  },
+  bottomBar: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    paddingHorizontal: 18,
+    paddingTop: 14,
+    paddingBottom: 28,
+    backgroundColor: colors.bgPage,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+  },
+  receiptBtn: {
+    height: 52,
+    borderRadius: radii.pill,
+    borderWidth: 1.5,
+    borderColor: colors.primary,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  receiptBtnText: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 15,
+    color: colors.primary,
+  },
+});
+
+const tlStyles = StyleSheet.create({
   timeline: { gap: 10 },
   timelineRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   dot: { width: 11, height: 11, borderRadius: 999, backgroundColor: colors.line2 },
@@ -494,17 +678,4 @@ const styles = StyleSheet.create({
   },
   participantTitle: { fontFamily: fontFamily.bodyBold, fontSize: 14, color: colors.ink },
   participantState: { fontFamily: fontFamily.body, fontSize: 12, color: colors.ink3, marginTop: 3 },
-  cancelBtn: {
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: radii.pill,
-    paddingVertical: 13,
-    alignItems: 'center',
-    backgroundColor: colors.bgPaper,
-  },
-  cancelBtnText: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 15,
-    color: colors.ink3,
-  },
 });

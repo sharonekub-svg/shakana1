@@ -1,13 +1,34 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import * as Clipboard from 'expo-clipboard';
+import Svg, { Path } from 'react-native-svg';
 
 import { ScreenBase } from '@/components/primitives/ScreenBase';
-import { PrimaryBtn, SecondaryBtn } from '@/components/primitives/Button';
 import { colors, radii, shadow } from '@/theme/tokens';
 import { fontFamily } from '@/theme/fonts';
 import { useOrder } from '@/api/orders';
-import { formatAgorot } from '@/utils/format';
+import { useGenerateInvite } from '@/api/invites';
+import { buildInviteUrl } from '@/lib/deeplinks';
+import { useUiStore } from '@/stores/uiStore';
 import { useLocale } from '@/i18n/locale';
+import { useEffect, useState } from 'react';
+
+function SparkIcon() {
+  return (
+    <Svg width={42} height={42} viewBox="0 0 24 24" fill="none">
+      <Path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" stroke={colors.primaryInk} strokeWidth={2} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+function CopyIcon() {
+  return (
+    <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke={colors.primary} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M8 4H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V8l-4-4H8z" />
+      <Path d="M14 4v4h4" />
+    </Svg>
+  );
+}
 
 export default function OrderCreated() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -15,157 +36,131 @@ export default function OrderCreated() {
   const { language } = useLocale();
   const isHebrew = language === 'he';
   const { data } = useOrder(id);
+  const gen = useGenerateInvite();
+  const pushToast = useUiStore((s) => s.pushToast);
+  const [token, setToken] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!id) return;
+    gen.mutateAsync(String(id))
+      .then((r) => setToken(r.token))
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
 
   const order = data?.order;
-  const participantCount = Math.max(1, data?.participants.length ?? 1);
-  const deliveryFeeAgorot = order?.estimated_shipping_agorot ?? 0;
-  const maxParticipants = order?.max_participants ?? 12;
-  const savingsPerPerson = deliveryFeeAgorot > 0
-    ? Math.floor(deliveryFeeAgorot * (1 - 1 / maxParticipants))
-    : 0;
-  const perPersonNow = Math.ceil(deliveryFeeAgorot / participantCount);
+  const inviteUrl = token ? buildInviteUrl(token) : (isHebrew ? 'יוצר קישור...' : 'Creating link...');
+
+  const onCopy = async () => {
+    if (!token) return;
+    await Clipboard.setStringAsync(inviteUrl);
+    pushToast(isHebrew ? 'קישור הועתק.' : 'Link copied.', 'success');
+  };
 
   const copy = isHebrew
     ? {
-        eyebrow: 'ההזמנה נפתחה',
-        title: 'כל הכבוד, פתחת הזמנה!',
-        subtitle: 'שלח את הקישור לשכנים ותחסכו ביחד על המשלוח.',
-        savingsTitle: 'החיסכון הפוטנציאלי',
-        savingsBody: 'כך נחלק דמי המשלוח כשהקבוצה תהיה מלאה.',
-        perPersonNow: 'משלוח כרגע לאדם',
-        perPersonFull: 'משלוח כשהקבוצה מלאה',
-        productLabel: 'המוצר',
-        storeLabel: 'חנות',
-        goToOrder: 'צפה בהזמנה',
-        shareAgain: 'שתף קישור שוב',
-        goHome: 'חזרה לבית',
+        title: 'ההזמנה נוצרה!',
+        sub: 'ההזמנה פתוחה ומחכה לשכנים. שלח קישור להצטרפות.',
+        shareLink: 'שתף קישור',
+        inviteNeighbors: 'הזמן שכנים',
+        addItems: 'הוסף פריט ראשון',
+        shareLabel: 'SHARE LINK',
       }
     : {
-        eyebrow: 'Order opened',
-        title: 'You made it!',
-        subtitle: 'Send the link to your neighbors and save on shipping together.',
-        savingsTitle: 'Potential savings',
-        savingsBody: 'Here\'s how delivery splits when the group is full.',
-        perPersonNow: 'Shipping per person now',
-        perPersonFull: 'Shipping when full group',
-        productLabel: 'Product',
-        storeLabel: 'Store',
-        goToOrder: 'View my order',
-        shareAgain: 'Share invite again',
-        goHome: 'Back to home',
+        title: 'Order created!',
+        sub: 'Your order is open and waiting for neighbors. Share the invite link.',
+        shareLink: 'Share link',
+        inviteNeighbors: 'Invite neighbors',
+        addItems: 'Add my first item',
+        shareLabel: 'SHARE LINK',
       };
 
   return (
-    <ScreenBase style={styles.screen}>
-      <View style={styles.celebCard}>
-        <View style={styles.checkMark}>
-          <Text style={styles.checkText}>✓</Text>
-        </View>
-        <Text style={styles.eyebrow}>{copy.eyebrow}</Text>
-        <Text style={styles.title}>{copy.title}</Text>
-        <Text style={styles.subtitle}>{copy.subtitle}</Text>
-      </View>
+    <ScreenBase padded={false} safeEdges={['top']}>
+      {/* Decorative blob */}
+      <View style={styles.blobTopRight} />
 
-      {order ? (
-        <View style={styles.detailCard}>
-          <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>{copy.productLabel}</Text>
-            <Text style={styles.detailValue} numberOfLines={1}>{order.product_title}</Text>
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        {/* Centered content */}
+        <View style={styles.centerContent}>
+          <View style={styles.successCircle}>
+            <SparkIcon />
           </View>
-          <View style={styles.divider} />
-          <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>{copy.storeLabel}</Text>
-            <Text style={styles.detailValue}>{order.store_label}</Text>
-          </View>
-        </View>
-      ) : null}
+          <Text style={styles.title}>{copy.title}</Text>
+          <Text style={styles.sub}>{copy.sub}</Text>
 
-      {deliveryFeeAgorot > 0 ? (
-        <View style={styles.savingsCard}>
-          <Text style={styles.savingsEyebrow}>{copy.savingsTitle}</Text>
-          <Text style={styles.savingsNote}>{copy.savingsBody}</Text>
-          <View style={styles.savingsGrid}>
-            <View style={styles.savingsItem}>
-              <Text style={styles.savingsNum}>{formatAgorot(perPersonNow)}</Text>
-              <Text style={styles.savingsItemLabel}>{copy.perPersonNow}</Text>
-            </View>
-            <View style={styles.savingsDivider} />
-            <View style={styles.savingsItem}>
-              <Text style={[styles.savingsNum, styles.savingsNumGreen]}>{formatAgorot(Math.ceil(deliveryFeeAgorot / maxParticipants))}</Text>
-              <Text style={styles.savingsItemLabel}>{copy.perPersonFull}</Text>
+          {/* Share link card */}
+          <View style={styles.linkCard}>
+            <Text style={styles.linkLabel}>{copy.shareLabel}</Text>
+            <View style={styles.linkRow}>
+              <Text style={styles.linkText} numberOfLines={1}>{inviteUrl}</Text>
+              <Pressable accessibilityRole="button" onPress={onCopy} style={styles.copyBtn}>
+                <CopyIcon />
+              </Pressable>
             </View>
           </View>
-          {savingsPerPerson > 0 ? (
-            <View style={styles.savingsBadge}>
-              <Text style={styles.savingsBadgeText}>
-                {isHebrew ? `חסכון של עד ${formatAgorot(savingsPerPerson)} לאדם` : `Save up to ${formatAgorot(savingsPerPerson)} per person`}
-              </Text>
-            </View>
-          ) : null}
         </View>
-      ) : null}
 
-      <View style={styles.actions}>
-        <PrimaryBtn label={copy.goToOrder} onPress={() => router.replace(`/order/${id}`)} />
+        <View style={{ height: 120 }} />
+      </ScrollView>
+
+      {/* Bottom CTAs */}
+      <View style={styles.bottomBar}>
         <Pressable
           accessibilityRole="button"
           onPress={() => router.push(`/order/${id}/invite`)}
-          style={styles.shareBtn}
+          style={styles.primaryBtn}
         >
-          <Text style={styles.shareBtnText}>{copy.shareAgain}</Text>
+          <Text style={styles.primaryBtnText}>{copy.inviteNeighbors}</Text>
         </Pressable>
-        <SecondaryBtn label={copy.goHome} onPress={() => router.replace('/(tabs)/building')} />
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.replace(`/order/${id}`)}
+          style={styles.ghostBtn}
+        >
+          <Text style={styles.ghostBtnText}>{copy.addItems}</Text>
+        </Pressable>
       </View>
     </ScreenBase>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
+  blobTopRight: {
+    position: 'absolute',
+    top: -60,
+    right: -60,
+    width: 200,
+    height: 200,
+    borderRadius: 100,
+    backgroundColor: colors.bgTint,
+    opacity: 0.6,
+  },
+  scroll: {
+    paddingHorizontal: 28,
     paddingTop: 32,
-    paddingBottom: 40,
-    gap: 16,
-    justifyContent: 'center',
   },
-  celebCard: {
+  centerContent: {
     alignItems: 'center',
-    gap: 10,
-    padding: 24,
-    borderRadius: radii.xl,
-    backgroundColor: colors.bgPaper,
-    borderWidth: 1,
-    borderColor: colors.line,
-    ...shadow.card,
+    gap: 14,
   },
-  checkMark: {
-    width: 72,
-    height: 72,
-    borderRadius: radii.pill,
+  successCircle: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 4,
-  },
-  checkText: {
-    fontSize: 34,
-    color: colors.primaryInk,
-    fontFamily: fontFamily.display,
-  },
-  eyebrow: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 11,
-    letterSpacing: 1.6,
-    color: colors.primary,
-    textTransform: 'uppercase',
+    ...shadow.strong,
   },
   title: {
     fontFamily: fontFamily.display,
-    fontSize: 34,
+    fontSize: 32,
     color: colors.ink,
     textAlign: 'center',
-    lineHeight: 38,
+    marginTop: 14,
   },
-  subtitle: {
+  sub: {
     fontFamily: fontFamily.body,
     fontSize: 15,
     color: colors.ink3,
@@ -173,101 +168,83 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     maxWidth: 300,
   },
-  detailCard: {
-    padding: 16,
-    borderRadius: radii.lg,
+  linkCard: {
+    width: '100%',
+    marginTop: 12,
     backgroundColor: colors.bgPaper,
-    borderWidth: 1,
-    borderColor: colors.line,
+    borderRadius: 22,
+    padding: 14,
     gap: 10,
     ...shadow.card,
   },
-  detailRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: 12,
-  },
-  detailLabel: {
+  linkLabel: {
     fontFamily: fontFamily.bodyBold,
-    fontSize: 12,
+    fontSize: 11,
+    letterSpacing: 1.6,
     color: colors.ink3,
     textTransform: 'uppercase',
-    letterSpacing: 0.8,
   },
-  detailValue: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 14,
-    color: colors.ink,
-    flex: 1,
-    textAlign: 'right',
-  },
-  divider: { height: 1, backgroundColor: colors.line },
-  savingsCard: {
-    padding: 18,
-    borderRadius: radii.xl,
-    backgroundColor: colors.bgSoft,
+  linkRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.bgPage,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    gap: 10,
     borderWidth: 1,
     borderColor: colors.line,
-    gap: 12,
-    ...shadow.card,
   },
-  savingsEyebrow: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 11,
-    letterSpacing: 1.4,
-    color: colors.primary,
-    textTransform: 'uppercase',
-  },
-  savingsNote: {
+  linkText: {
+    flex: 1,
     fontFamily: fontFamily.body,
     fontSize: 13,
-    color: colors.ink3,
-    lineHeight: 19,
-    marginTop: -4,
+    color: colors.ink2,
   },
-  savingsGrid: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  savingsItem: { flex: 1, alignItems: 'center', gap: 4 },
-  savingsNum: {
-    fontFamily: fontFamily.display,
-    fontSize: 28,
-    color: colors.ink,
-  },
-  savingsNumGreen: { color: colors.leaf },
-  savingsItemLabel: {
-    fontFamily: fontFamily.body,
-    fontSize: 11,
-    color: colors.ink3,
-    textAlign: 'center',
-    lineHeight: 15,
-  },
-  savingsDivider: { width: 1, height: 48, backgroundColor: colors.line },
-  savingsBadge: {
-    padding: 10,
-    borderRadius: radii.lg,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-  },
-  savingsBadgeText: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 13,
-    color: colors.primaryInk,
-  },
-  actions: { gap: 10 },
-  shareBtn: {
-    minHeight: 50,
-    borderRadius: radii.pill,
+  copyBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    backgroundColor: colors.bgTint,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: colors.primary,
-    backgroundColor: colors.bgTint,
   },
-  shareBtnText: {
+  bottomBar: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    paddingHorizontal: 28,
+    paddingTop: 14,
+    paddingBottom: 36,
+    backgroundColor: colors.bgPage,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+    gap: 10,
+  },
+  primaryBtn: {
+    height: 52,
+    borderRadius: radii.pill,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...shadow.cta,
+  },
+  primaryBtnText: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 15,
+    color: colors.primaryInk,
+    letterSpacing: 0.3,
+  },
+  ghostBtn: {
+    height: 50,
+    borderRadius: radii.pill,
+    borderWidth: 1.5,
+    borderColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  ghostBtnText: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 14,
     color: colors.primary,
