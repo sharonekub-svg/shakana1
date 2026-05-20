@@ -428,37 +428,49 @@ export default function NewOrderScreen() {
 
         {/* ── LAUNCHED ───────────────────────────────────────────── */}
         {currentStep === 'launched' ? (
-          <View style={styles.card}>
-            {/* Summary pill at top */}
-            <View style={styles.summaryCard}>
-              <Text style={styles.summaryLabel}>{isHe ? 'סיכום הזמנה' : 'ORDER SUMMARY'}</Text>
-              <View style={styles.summaryRow}>
-                <View style={styles.summaryItem}>
-                  <Text style={styles.summaryItemLabel}>{isHe ? 'מארגן' : 'BY'}</Text>
-                  <Text style={styles.summaryItemValue} numberOfLines={1}>{leaderName.trim()}</Text>
+          <View style={styles.launchedPage}>
+            <View style={styles.launchedHero}>
+              <View style={styles.launchedHeroTop}>
+                <Text style={styles.launchedKicker}>{isHe ? 'ההזמנה נפתחה' : 'Order launched'}</Text>
+                <View style={styles.launchedCodePill}>
+                  <Text style={styles.launchedCodeText}>{createdOrder ? createdOrder.inviteCode : '----'}</Text>
                 </View>
-                <View style={styles.summaryDivider} />
-                <View style={styles.summaryItem}>
-                  <Text style={styles.summaryItemLabel}>{isHe ? 'חנות' : 'STORE'}</Text>
-                  <Text style={styles.summaryItemValue}>{storeName}</Text>
+              </View>
+              <Text style={styles.launchedTitle}>{displayName}</Text>
+              <Text style={styles.launchedSubtitle}>
+                {isHe
+                  ? `${storeName} נעולה להזמנה הזאת. שכנים יכולים להצטרף רק לחנות הזאת.`
+                  : `${storeName} is locked for this order. Friends can only add products from this store.`}
+              </Text>
+              <View style={styles.launchedStatRow}>
+                <View style={styles.launchedStat}>
+                  <Text style={styles.launchedStatValue}>{timerLabel(timerValue, timerUnit, isHe)}</Text>
+                  <Text style={styles.launchedStatLabel}>{isHe ? 'זמן להצטרפות' : 'join window'}</Text>
                 </View>
-                <View style={styles.summaryDivider} />
-                <View style={styles.summaryItem}>
-                  <Text style={styles.summaryItemLabel}>{isHe ? 'שם' : 'NAME'}</Text>
-                  <Text style={styles.summaryItemValue} numberOfLines={1}>{displayName}</Text>
+                <View style={styles.launchedStat}>
+                  <Text style={styles.launchedStatValue}>{createdOrder?.participants.length ?? 1}</Text>
+                  <Text style={styles.launchedStatLabel}>{isHe ? 'משתתפים' : 'members'}</Text>
                 </View>
               </View>
             </View>
 
-            {/* Live hero */}
-            <View style={styles.liveCard}>
-              <Text style={styles.liveTitle}>{isHe ? 'ההזמנה פעילה!' : 'Order is live!'}</Text>
-              <Text style={styles.liveSub}>
-                {storeName} · {isHe ? `נסגר בעוד ${timerLabel(timerValue, timerUnit, isHe)}` : `Closes in ${timerLabel(timerValue, timerUnit, isHe)}`}
-              </Text>
-              <View style={styles.liveLockBadge}>
-                <Text style={styles.liveLockTx}>{isHe ? 'נעול — לא ניתן לשנות' : 'Locked — nothing can be changed'}</Text>
-              </View>
+            <View style={styles.launchedChecklist}>
+              {[
+                { label: isHe ? 'כתובת' : 'Address', value: address },
+                { label: isHe ? 'חנות' : 'Store', value: storeName },
+                { label: isHe ? 'מארגן' : 'Leader', value: leaderName.trim() },
+                { label: isHe ? 'שם הזמנה' : 'Order name', value: displayName },
+              ].map((item, index) => (
+                <View key={item.label} style={styles.launchedCheckRow}>
+                  <View style={styles.launchedCheckIndex}>
+                    <Text style={styles.launchedCheckIndexText}>{index + 1}</Text>
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.launchedCheckLabel}>{item.label}</Text>
+                    <Text style={styles.launchedCheckValue} numberOfLines={1}>{item.value}</Text>
+                  </View>
+                </View>
+              ))}
             </View>
 
             {/* Participants */}
@@ -597,6 +609,25 @@ const styles = StyleSheet.create({
   timerChipActive: { borderColor: colors.acc, backgroundColor: colors.accLight },
   timerChipText: { fontFamily: fontFamily.display, fontSize: 18, color: colors.mu },
   timerChipTextActive: { color: colors.acc },
+
+  launchedPage: { gap: 14 },
+  launchedHero: { borderRadius: 30, padding: 20, gap: 16, backgroundColor: colors.ink, ...shadow.cta },
+  launchedHeroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
+  launchedKicker: { color: 'rgba(255,255,255,0.55)', fontFamily: fontFamily.bodyBold, fontSize: 10, letterSpacing: 1.8, textTransform: 'uppercase' },
+  launchedCodePill: { minHeight: 34, paddingHorizontal: 13, borderRadius: radii.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.s1 },
+  launchedCodeText: { color: colors.tx, fontFamily: fontFamily.bodyBold, fontSize: 12, letterSpacing: 1.2 },
+  launchedTitle: { color: colors.white, fontFamily: fontFamily.display, fontSize: 36, lineHeight: 40 },
+  launchedSubtitle: { color: 'rgba(255,255,255,0.68)', fontFamily: fontFamily.bodySemi, fontSize: 14, lineHeight: 20 },
+  launchedStatRow: { flexDirection: 'row', gap: 10 },
+  launchedStat: { flex: 1, borderRadius: 20, padding: 12, backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' },
+  launchedStatValue: { color: colors.white, fontFamily: fontFamily.display, fontSize: 22 },
+  launchedStatLabel: { color: 'rgba(255,255,255,0.55)', fontFamily: fontFamily.bodyBold, fontSize: 10, textTransform: 'uppercase' },
+  launchedChecklist: { gap: 8, borderRadius: 24, padding: 12, backgroundColor: colors.s1, borderWidth: 1, borderColor: colors.br, ...shadow.card },
+  launchedCheckRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 54, borderRadius: 18, paddingHorizontal: 12, backgroundColor: colors.s2 },
+  launchedCheckIndex: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.ink },
+  launchedCheckIndexText: { color: colors.white, fontFamily: fontFamily.bodyBold, fontSize: 12 },
+  launchedCheckLabel: { color: colors.mu, fontFamily: fontFamily.bodyBold, fontSize: 10, textTransform: 'uppercase' },
+  launchedCheckValue: { color: colors.tx, fontFamily: fontFamily.bodyBold, fontSize: 13 },
 
   summaryCard: { backgroundColor: colors.ink, borderRadius: radii.xl, padding: 16, gap: 12, ...shadow.cta },
   summaryLabel: { fontFamily: fontFamily.bodyBold, fontSize: 10, letterSpacing: 2, color: 'rgba(255,255,255,0.45)', textTransform: 'uppercase' },

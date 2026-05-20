@@ -369,6 +369,175 @@ export default function BuildingTab() {
     { value: String(topOrders.length), label: isHebrew ? 'הזמנות מוכנות' : 'Ready orders' },
     { value: '1', label: isHebrew ? 'שיתוף עובד' : 'Share flow' },
   ];
+  const activeBuildingOrders = demoOrders.filter((order) => !['shipped', 'completed', 'cancelled'].includes(order.status.toLowerCase()));
+  const buildingItemsCount = demoOrders.reduce((sum, order) => sum + order.items.reduce((itemSum, item) => itemSum + item.quantity, 0), 0);
+  const buildingGmv = demoOrders.reduce((sum, order) => sum + getOrderTotal(order), 0);
+  const buildingSaved = Math.round(Math.max(0, demoOrders.reduce((sum, order) => sum + order.participants.length * 25 - 25, 0)));
+  const profileAddress = [profile?.street, profile?.building, profile?.city].filter(Boolean).join(' ');
+  const profileName = [profile?.first_name, profile?.last_name].filter(Boolean).join(' ').trim();
+  const buildingLabel = profileAddress || (isHebrew ? 'בניין שקאנה' : 'Shakana building');
+  const displayName = profileName || user?.email?.split('@')[0] || (isHebrew ? 'שכן' : 'Neighbor');
+
+  return (
+    <ScreenBase padded={false} safeEdges={['top']}>
+      <ScrollView contentContainerStyle={styles.scroll}>
+        <View style={styles.shell}>
+          <View style={styles.homeHeader}>
+            <View style={styles.homeIdentity}>
+              <View style={styles.homeMiniAvatar}>
+                <Text style={styles.homeMiniAvatarText}>{displayName.slice(0, 1).toUpperCase()}</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.homeEyebrow}>SHAKANA</Text>
+                <Text style={styles.homeGreeting}>{isHebrew ? `בוקר טוב, ${displayName}` : `Good morning, ${displayName}`}</Text>
+                <Text style={styles.homeSubline}>{isHebrew ? 'הזמנות משותפות בבניין שלך' : 'Group orders in your building'}</Text>
+              </View>
+            </View>
+            <View style={styles.topRight}>
+              <View style={styles.langPill}>
+                <Pressable accessibilityRole="button" onPress={() => void setLanguage('he')} style={[styles.langOpt, language === 'he' && styles.langOptActive]}>
+                  <Text style={[styles.langOptText, language === 'he' && styles.langOptTextActive]}>HE</Text>
+                </Pressable>
+                <Pressable accessibilityRole="button" onPress={() => void setLanguage('en')} style={[styles.langOpt, language === 'en' && styles.langOptActive]}>
+                  <Text style={[styles.langOptText, language === 'en' && styles.langOptTextActive]}>EN</Text>
+                </Pressable>
+              </View>
+              <Pressable style={styles.homeIconButton} onPress={() => router.push('/(tabs)/account' as never)}>
+                <Text style={styles.homeIconText}>P</Text>
+              </Pressable>
+            </View>
+          </View>
+
+          <View style={styles.buildingHero}>
+            <View style={styles.buildingHeroTop}>
+              <View>
+                <Text style={styles.buildingHeroKicker}>{isHebrew ? 'הבניין שלך' : 'Your building'}</Text>
+                <Text style={styles.buildingHeroTitle}>{buildingLabel}</Text>
+              </View>
+              <View style={styles.buildingHeroBadge}>
+                <Text style={styles.buildingHeroBadgeText}>{activeBuildingOrders.length}</Text>
+                <Text style={styles.buildingHeroBadgeLabel}>{isHebrew ? 'פתוחות' : 'open'}</Text>
+              </View>
+            </View>
+            <View style={styles.buildingHeroStats}>
+              <View style={styles.buildingHeroStat}>
+                <Text style={styles.buildingHeroStatValue}>{DEMO_NEIGHBORS.length + Math.max(demoOrders.length, 1)}</Text>
+                <Text style={styles.buildingHeroStatLabel}>{isHebrew ? 'שכנים' : 'neighbors'}</Text>
+              </View>
+              <View style={styles.buildingHeroStat}>
+                <Text style={styles.buildingHeroStatValue}>{buildingItemsCount}</Text>
+                <Text style={styles.buildingHeroStatLabel}>{isHebrew ? 'פריטים' : 'items'}</Text>
+              </View>
+              <View style={styles.buildingHeroStat}>
+                <Text style={styles.buildingHeroStatValue}>₪{buildingSaved}</Text>
+                <Text style={styles.buildingHeroStatLabel}>{isHebrew ? 'נחסך' : 'saved'}</Text>
+              </View>
+            </View>
+            <Pressable style={styles.homePrimaryCta} onPress={() => router.push('/new-order')}>
+              <Text style={styles.homePrimaryCtaText}>{isHebrew ? 'פתח הזמנה חדשה' : 'Start a new order'}</Text>
+            </Pressable>
+          </View>
+
+          <View style={styles.homeMetricGrid}>
+            <View style={styles.homeMetricCard}>
+              <Text style={styles.homeMetricValue}>{activeBuildingOrders.length}</Text>
+              <Text style={styles.homeMetricLabel}>{isHebrew ? 'הזמנות פעילות' : 'Active orders'}</Text>
+            </View>
+            <View style={styles.homeMetricCardDark}>
+              <Text style={styles.homeMetricValueDark}>₪{Math.round(buildingGmv)}</Text>
+              <Text style={styles.homeMetricLabelDark}>{isHebrew ? 'שווי קבוצתי' : 'Group value'}</Text>
+            </View>
+            <View style={styles.homeMetricCard}>
+              <Text style={styles.homeMetricValue}>{openOrders.length}</Text>
+              <Text style={styles.homeMetricLabel}>{isHebrew ? 'שלך' : 'Yours'}</Text>
+            </View>
+            <View style={styles.homeMetricCard}>
+              <Text style={styles.homeMetricValue}>{buildingItemsCount}</Text>
+              <Text style={styles.homeMetricLabel}>{isHebrew ? 'לאיסוף' : 'To pick'}</Text>
+            </View>
+          </View>
+
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>{isHebrew ? 'הזמנות בבניין' : 'Building orders'}</Text>
+            <Text style={styles.sectionLink}>{activeBuildingOrders.length} {isHebrew ? 'פעילות' : 'active'}</Text>
+          </View>
+
+          {demoOrders.length > 0 ? (
+            <View style={styles.homeOrderStack}>
+              {demoOrders.map((order) => {
+                const store = demoStores[order.brand];
+                const total = getOrderTotal(order);
+                const msLeft = Math.max(0, order.closesAt - nowMs);
+                const itemsCount = order.items.reduce((sum, item) => sum + item.quantity, 0);
+                return (
+                  <Pressable key={order.id} style={styles.homeOrderCard} onPress={() => router.push(`/user?order=${order.id}`)}>
+                    <View style={styles.homeOrderBrand}>
+                      <Text style={styles.homeOrderBrandText}>{store.name.slice(0, 2).toUpperCase()}</Text>
+                    </View>
+                    <View style={styles.homeOrderMain}>
+                      <View style={styles.homeOrderRow}>
+                        <Text style={styles.homeOrderTitle}>{store.name}</Text>
+                        <Text style={styles.homeOrderAmount}>₪{Math.round(total)}</Text>
+                      </View>
+                      <Text style={styles.homeOrderMeta}>{order.deliveryAddress || (isHebrew ? 'כתובת הבניין' : 'Building address')}</Text>
+                      <View style={styles.homeOrderFooter}>
+                        <Text style={styles.homeOrderTiny}>{order.participants.length} {isHebrew ? 'משתתפים' : 'members'}</Text>
+                        <Text style={styles.homeOrderTiny}>{itemsCount} {isHebrew ? 'פריטים' : 'items'}</Text>
+                        <Text style={styles.homeOrderTiny}>{formatCompactDuration(msLeft)}</Text>
+                      </View>
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ) : (
+            <View style={styles.homeEmptyPanel}>
+              <Text style={styles.homeEmptyTitle}>{isHebrew ? 'אין הזמנות בבניין עדיין' : 'No building orders yet'}</Text>
+              <Text style={styles.homeEmptyBody}>
+                {isHebrew
+                  ? 'פתח הזמנה, בחר חנות וטיימר, ואז השכנים שלך יוכלו להצטרף מאותו קישור.'
+                  : 'Open an order, choose a store and timer, then neighbors can join from the same link.'}
+              </Text>
+              <Pressable style={styles.homeEmptyButton} onPress={() => router.push('/new-order')}>
+                <Text style={styles.homeEmptyButtonText}>{isHebrew ? 'פתח הזמנה' : 'Open order'}</Text>
+              </Pressable>
+            </View>
+          )}
+
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>{isHebrew ? 'שכנים קרובים' : 'Nearby neighbors'}</Text>
+            <Text style={styles.sectionLink}>{isHebrew ? 'אותו בניין' : 'same building'}</Text>
+          </View>
+          <View style={styles.homeNeighborList}>
+            {DEMO_NEIGHBORS.map((n) => (
+              <View key={n.enName} style={styles.homeNeighborRow}>
+                <View style={[styles.homeNeighborAvatar, { backgroundColor: n.color }]}>
+                  <Text style={styles.homeNeighborAvatarText}>{isHebrew ? n.initial : n.enName.slice(0, 1)}</Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.homeNeighborName}>{isHebrew ? n.name : n.enName}</Text>
+                  <Text style={styles.homeNeighborMeta}>{isHebrew ? n.heStore : n.store}</Text>
+                </View>
+                <Text style={styles.homeNeighborSpots}>{n.spots} {isHebrew ? 'מקומות' : 'spots'}</Text>
+              </View>
+            ))}
+          </View>
+
+          <Pressable style={({ pressed }) => [styles.newOrderCta, pressed && { opacity: 0.88 }]} onPress={() => router.push('/new-order')}>
+            <View style={styles.newOrderCtaLeft}>
+              <Text style={styles.newOrderCtaPlus}>+</Text>
+              <View>
+                <Text style={styles.newOrderCtaTitle}>{isHebrew ? 'הזמנה חדשה' : 'New order'}</Text>
+                <Text style={styles.newOrderCtaSub}>{isHebrew ? 'כתובת, חנות, שם וטיימר במקום אחד' : 'Address, store, name, and timer in one flow'}</Text>
+              </View>
+            </View>
+            <Text style={styles.newOrderCtaArrow}>›</Text>
+          </Pressable>
+        </View>
+      </ScrollView>
+    </ScreenBase>
+  );
+
   return (
     <ScreenBase padded={false} safeEdges={['top']}>
       <ScrollView contentContainerStyle={styles.scroll}>
@@ -614,6 +783,328 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingTop: 8,
     gap: 16,
+  },
+  homeHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    flexWrap: 'wrap',
+  },
+  homeIdentity: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    flex: 1,
+    minWidth: 220,
+  },
+  homeMiniAvatar: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.ink,
+    borderWidth: 1,
+    borderColor: colors.br,
+  },
+  homeMiniAvatarText: {
+    color: colors.white,
+    fontFamily: fontFamily.display,
+    fontSize: 17,
+  },
+  homeEyebrow: {
+    color: colors.acc,
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 10,
+    letterSpacing: 2,
+  },
+  homeGreeting: {
+    color: colors.tx,
+    fontFamily: fontFamily.display,
+    fontSize: 22,
+    lineHeight: 26,
+  },
+  homeSubline: {
+    color: colors.mu,
+    fontFamily: fontFamily.bodySemi,
+    fontSize: 12,
+  },
+  homeIconButton: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.s1,
+    borderWidth: 1,
+    borderColor: colors.br,
+  },
+  homeIconText: {
+    color: colors.tx,
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 12,
+  },
+  buildingHero: {
+    borderRadius: 32,
+    padding: 20,
+    gap: 18,
+    backgroundColor: colors.ink,
+    ...shadow.cta,
+  },
+  buildingHeroTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    gap: 14,
+  },
+  buildingHeroKicker: {
+    color: 'rgba(255,255,255,0.55)',
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 10,
+    letterSpacing: 1.8,
+    textTransform: 'uppercase',
+  },
+  buildingHeroTitle: {
+    color: colors.white,
+    fontFamily: fontFamily.display,
+    fontSize: 31,
+    lineHeight: 35,
+  },
+  buildingHeroBadge: {
+    minWidth: 68,
+    minHeight: 62,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.s1,
+  },
+  buildingHeroBadgeText: {
+    color: colors.tx,
+    fontFamily: fontFamily.display,
+    fontSize: 24,
+    lineHeight: 28,
+  },
+  buildingHeroBadgeLabel: {
+    color: colors.mu,
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 10,
+  },
+  buildingHeroStats: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  buildingHeroStat: {
+    flex: 1,
+    borderRadius: 20,
+    padding: 12,
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.10)',
+  },
+  buildingHeroStatValue: {
+    color: colors.white,
+    fontFamily: fontFamily.display,
+    fontSize: 24,
+  },
+  buildingHeroStatLabel: {
+    color: 'rgba(255,255,255,0.55)',
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 10,
+    textTransform: 'uppercase',
+  },
+  homePrimaryCta: {
+    minHeight: 54,
+    borderRadius: 21,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.acc,
+  },
+  homePrimaryCtaText: {
+    color: colors.white,
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 14,
+  },
+  homeMetricGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+  },
+  homeMetricCard: {
+    flexGrow: 1,
+    flexBasis: '47%',
+    minHeight: 96,
+    borderRadius: 22,
+    padding: 15,
+    justifyContent: 'space-between',
+    backgroundColor: colors.s1,
+    borderWidth: 1,
+    borderColor: colors.br,
+  },
+  homeMetricCardDark: {
+    flexGrow: 1,
+    flexBasis: '47%',
+    minHeight: 96,
+    borderRadius: 22,
+    padding: 15,
+    justifyContent: 'space-between',
+    backgroundColor: colors.hot,
+  },
+  homeMetricValue: {
+    color: colors.tx,
+    fontFamily: fontFamily.display,
+    fontSize: 30,
+  },
+  homeMetricLabel: {
+    color: colors.mu,
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 12,
+  },
+  homeMetricValueDark: {
+    color: colors.white,
+    fontFamily: fontFamily.display,
+    fontSize: 30,
+  },
+  homeMetricLabelDark: {
+    color: 'rgba(255,255,255,0.65)',
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 12,
+  },
+  homeOrderStack: {
+    gap: 10,
+  },
+  homeOrderCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    borderRadius: 24,
+    padding: 12,
+    backgroundColor: colors.s1,
+    borderWidth: 1,
+    borderColor: colors.br,
+    ...shadow.card,
+  },
+  homeOrderBrand: {
+    width: 52,
+    height: 52,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.s2,
+  },
+  homeOrderBrandText: {
+    color: colors.tx,
+    fontFamily: fontFamily.display,
+    fontSize: 16,
+  },
+  homeOrderMain: {
+    flex: 1,
+    gap: 5,
+  },
+  homeOrderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 10,
+  },
+  homeOrderTitle: {
+    flex: 1,
+    color: colors.tx,
+    fontFamily: fontFamily.display,
+    fontSize: 19,
+  },
+  homeOrderAmount: {
+    color: colors.tx,
+    fontFamily: fontFamily.display,
+    fontSize: 18,
+  },
+  homeOrderMeta: {
+    color: colors.mu,
+    fontFamily: fontFamily.bodySemi,
+    fontSize: 12,
+  },
+  homeOrderFooter: {
+    flexDirection: 'row',
+    gap: 8,
+    flexWrap: 'wrap',
+  },
+  homeOrderTiny: {
+    color: colors.acc,
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 10,
+    textTransform: 'uppercase',
+  },
+  homeEmptyPanel: {
+    borderRadius: 28,
+    padding: 18,
+    gap: 12,
+    backgroundColor: colors.s1,
+    borderWidth: 1,
+    borderColor: colors.br,
+    ...shadow.card,
+  },
+  homeEmptyTitle: {
+    color: colors.tx,
+    fontFamily: fontFamily.display,
+    fontSize: 24,
+  },
+  homeEmptyBody: {
+    color: colors.mu,
+    fontFamily: fontFamily.body,
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  homeEmptyButton: {
+    minHeight: 48,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.ink,
+  },
+  homeEmptyButtonText: {
+    color: colors.white,
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 13,
+  },
+  homeNeighborList: {
+    gap: 8,
+  },
+  homeNeighborRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    borderRadius: 20,
+    padding: 12,
+    backgroundColor: colors.s1,
+    borderWidth: 1,
+    borderColor: colors.br,
+  },
+  homeNeighborAvatar: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  homeNeighborAvatarText: {
+    color: colors.white,
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 12,
+  },
+  homeNeighborName: {
+    color: colors.tx,
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 14,
+  },
+  homeNeighborMeta: {
+    color: colors.mu,
+    fontFamily: fontFamily.body,
+    fontSize: 12,
+  },
+  homeNeighborSpots: {
+    color: colors.acc,
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 12,
   },
   topBar: {
     flexDirection: 'row',
