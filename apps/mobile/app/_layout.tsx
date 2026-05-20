@@ -274,6 +274,7 @@ function RootLayoutInner() {
       topSegment === 'user' ||
       topSegment === 'store' ||
       topSegment === 'profile' ||
+      topSegment === 'messages' ||
       String(topSegment) === 'new-order';
     if (inCallback) return;
     if (inShare) return;

@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Tabs, useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Svg, { Circle, Path, Rect, Line, Polyline } from 'react-native-svg';
+import Svg, { Circle, Path, Line, Polyline } from 'react-native-svg';
 
 import { colors, shadow } from '@/theme/tokens';
 import { fontFamily } from '@/theme/fonts';
@@ -69,6 +69,14 @@ function HowItWorksIcon({ color, active }: IconProps) {
   );
 }
 
+function MessagesIcon({ color, active }: IconProps) {
+  return (
+    <Svg width={21} height={21} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={sw(active)} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 1 1 17 0Z" />
+    </Svg>
+  );
+}
+
 function StoreTabIcon({ color, focused }: { color: string; focused: boolean }) {
   return <StoreIcon color={color} active={focused} />;
 }
@@ -81,17 +89,20 @@ function ProfileTabIcon({ color, focused }: { color: string; focused: boolean })
 function HowItWorksTabIcon({ color, focused }: { color: string; focused: boolean }) {
   return <HowItWorksIcon color={color} active={focused} />;
 }
+function MessagesTabIcon({ color, focused }: { color: string; focused: boolean }) {
+  return <MessagesIcon color={color} active={focused} />;
+}
 
 const SHARED_SCREEN_OPTIONS = {
   headerShown: false,
-  tabBarActiveTintColor: colors.tx,
+  tabBarActiveTintColor: colors.acc,
   tabBarInactiveTintColor: colors.mu2,
   tabBarLabelStyle: { fontFamily: fontFamily.bodyBold, fontSize: 9 },
   tabBarItemStyle: { flex: 1, minWidth: 0, paddingTop: 3 },
   tabBarStyle: {
     borderTopColor: colors.br,
     borderTopWidth: 1,
-    backgroundColor: 'rgba(255,255,255,0.98)',
+    backgroundColor: colors.card,
     paddingTop: 6,
     paddingBottom: 8,
     height: 76,
@@ -132,6 +143,12 @@ export default function TabsLayout() {
     tabBarIcon: HowItWorksTabIcon,
   }), [isHe]);
 
+  const messagesOptions = useMemo(() => ({
+    ...SHARED_SCREEN_OPTIONS,
+    title: isHe ? 'הודעות' : 'Messages',
+    tabBarIcon: MessagesTabIcon,
+  }), [isHe]);
+
   return (
     <Tabs screenOptions={SHARED_SCREEN_OPTIONS}>
       {/* hidden screens */}
@@ -142,6 +159,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="merchant" options={merchantOptions} />
       <Tabs.Screen name="login" options={loginOptions} />
       <Tabs.Screen name="language" options={LANGUAGE_TAB_OPTIONS} />
+      <Tabs.Screen name="messages" options={messagesOptions} />
       <Tabs.Screen name="account" options={accountOptions} />
       <Tabs.Screen name="hiw" options={hiwOptions} />
     </Tabs>
