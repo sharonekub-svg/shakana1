@@ -1,31 +1,40 @@
 import {
-  useFonts as useRubik,
-  Rubik_400Regular,
-  Rubik_500Medium,
-  Rubik_600SemiBold,
-  Rubik_700Bold,
-  Rubik_900Black,
-} from '@expo-google-fonts/rubik';
+  useFonts as usePlayfair,
+  PlayfairDisplay_400Regular,
+  PlayfairDisplay_600SemiBold,
+  PlayfairDisplay_700Bold,
+} from '@expo-google-fonts/playfair-display';
+import {
+  useFonts as useDMSans,
+  DMSans_400Regular,
+  DMSans_500Medium,
+  DMSans_600SemiBold,
+  DMSans_700Bold,
+} from '@expo-google-fonts/dm-sans';
 import { Platform } from 'react-native';
 
-const webBodyFont = "'Rubik', 'Heebo', system-ui, sans-serif";
-const webDisplayFont = "'Newsreader', Georgia, 'Times New Roman', serif";
+const webBodyFont = "'DM Sans', system-ui, sans-serif";
+const webDisplayFont = "'Playfair Display', Georgia, 'Times New Roman', serif";
 
 export function useAppFonts(): boolean {
-  const [rubikLoaded] = useRubik({
-    Rubik_400Regular,
-    Rubik_500Medium,
-    Rubik_600SemiBold,
-    Rubik_700Bold,
-    Rubik_900Black,
+  const [playfairLoaded] = usePlayfair({
+    PlayfairDisplay_400Regular,
+    PlayfairDisplay_600SemiBold,
+    PlayfairDisplay_700Bold,
   });
-  return rubikLoaded;
+  const [dmSansLoaded] = useDMSans({
+    DMSans_400Regular,
+    DMSans_500Medium,
+    DMSans_600SemiBold,
+    DMSans_700Bold,
+  });
+  return playfairLoaded && dmSansLoaded;
 }
 
 export const fontFamily = {
-  display: Platform.OS === 'web' ? webDisplayFont : 'Rubik_900Black',
-  body: Platform.OS === 'web' ? webBodyFont : 'Rubik_400Regular',
-  bodyMedium: Platform.OS === 'web' ? webBodyFont : 'Rubik_500Medium',
-  bodySemi: Platform.OS === 'web' ? webBodyFont : 'Rubik_600SemiBold',
-  bodyBold: Platform.OS === 'web' ? webBodyFont : 'Rubik_700Bold',
+  display:    Platform.OS === 'web' ? webDisplayFont : 'PlayfairDisplay_400Regular',
+  body:       Platform.OS === 'web' ? webBodyFont : 'DMSans_400Regular',
+  bodyMedium: Platform.OS === 'web' ? webBodyFont : 'DMSans_500Medium',
+  bodySemi:   Platform.OS === 'web' ? webBodyFont : 'DMSans_600SemiBold',
+  bodyBold:   Platform.OS === 'web' ? webBodyFont : 'DMSans_700Bold',
 } as const;

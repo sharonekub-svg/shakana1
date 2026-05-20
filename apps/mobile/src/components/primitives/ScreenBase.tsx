@@ -26,8 +26,8 @@ export function ScreenBase({
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
-  container: { flex: 1, backgroundColor: colors.bg },
+  safe: { flex: 1, backgroundColor: colors.bgPage },
+  container: { flex: 1, backgroundColor: colors.bgPage },
   padded: { paddingHorizontal: 18 },
   webContainer: { alignSelf: 'stretch', width: '100%' },
 });
