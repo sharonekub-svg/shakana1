@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import Svg, { Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import { ScreenBase } from '@/components/primitives/ScreenBase';
 import { BackBtn } from '@/components/primitives/BackBtn';
@@ -26,16 +26,32 @@ const DEFAULT_FREE_SHIPPING_THRESHOLD_AGOROT = 19900;
 
 const AVATAR_COLORS = ['#D72638', '#D72638', '#111111', '#767676', '#767676'];
 
-function WaIcon() {
+function ShareIcon() {
   return (
-    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-      <Path
-        d="M20.52 3.48A11.93 11.93 0 0012 0C5.37 0 0 5.37 0 12c0 2.12.55 4.1 1.5 5.84L0 24l6.34-1.66A11.94 11.94 0 0012 24c6.63 0 12-5.37 12-12 0-3.21-1.25-6.23-3.48-8.52z"
-        fill="#000000"
-      />
-      <Path
-        d="M17.47 14.38c-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.67.15s-.77.97-.94 1.17c-.17.2-.35.22-.65.07a8.18 8.18 0 01-2.4-1.48 9.03 9.03 0 01-1.66-2.07c-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.03 1-1.03 2.45s1.05 2.84 1.2 3.04c.15.2 2.07 3.16 5.01 4.43.7.3 1.25.48 1.67.62.7.22 1.34.19 1.84.11.56-.08 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z"
-        fill="#fff"
+    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={colors.primary} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8" />
+      <Path d="M16 6l-4-4-4 4" />
+      <Path d="M12 2v13" />
+    </Svg>
+  );
+}
+
+function CircularProgress({ pct }: { pct: number }) {
+  const r = 31;
+  const circ = 2 * Math.PI * r;
+  const offset = circ * (1 - Math.min(1, Math.max(0, pct / 100)));
+  return (
+    <Svg width={74} height={74} viewBox="0 0 74 74">
+      <Circle cx={37} cy={37} r={r} stroke="rgba(251,245,234,0.18)" strokeWidth={6} fill="none" />
+      <Circle
+        cx={37} cy={37} r={r}
+        stroke="#FBF5EA"
+        strokeWidth={6}
+        fill="none"
+        strokeDasharray={`${circ}`}
+        strokeDashoffset={`${offset}`}
+        strokeLinecap="round"
+        transform="rotate(-90 37 37)"
       />
     </Svg>
   );
@@ -70,7 +86,6 @@ export default function OrderShell() {
   const participantCount = data?.participants.length ?? 0;
   const cartItems = data?.items ?? [];
   const myItems = cartItems.filter((item) => item.participant_id === me?.id);
-  const neighborItems = cartItems.filter((item) => item.participant_id !== me?.id);
 
   useEffect(() => {
     if (!order || !me) return;
@@ -167,6 +182,17 @@ export default function OrderShell() {
   const editLocked = Boolean(editLocksAtMs && editLocksAtMs <= now);
   const timerLabel = remainingMs == null ? (isHebrew ? 'ללא טיימר' : 'No timer') : formatCompactDuration(remainingMs);
 
+  const maxMs = closesAtMs && order.created_at
+    ? closesAtMs - new Date(order.created_at).getTime()
+    : null;
+  const timerPct = remainingMs != null && maxMs && maxMs > 0
+    ? Math.round((remainingMs / maxMs) * 100)
+    : 0;
+
+  const splitShippingAgorot = Math.round(estimatedShipping / Math.max(1, participantCount));
+  const myItemsTotal = myItems.reduce((s, i) => s + i.price_agorot, 0);
+  const myTotal = myItemsTotal + splitShippingAgorot;
+
   const sizeOptions = detectedSizes;
   const colorOptions = detectedColors;
   const requiresSize = sizeOptions.length > 0;
@@ -213,112 +239,129 @@ export default function OrderShell() {
     }
   };
 
-  const statusLabel = me?.status === 'paid' ? (isHebrew ? 'שולם' : 'PAID') : (isHebrew ? 'הצטרפת' : 'JOINED');
+  const orderName = order.product_title ?? (isHebrew ? 'הזמנה' : 'Order');
+  const hostName = data.participants.find((p) => p.user_id === order.creator_id);
 
   return (
     <ScreenBase padded={false} safeEdges={['top']}>
-      {/* Header */}
+      {/* TopBar */}
       <View style={styles.header}>
         <BackBtn onPress={() => router.back()} />
-        <Text style={styles.headerKicker}>SHAKANA</Text>
-        {me ? (
-          <View style={styles.statusBadge}>
-            <Text style={styles.statusBadgeText}>{statusLabel}</Text>
-          </View>
-        ) : <View style={{ width: 56 }} />}
+        <View style={styles.headerCenter}>
+          <Text style={styles.headerTitle} numberOfLines={1}>{orderName}</Text>
+          <Text style={styles.headerSub} numberOfLines={1}>
+            {isHebrew ? `מארגן: ${hostName?.user_id?.slice(0, 6) ?? '—'}` : `Hosted by ${hostName?.user_id?.slice(0, 6) ?? '—'}`}
+          </Text>
+        </View>
+        <Pressable accessibilityRole="button" onPress={() => void onShareOrder()} style={styles.shareBtn}>
+          <ShareIcon />
+        </Pressable>
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
 
-        {/* Order title + meta */}
-        <View style={styles.titleBlock}>
-          <Text style={styles.orderTitle} numberOfLines={2}>
-            {order.product_title ?? (isHebrew ? 'הזמנה' : 'Order')}
-          </Text>
-          <View style={styles.metaRow}>
-            {order.store_label ? (
-              <View style={styles.storePill}>
-                <Text style={styles.storePillText}>{order.store_label.toUpperCase()}</Text>
-              </View>
-            ) : null}
-            <View style={styles.timerPill}>
-              <Text style={styles.timerPillText}>
+        {/* Timer Hero Card */}
+        {(order.closes_at || remainingMs != null) && (
+          <View style={styles.timerHero}>
+            <View style={styles.timerDecorCircle} />
+            <View style={styles.timerLeft}>
+              <Text style={styles.timerKicker}>{isHebrew ? 'ההזמנה נסגרת בעוד' : 'ORDER CLOSES IN'}</Text>
+              <Text style={styles.timerDisplay}>
                 {order.status === 'locked' ? (isHebrew ? 'נעול' : 'LOCKED') : timerLabel}
               </Text>
+              <Text style={styles.timerHint}>
+                {isHebrew ? 'הוסף פריטים לפני הנעילה.' : 'Add more items before it locks.'}
+              </Text>
             </View>
-          </View>
-        </View>
-
-        {/* Savings hero */}
-        <View style={styles.savingsHero}>
-          <View style={styles.savingsHeroLeft}>
-            <Text style={styles.savingsHeroKicker}>{isHebrew ? 'חיסכון משלוח יחד' : 'Shipping saved together'}</Text>
-            <Text style={styles.savingsHeroAmount}>{formatAgorot(shippingSaved)}</Text>
-          </View>
-          <View style={styles.savingsHeroRight}>
-            <View style={styles.neighborAvatarRow}>
-              {data.participants.slice(0, 4).map((p, i) => (
-                <View key={p.id} style={[styles.neighborAvatar, { backgroundColor: AVATAR_COLORS[i % AVATAR_COLORS.length], marginLeft: i > 0 ? -10 : 0 }]}>
-                  <Text style={styles.neighborAvatarText}>{(p.user_id ?? '?').slice(0, 1).toUpperCase()}</Text>
-                </View>
-              ))}
-              {participantCount > 4 ? (
-                <View style={[styles.neighborAvatar, { backgroundColor: colors.mauve, marginLeft: -10 }]}>
-                  <Text style={styles.neighborAvatarText}>+{participantCount - 4}</Text>
-                </View>
-              ) : null}
-            </View>
-            <Text style={styles.savingsHeroNeighbors}>
-              {participantCount} {isHebrew ? 'שכנים' : 'neighbors'}
-            </Text>
-          </View>
-        </View>
-
-        {/* Your items */}
-        <Text style={styles.sectionTitle}>{isHebrew ? 'הפריטים שלך' : 'YOUR ITEMS'}</Text>
-        {myItems.length === 0 ? (
-          <View style={styles.emptyItemsCard}>
-            <Text style={styles.emptyItemsText}>
-              {isHebrew ? 'עוד לא הוספת פריטים' : 'No items added yet'}
-            </Text>
-          </View>
-        ) : (
-          <View style={styles.itemsList}>
-            {myItems.map((item) => (
-              <View key={item.id} style={styles.itemCard}>
-                <View style={[styles.itemColorDot, { backgroundColor: colors.primary }]} />
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.itemName} numberOfLines={1}>{item.title}</Text>
-                  {item.size ? <Text style={styles.itemMeta}>{item.size}</Text> : null}
-                </View>
-                <View style={styles.privateBadge}>
-                  <Text style={styles.privateBadgeText}>{isHebrew ? 'פרטי' : 'PRIVATE'}</Text>
-                </View>
-                <Text style={styles.itemPrice}>{formatAgorot(item.price_agorot)}</Text>
+            <View style={styles.timerRingWrap}>
+              <CircularProgress pct={timerPct} />
+              <View style={styles.timerRingLabel}>
+                <Text style={styles.timerRingPct}>{timerPct}%</Text>
               </View>
-            ))}
+            </View>
           </View>
         )}
 
-        {/* Neighbors' items */}
-        <Text style={styles.sectionTitle}>{isHebrew ? 'פריטי השכנים' : 'NEIGHBORS\' ITEMS'}</Text>
-        <View style={styles.neighborsCard}>
-          <View style={styles.neighborsCardRow}>
-            <View style={styles.neighborAvatarRowSmall}>
-              {data.participants.filter((p) => p.user_id !== userId).slice(0, 4).map((p, i) => (
-                <View key={p.id} style={[styles.neighborAvatarSm, { backgroundColor: AVATAR_COLORS[i % AVATAR_COLORS.length], marginLeft: i > 0 ? -8 : 0 }]}>
-                  <Text style={styles.neighborAvatarSmText}>{(p.user_id ?? '?').slice(0, 1).toUpperCase()}</Text>
-                </View>
-              ))}
-            </View>
-            <View>
-              <Text style={styles.neighborsCount}>{Math.max(0, participantCount - (me ? 1 : 0))} {isHebrew ? 'שכנים' : 'neighbors'}</Text>
-              <Text style={styles.neighborsMeta}>{neighborItems.length} {isHebrew ? 'פריטים' : 'items'}</Text>
-            </View>
+        {/* Action Buttons Row */}
+        <View style={styles.actionRow}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push(`/order/${order.id}/chat`)}
+            style={styles.softBtn}
+          >
+            <Text style={styles.softBtnText}>{isHebrew ? 'צ׳אט קבוצתי' : 'Group chat'}</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push(`/order/${order.id}/invite`)}
+            style={styles.softBtn}
+          >
+            <Text style={styles.softBtnText}>{isHebrew ? 'הזמן' : 'Invite'}</Text>
+          </Pressable>
+        </View>
+
+        {/* Members Section */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>{isHebrew ? 'חברים' : 'Members'}</Text>
+            <Text style={styles.sectionAction}>{participantCount} {isHebrew ? 'הצטרפו' : 'joined'}</Text>
           </View>
-          <Text style={styles.neighborsPrivacyNote}>
-            {isHebrew ? 'פרטי הפריטים של השכנים מוסתרים לפרטיות' : 'Neighbors\' item details are hidden for privacy'}
-          </Text>
+          <View style={styles.membersList}>
+            {data.participants.map((p) => {
+              const isMe = p.user_id === userId;
+              const isHost = p.user_id === order.creator_id;
+              const pItems = cartItems.filter((i) => i.participant_id === p.id);
+              const pTotal = pItems.reduce((s, i) => s + i.price_agorot, 0);
+              const initial = (p.user_id ?? '?').slice(0, 1).toUpperCase();
+              return (
+                <View key={p.id} style={styles.memberRow}>
+                  <View style={styles.memberAvatar}>
+                    <Text style={styles.memberAvatarText}>{initial}</Text>
+                  </View>
+                  <View style={styles.memberInfo}>
+                    <Text style={styles.memberName}>
+                      {isMe ? (isHebrew ? 'אתה' : 'You') : p.user_id?.slice(0, 8) ?? '—'}
+                    </Text>
+                    <View style={styles.memberTagRow}>
+                      {isMe && <View style={styles.tag}><Text style={styles.tagText}>{isHebrew ? 'אתה' : 'YOU'}</Text></View>}
+                      {isHost && <View style={[styles.tag, styles.tagHost]}><Text style={[styles.tagText, styles.tagHostText]}>{isHebrew ? 'מארגן' : 'HOST'}</Text></View>}
+                      {p.status === 'paid' && <View style={[styles.tag, styles.tagPaid]}><Text style={[styles.tagText, styles.tagPaidText]}>{isHebrew ? 'שולם' : 'PAID'}</Text></View>}
+                      {p.status !== 'paid' && <View style={[styles.tag, styles.tagPending]}><Text style={[styles.tagText, styles.tagPendingText]}>{isHebrew ? 'ממתין' : 'PENDING'}</Text></View>}
+                    </View>
+                  </View>
+                  <View style={styles.memberRight}>
+                    <Text style={styles.memberItemCount}>{pItems.length} {isHebrew ? 'פריטים' : 'items'}</Text>
+                    {pTotal > 0 && <Text style={styles.memberAmount}>{formatAgorot(pTotal)}</Text>}
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        </View>
+
+        {/* Summary Card */}
+        <View style={styles.summaryCard}>
+          <View style={styles.summaryRow}>
+            <Text style={styles.summaryLabel}>{isHebrew ? 'סכום פריטים' : 'Items subtotal'}</Text>
+            <Text style={styles.summaryValue}>{formatAgorot(myItemsTotal || order.product_price_agorot)}</Text>
+          </View>
+          <View style={styles.summaryRow}>
+            <Text style={styles.summaryLabel}>
+              {isHebrew ? `משלוח (÷ ${participantCount})` : `Shipping (split ÷ ${participantCount})`}
+            </Text>
+            <Text style={styles.summaryValue}>{formatAgorot(splitShippingAgorot)}</Text>
+          </View>
+          {shippingSaved > 0 && (
+            <View style={styles.summaryRow}>
+              <Text style={styles.summaryLabel}>{isHebrew ? 'חיסכון לעומת יחיד' : 'Saved vs solo'}</Text>
+              <Text style={[styles.summaryValue, styles.summaryValueLeaf]}>− {formatAgorot(shippingSaved)}</Text>
+            </View>
+          )}
+          <View style={styles.summaryDivider} />
+          <View style={styles.summaryRow}>
+            <Text style={styles.summaryLabelBold}>{isHebrew ? 'סה״כ שלך' : 'Your total'}</Text>
+            <Text style={styles.summaryTotal}>{formatAgorot(myTotal)}</Text>
+          </View>
         </View>
 
         {/* Add item form */}
@@ -391,50 +434,6 @@ export default function OrderShell() {
           </View>
         )}
 
-        {/* Share / Invite */}
-        <View style={styles.inviteCard}>
-          <View style={styles.inviteCardTop}>
-            <Rect x={0} y={0} width={0} height={0} />
-            <View style={styles.qrPlaceholder}>
-              <Svg width={56} height={56} viewBox="0 0 56 56" fill="none">
-                <Rect x={4} y={4} width={20} height={20} rx={3} stroke={colors.ink} strokeWidth={2.5} />
-                <Rect x={32} y={4} width={20} height={20} rx={3} stroke={colors.ink} strokeWidth={2.5} />
-                <Rect x={4} y={32} width={20} height={20} rx={3} stroke={colors.ink} strokeWidth={2.5} />
-                <Rect x={9} y={9} width={10} height={10} rx={1} fill={colors.ink} />
-                <Rect x={37} y={9} width={10} height={10} rx={1} fill={colors.ink} />
-                <Rect x={9} y={37} width={10} height={10} rx={1} fill={colors.ink} />
-                <Path d="M32 32h6v6h-6zM40 32h6v6h-6zM32 40h6v6h-6zM40 40h6v6h-6z" fill={colors.ink} />
-              </Svg>
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.inviteTitle}>{isHebrew ? 'הזמן שכנים' : 'Invite neighbors'}</Text>
-              <Text style={styles.inviteBody}>
-                {isHebrew ? `${Math.max(0, 5 - participantCount)} שכנים נוספים למשלוח חינם` : `${Math.max(0, 5 - participantCount)} more neighbors for free shipping`}
-              </Text>
-            </View>
-          </View>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => void onShareOrder()}
-            disabled={generateInvite.isPending}
-            style={({ pressed }) => [styles.waBtn, pressed && { opacity: 0.9 }]}
-          >
-            <WaIcon />
-            <Text style={styles.waBtnText}>
-              {generateInvite.isPending ? '...' : (isHebrew ? 'שתף ב-WhatsApp' : 'Invite via WhatsApp')}
-            </Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push(`/order/${order.id}/chat`)}
-            style={({ pressed }) => [styles.chatBtn, pressed && { opacity: 0.9 }]}
-          >
-            <Text style={styles.chatBtnText}>
-              {isHebrew ? 'צ׳אט קבוצתי עם השכנים' : 'Group chat with neighbours'}
-            </Text>
-          </Pressable>
-        </View>
-
         {/* Close order (creator only, no timer) */}
         {!order.closes_at && order.creator_id === userId && ['open', 'paying'].includes(order.status) ? (
           <Pressable
@@ -460,6 +459,29 @@ export default function OrderShell() {
         ) : null}
 
       </ScrollView>
+
+      {/* Bottom bar */}
+      <View style={styles.bottom}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setAddOpen((o) => !o)}
+          style={styles.ghostBtn}
+        >
+          <Text style={styles.ghostBtnText}>{isHebrew ? '+ הוסף פריטים' : '+ Add items'}</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push(`/order/${order.id}/pay`)}
+          disabled={me?.status === 'paid'}
+          style={[styles.primaryBtn, me?.status === 'paid' && styles.primaryBtnDim]}
+        >
+          <Text style={styles.primaryBtnText}>
+            {me?.status === 'paid'
+              ? (isHebrew ? 'שולם' : 'Paid')
+              : `${isHebrew ? 'שלם פריטים שלי ·' : 'Pay my items ·'} ${formatAgorot(myTotal)}`}
+          </Text>
+        </Pressable>
+      </View>
     </ScreenBase>
   );
 }
@@ -468,229 +490,291 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     paddingHorizontal: 18,
     paddingTop: 8,
-    paddingBottom: 8,
-  },
-  headerKicker: {
-    fontFamily: fontFamily.display,
-    fontSize: 18,
-    letterSpacing: 0,
-    color: colors.ink,
-  },
-  statusBadge: {
-    backgroundColor: colors.bgTint,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: radii.pill,
-  },
-  statusBadgeText: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 11,
-    letterSpacing: 1.2,
-    color: colors.primary,
-  },
-  scroll: {
-    paddingHorizontal: 18,
-    paddingBottom: 48,
-    gap: 16,
-  },
-  titleBlock: {
-    gap: 10,
-    paddingTop: 4,
-  },
-  orderTitle: {
-    fontFamily: fontFamily.display,
-    fontSize: 28,
-    color: colors.ink,
-    lineHeight: 34,
-  },
-  metaRow: {
-    flexDirection: 'row',
+    paddingBottom: 10,
     gap: 8,
+  },
+  headerCenter: {
+    flex: 1,
     alignItems: 'center',
   },
-  storePill: {
-    backgroundColor: colors.bgSoft,
-    borderRadius: radii.pill,
-    paddingHorizontal: 12,
-    paddingVertical: 5,
+  headerTitle: {
+    fontFamily: fontFamily.display,
+    fontSize: 18,
+    color: colors.ink,
   },
-  storePillText: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 10,
-    letterSpacing: 1.2,
+  headerSub: {
+    fontFamily: fontFamily.body,
+    fontSize: 12,
     color: colors.ink3,
+    marginTop: 1,
   },
-  timerPill: {
-    backgroundColor: colors.bgTint,
-    borderRadius: radii.pill,
-    paddingHorizontal: 12,
-    paddingVertical: 5,
+  shareBtn: {
+    width: 36,
+    height: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  timerPillText: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 11,
-    letterSpacing: 0.8,
-    color: colors.primary,
+  scroll: {
+    paddingBottom: 120,
+    gap: 14,
   },
-  savingsHero: {
-    backgroundColor: colors.primary,
+  timerHero: {
+    marginHorizontal: 18,
     borderRadius: 22,
-    padding: 20,
+    paddingVertical: 20,
+    paddingHorizontal: 18,
+    backgroundColor: colors.primary,
+    overflow: 'hidden',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     ...shadow.cta,
   },
-  savingsHeroLeft: { gap: 6 },
-  savingsHeroKicker: {
+  timerDecorCircle: {
+    position: 'absolute',
+    top: -50,
+    right: -50,
+    width: 180,
+    height: 180,
+    borderRadius: 90,
+    backgroundColor: 'rgba(251,245,234,0.08)',
+  },
+  timerLeft: {
+    flex: 1,
+    gap: 4,
+  },
+  timerKicker: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 10,
-    letterSpacing: 1.4,
-    color: 'rgba(251,245,234,0.65)',
+    letterSpacing: 1.2,
+    color: colors.primaryInk,
+    opacity: 0.7,
     textTransform: 'uppercase',
   },
-  savingsHeroAmount: {
+  timerDisplay: {
     fontFamily: fontFamily.display,
-    fontSize: 36,
+    fontSize: 44,
     color: colors.primaryInk,
   },
-  savingsHeroRight: { alignItems: 'flex-end', gap: 8 },
-  neighborAvatarRow: { flexDirection: 'row', alignItems: 'center' },
-  neighborAvatar: {
+  timerHint: {
+    fontFamily: fontFamily.body,
+    fontSize: 11,
+    color: colors.primaryInk,
+    opacity: 0.75,
+    marginTop: 6,
+  },
+  timerRingWrap: {
+    width: 74,
+    height: 74,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  timerRingLabel: {
+    position: 'absolute',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  timerRingPct: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 11,
+    color: colors.primaryInk,
+  },
+  actionRow: {
+    flexDirection: 'row',
+    paddingHorizontal: 18,
+    gap: 8,
+  },
+  softBtn: {
+    flex: 1,
+    height: 38,
+    borderRadius: 999,
+    backgroundColor: colors.bgTint,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  softBtnText: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 12,
+    color: colors.primary,
+  },
+  section: {
+    paddingHorizontal: 18,
+    gap: 8,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  sectionTitle: {
+    fontFamily: fontFamily.display,
+    fontSize: 19,
+    color: colors.ink,
+  },
+  sectionAction: {
+    fontFamily: fontFamily.bodySemi,
+    fontSize: 13,
+    color: colors.ink3,
+  },
+  membersList: {
+    gap: 2,
+  },
+  memberRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 8,
+    paddingHorizontal: 4,
+    gap: 10,
+  },
+  memberAvatar: {
     width: 36,
     height: 36,
     borderRadius: 18,
+    backgroundColor: colors.bgTint,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: colors.primary,
   },
-  neighborAvatarText: {
+  memberAvatarText: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 14,
+    color: colors.primary,
+  },
+  memberInfo: {
+    flex: 1,
+    gap: 4,
+  },
+  memberName: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 13,
-    color: colors.primaryInk,
+    color: colors.ink,
   },
-  savingsHeroNeighbors: {
-    fontFamily: fontFamily.body,
-    fontSize: 12,
-    color: 'rgba(251,245,234,0.72)',
-  },
-  sectionTitle: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 11,
-    letterSpacing: 2,
-    color: colors.ink3,
-    textTransform: 'uppercase',
-    marginTop: 4,
-  },
-  emptyItemsCard: {
-    backgroundColor: colors.bgPaper,
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: 20,
-    alignItems: 'center',
-  },
-  emptyItemsText: {
-    fontFamily: fontFamily.body,
-    fontSize: 14,
-    color: colors.mauve,
-  },
-  itemsList: { gap: 10 },
-  itemCard: {
-    backgroundColor: colors.bgPaper,
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: 16,
+  memberTagRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
+    gap: 4,
+  },
+  tag: {
+    backgroundColor: colors.bgSoft,
+    borderRadius: 999,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+  },
+  tagText: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 9,
+    letterSpacing: 0.8,
+    color: colors.ink3,
+  },
+  tagHost: { backgroundColor: colors.bgTint },
+  tagHostText: { color: colors.primary },
+  tagPaid: { backgroundColor: 'rgba(111,122,74,0.12)' },
+  tagPaidText: { color: colors.leaf },
+  tagPending: { backgroundColor: colors.bgSoft },
+  tagPendingText: { color: colors.ink3 },
+  memberRight: {
+    alignItems: 'flex-end',
+    gap: 2,
+  },
+  memberItemCount: {
+    fontFamily: fontFamily.body,
+    fontSize: 11,
+    color: colors.ink3,
+  },
+  memberAmount: {
+    fontFamily: fontFamily.display,
+    fontSize: 15,
+    color: colors.ink,
+  },
+  summaryCard: {
+    marginHorizontal: 18,
+    backgroundColor: colors.bgPaper,
+    borderRadius: 22,
+    padding: 14,
+    gap: 10,
     ...shadow.card,
   },
-  itemColorDot: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
+  summaryRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
-  itemName: {
+  summaryLabel: {
+    fontFamily: fontFamily.body,
+    fontSize: 14,
+    color: colors.ink3,
+  },
+  summaryValue: {
+    fontFamily: fontFamily.bodySemi,
+    fontSize: 14,
+    color: colors.ink,
+  },
+  summaryValueLeaf: {
+    color: colors.leaf,
+  },
+  summaryDivider: {
+    height: 1,
+    backgroundColor: colors.line,
+    marginVertical: 2,
+  },
+  summaryLabelBold: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 15,
     color: colors.ink,
   },
-  itemMeta: {
-    fontFamily: fontFamily.body,
-    fontSize: 12,
-    color: colors.ink3,
-    marginTop: 2,
-  },
-  privateBadge: {
-    backgroundColor: colors.bgSoft,
-    borderRadius: radii.pill,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-  },
-  privateBadgeText: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 9,
-    letterSpacing: 1,
-    color: colors.ink3,
-  },
-  itemPrice: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 14,
+  summaryTotal: {
+    fontFamily: fontFamily.display,
+    fontSize: 20,
     color: colors.ink,
   },
-  neighborsCard: {
-    backgroundColor: colors.bgPaper,
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: 18,
-    gap: 12,
-    ...shadow.card,
-  },
-  neighborsCardRow: {
+  bottom: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
+    gap: 10,
+    paddingHorizontal: 18,
+    paddingTop: 14,
+    paddingBottom: 28,
+    backgroundColor: colors.bgPage,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
   },
-  neighborAvatarRowSmall: { flexDirection: 'row', alignItems: 'center' },
-  neighborAvatarSm: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
+  ghostBtn: {
+    flex: 1,
+    height: 50,
+    borderRadius: 999,
+    borderWidth: 1.5,
+    borderColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: colors.bgPage,
   },
-  neighborAvatarSmText: {
+  ghostBtnText: {
     fontFamily: fontFamily.bodyBold,
-    fontSize: 11,
+    fontSize: 14,
+    color: colors.primary,
+  },
+  primaryBtn: {
+    flex: 2,
+    height: 50,
+    borderRadius: 999,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...shadow.cta,
+  },
+  primaryBtnDim: {
+    opacity: 0.5,
+  },
+  primaryBtnText: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 14,
     color: colors.primaryInk,
-  },
-  neighborsCount: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 16,
-    color: colors.ink,
-  },
-  neighborsMeta: {
-    fontFamily: fontFamily.body,
-    fontSize: 13,
-    color: colors.ink3,
-    marginTop: 2,
-  },
-  neighborsPrivacyNote: {
-    fontFamily: fontFamily.body,
-    fontSize: 12,
-    color: colors.mauve,
-    lineHeight: 18,
+    letterSpacing: 0.3,
   },
   addItemToggle: {
+    marginHorizontal: 18,
     backgroundColor: colors.bgTint,
     borderRadius: radii.pill,
     paddingVertical: 12,
@@ -703,6 +787,7 @@ const styles = StyleSheet.create({
     color: colors.primary,
   },
   addCard: {
+    marginHorizontal: 18,
     backgroundColor: colors.bgPaper,
     borderRadius: 22,
     borderWidth: 1,
@@ -779,75 +864,8 @@ const styles = StyleSheet.create({
     color: colors.primaryInk,
     letterSpacing: 0.4,
   },
-  inviteCard: {
-    backgroundColor: colors.bgPaper,
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: 18,
-    gap: 14,
-    ...shadow.card,
-  },
-  inviteCardTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-  },
-  qrPlaceholder: {
-    width: 72,
-    height: 72,
-    borderRadius: 16,
-    backgroundColor: colors.bgSoft,
-    borderWidth: 1,
-    borderColor: colors.line,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  inviteTitle: {
-    fontFamily: fontFamily.display,
-    fontSize: 20,
-    color: colors.ink,
-  },
-  inviteBody: {
-    fontFamily: fontFamily.body,
-    fontSize: 13,
-    color: colors.ink3,
-    marginTop: 4,
-    lineHeight: 19,
-  },
-  waBtn: {
-    backgroundColor: colors.ink,
-    borderRadius: radii.pill,
-    paddingVertical: 15,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-    ...shadow.cta,
-  },
-  waBtnText: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 15,
-    color: colors.primaryInk,
-    letterSpacing: 0.4,
-  },
-  chatBtn: {
-    marginTop: 10,
-    backgroundColor: 'transparent',
-    borderWidth: 1,
-    borderColor: colors.line2,
-    borderRadius: radii.pill,
-    paddingVertical: 13,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  chatBtnText: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 14,
-    color: colors.ink,
-    letterSpacing: 0.3,
-  },
   closeBtn: {
+    marginHorizontal: 18,
     borderWidth: 1,
     borderColor: colors.line,
     borderRadius: radii.pill,
@@ -860,6 +878,7 @@ const styles = StyleSheet.create({
     color: colors.ink3,
   },
   checkoutBtn: {
+    marginHorizontal: 18,
     backgroundColor: colors.primary,
     borderRadius: radii.pill,
     paddingVertical: 16,
@@ -889,31 +908,5 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bodyBold,
     fontSize: 14,
     color: colors.primaryInk,
-  },
-  cartCard: {
-    backgroundColor: colors.bgPaper,
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: 16,
-    gap: 0,
-  },
-  cartTotalRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingTop: 12,
-    marginTop: 8,
-    borderTopWidth: 1,
-    borderTopColor: colors.line,
-  },
-  cartTotalLabel: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 14,
-    color: colors.ink,
-  },
-  cartTotalValue: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 14,
-    color: colors.ink,
   },
 });
