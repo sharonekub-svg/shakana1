@@ -28,7 +28,7 @@ function ToastItem({
   }, [dismiss, id, opacity]);
 
   const bg =
-    kind === 'error' ? colors.err : kind === 'success' ? colors.grn : colors.tx;
+    kind === 'error' ? colors.error : kind === 'success' ? colors.leaf : colors.ink;
 
   return (
     <Animated.View style={[styles.toast, { backgroundColor: bg, opacity }]}>
@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   text: {
-    color: colors.white,
+    color: colors.primaryInk,
     fontFamily: fontFamily.bodySemi,
     fontSize: 14,
     textAlign: 'center',

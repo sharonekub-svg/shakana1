@@ -18,8 +18,8 @@ import type { Participant, ShippingStatus, TrackingEvent } from '@/types/domain'
 function Lock() {
   return (
     <Svg width={44} height={44} viewBox="0 0 24 24" fill="none">
-      <Rect x="4" y="11" width="16" height="10" rx="2" stroke={colors.white} strokeWidth={2} />
-      <Path d="M8 11V8a4 4 0 018 0v3" stroke={colors.white} strokeWidth={2} strokeLinecap="round" />
+      <Rect x="4" y="11" width="16" height="10" rx="2" stroke={colors.primaryInk} strokeWidth={2} />
+      <Path d="M8 11V8a4 4 0 018 0v3" stroke={colors.primaryInk} strokeWidth={2} strokeLinecap="round" />
     </Svg>
   );
 }
@@ -141,7 +141,7 @@ export default function Escrow() {
   if (isLoading || !order) {
     return (
       <ScreenBase style={{ alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator color={colors.acc} />
+        <ActivityIndicator color={colors.primary} />
       </ScreenBase>
     );
   }
@@ -252,7 +252,7 @@ export default function Escrow() {
                   </Pressable>
                 ) : (
                   <View style={{ gap: 10 }}>
-                    <Text style={[styles.body, { color: colors.err }]}>
+                    <Text style={[styles.body, { color: colors.error }]}>
                       {isHe
                         ? 'בטוח? לא ניתן לבטל את הפעולה. כל המשתתפים יזוכו במלואם.'
                         : 'Are you sure? This cannot be undone. Every participant will be refunded in full.'}
@@ -433,16 +433,16 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 6,
   },
-  headerTitle: { fontFamily: fontFamily.display, fontSize: 22, color: colors.tx },
+  headerTitle: { fontFamily: fontFamily.display, fontSize: 22, color: colors.ink },
   lockBox: {
-    backgroundColor: colors.grn,
-    borderRadius: radii.xxl,
+    backgroundColor: colors.leaf,
+    borderRadius: radii.xl,
     padding: 24,
     alignItems: 'center',
     gap: 12,
     ...shadow.card,
   },
-  lockTitle: { fontFamily: fontFamily.display, fontSize: 22, color: colors.white, textAlign: 'center' },
+  lockTitle: { fontFamily: fontFamily.display, fontSize: 22, color: colors.primaryInk, textAlign: 'center' },
   lockSub: {
     fontFamily: fontFamily.body,
     color: 'rgba(255,255,255,0.88)',
@@ -451,60 +451,60 @@ const styles = StyleSheet.create({
     maxWidth: 300,
     lineHeight: 22,
   },
-  amount: { fontFamily: fontFamily.display, fontSize: 32, color: colors.white, marginTop: 8 },
+  amount: { fontFamily: fontFamily.display, fontSize: 32, color: colors.primaryInk, marginTop: 8 },
   card: {
     gap: 12,
     padding: 16,
     borderWidth: 1,
-    borderColor: colors.brBr,
+    borderColor: colors.line2,
     borderRadius: radii.lg,
-    backgroundColor: colors.s1,
+    backgroundColor: colors.bgPaper,
     ...shadow.card,
   },
   kicker: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 11,
     letterSpacing: 1.2,
-    color: colors.acc,
+    color: colors.primary,
     textTransform: 'uppercase',
   },
-  cardTitle: { fontFamily: fontFamily.display, fontSize: 21, color: colors.tx },
-  body: { fontFamily: fontFamily.body, fontSize: 13, color: colors.mu, lineHeight: 20 },
-  warning: { fontFamily: fontFamily.bodySemi, fontSize: 12, color: colors.acc, lineHeight: 18 },
+  cardTitle: { fontFamily: fontFamily.display, fontSize: 21, color: colors.ink },
+  body: { fontFamily: fontFamily.body, fontSize: 13, color: colors.ink3, lineHeight: 20 },
+  warning: { fontFamily: fontFamily.bodySemi, fontSize: 12, color: colors.primary, lineHeight: 18 },
   timeline: { gap: 10 },
   timelineRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  dot: { width: 11, height: 11, borderRadius: 999, backgroundColor: colors.brBr },
-  dotOn: { width: 11, height: 11, borderRadius: 999, backgroundColor: colors.grn },
-  timelineText: { fontFamily: fontFamily.body, color: colors.mu, fontSize: 13 },
-  timelineTextOn: { color: colors.tx, fontFamily: fontFamily.bodySemi, fontSize: 14 },
+  dot: { width: 11, height: 11, borderRadius: 999, backgroundColor: colors.line2 },
+  dotOn: { width: 11, height: 11, borderRadius: 999, backgroundColor: colors.leaf },
+  timelineText: { fontFamily: fontFamily.body, color: colors.ink3, fontSize: 13 },
+  timelineTextOn: { color: colors.ink, fontFamily: fontFamily.bodySemi, fontSize: 14 },
   timelineEventRow: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
   timelineStem: { alignItems: 'center', paddingTop: 2 },
-  stemLine: { width: 2, flex: 1, minHeight: 16, backgroundColor: colors.grn, opacity: 0.3, marginTop: 4 },
+  stemLine: { width: 2, flex: 1, minHeight: 16, backgroundColor: colors.leaf, opacity: 0.3, marginTop: 4 },
   timelineEventContent: { flex: 1, gap: 2, paddingBottom: 12 },
-  timelineMeta: { fontFamily: fontFamily.bodySemi, fontSize: 12, color: colors.acc },
-  timelineNote: { fontFamily: fontFamily.body, fontSize: 12, color: colors.mu, lineHeight: 18 },
-  timelineTime: { fontFamily: fontFamily.body, fontSize: 11, color: colors.mu, marginTop: 2 },
+  timelineMeta: { fontFamily: fontFamily.bodySemi, fontSize: 12, color: colors.primary },
+  timelineNote: { fontFamily: fontFamily.body, fontSize: 12, color: colors.ink3, lineHeight: 18 },
+  timelineTime: { fontFamily: fontFamily.body, fontSize: 11, color: colors.ink3, marginTop: 2 },
   participantRow: {
     gap: 10,
     padding: 12,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     borderRadius: radii.md,
-    backgroundColor: colors.cardSoft,
+    backgroundColor: colors.bgSoft,
   },
-  participantTitle: { fontFamily: fontFamily.bodyBold, fontSize: 14, color: colors.tx },
-  participantState: { fontFamily: fontFamily.body, fontSize: 12, color: colors.mu, marginTop: 3 },
+  participantTitle: { fontFamily: fontFamily.bodyBold, fontSize: 14, color: colors.ink },
+  participantState: { fontFamily: fontFamily.body, fontSize: 12, color: colors.ink3, marginTop: 3 },
   cancelBtn: {
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     borderRadius: radii.pill,
     paddingVertical: 13,
     alignItems: 'center',
-    backgroundColor: colors.s1,
+    backgroundColor: colors.bgPaper,
   },
   cancelBtnText: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 15,
-    color: colors.mu,
+    color: colors.ink3,
   },
 });

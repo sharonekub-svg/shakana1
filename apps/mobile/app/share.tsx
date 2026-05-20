@@ -60,7 +60,7 @@ export default function ShareIntake() {
   return (
     <ScreenBase style={styles.screen}>
       <View style={styles.card}>
-        <ActivityIndicator color={colors.acc} />
+        <ActivityIndicator color={colors.primary} />
         <Text style={styles.title}>{message}</Text>
         <Text style={styles.body}>{t('share.body')}</Text>
       </View>
@@ -81,20 +81,20 @@ const styles = StyleSheet.create({
     paddingVertical: 24,
     paddingHorizontal: 18,
     borderWidth: 1,
-    borderColor: colors.br,
-    backgroundColor: colors.s1,
+    borderColor: colors.line,
+    backgroundColor: colors.bgPaper,
   },
   title: {
     fontFamily: fontFamily.display,
     fontSize: 24,
-    color: colors.tx,
+    color: colors.ink,
     textAlign: 'center',
   },
   body: {
     fontFamily: fontFamily.body,
     fontSize: 14,
     lineHeight: 22,
-    color: colors.mu,
+    color: colors.ink3,
     textAlign: 'center',
   },
 });

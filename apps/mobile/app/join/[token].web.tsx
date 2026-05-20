@@ -24,16 +24,16 @@ import { formatAgorotMoney, formatMoney } from '@/utils/money';
 import { colors } from '@/theme/tokens';
 
 const C = {
-  bg: colors.bg,
-  tx: colors.tx,
-  mu: colors.mu,
-  acc: colors.acc,
-  accLight: colors.accLight,
-  lime: colors.hotSoft,
-  br: colors.br,
-  white: colors.white,
-  err: colors.err,
-  skel: colors.s2,
+  bg: colors.bgPage,
+  tx: colors.ink,
+  mu: colors.ink3,
+  acc: colors.primary,
+  accLight: colors.bgTint,
+  lime: colors.leaf,
+  br: colors.line,
+  white: colors.primaryInk,
+  err: colors.error,
+  skel: colors.bgSoft,
 };
 
 type OrderPreview = {

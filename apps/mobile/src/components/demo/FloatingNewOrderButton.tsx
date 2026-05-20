@@ -95,9 +95,9 @@ const styles = StyleSheet.create({
     gap: 8,
     padding: 8,
     borderRadius: radii.pill,
-    backgroundColor: colors.white,
+    backgroundColor: colors.primaryInk,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     ...shadow.glass,
   },
   button: {
@@ -107,9 +107,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors.s1,
+    backgroundColor: colors.bgPaper,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
   },
   buttonActive: {
     backgroundColor: colors.ink,
@@ -120,12 +120,12 @@ const styles = StyleSheet.create({
     opacity: 0.92,
   },
   label: {
-    color: colors.tx,
+    color: colors.ink,
     fontFamily: fontFamily.bodyBold,
     fontSize: 12,
     textAlign: 'center',
   },
   labelActive: {
-    color: colors.white,
+    color: colors.primaryInk,
   },
 });

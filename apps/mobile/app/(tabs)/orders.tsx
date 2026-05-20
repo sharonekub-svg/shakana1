@@ -18,12 +18,12 @@ type Tab = 'active' | 'founder' | 'completed';
 function OpenOrderIllustration() {
   return (
     <Svg width={56} height={56} viewBox="0 0 56 56" fill="none">
-      <Rect x="4" y="4" width="48" height="48" rx="16" fill={colors.acc} />
-      <Path d="M20 22h16l-2 12H22l-3-16h-4" stroke={colors.white} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
-      <Path d="M24 18c1-3 7-3 8 0" stroke={colors.white} strokeWidth={2} strokeLinecap="round" />
-      <Circle cx="24" cy="38" r="2" fill={colors.white} />
-      <Circle cx="32" cy="38" r="2" fill={colors.white} />
-      <Path d="M28 25v6M25 28h6" stroke={colors.white} strokeWidth={2} strokeLinecap="round" />
+      <Rect x="4" y="4" width="48" height="48" rx="16" fill={colors.primary} />
+      <Path d="M20 22h16l-2 12H22l-3-16h-4" stroke={colors.primaryInk} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+      <Path d="M24 18c1-3 7-3 8 0" stroke={colors.primaryInk} strokeWidth={2} strokeLinecap="round" />
+      <Circle cx="24" cy="38" r="2" fill={colors.primaryInk} />
+      <Circle cx="32" cy="38" r="2" fill={colors.primaryInk} />
+      <Path d="M28 25v6M25 28h6" stroke={colors.primaryInk} strokeWidth={2} strokeLinecap="round" />
     </Svg>
   );
 }
@@ -31,10 +31,10 @@ function OpenOrderIllustration() {
 function JoinOrderIllustration() {
   return (
     <Svg width={56} height={56} viewBox="0 0 56 56" fill="none">
-      <Rect x="4" y="4" width="48" height="48" rx="16" fill={colors.s2} />
-      <Circle cx="22" cy="24" r="5" stroke={colors.tx} strokeWidth={2} />
-      <Path d="M14 38c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke={colors.tx} strokeWidth={2} strokeLinecap="round" />
-      <Path d="M34 28v8M38 32h-8" stroke={colors.tx} strokeWidth={2.2} strokeLinecap="round" />
+      <Rect x="4" y="4" width="48" height="48" rx="16" fill={colors.bgSoft} />
+      <Circle cx="22" cy="24" r="5" stroke={colors.ink} strokeWidth={2} />
+      <Path d="M14 38c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke={colors.ink} strokeWidth={2} strokeLinecap="round" />
+      <Path d="M34 28v8M38 32h-8" stroke={colors.ink} strokeWidth={2.2} strokeLinecap="round" />
     </Svg>
   );
 }
@@ -42,10 +42,10 @@ function JoinOrderIllustration() {
 function MyOrdersIllustration() {
   return (
     <Svg width={56} height={56} viewBox="0 0 56 56" fill="none">
-      <Rect x="4" y="4" width="48" height="48" rx="16" fill={colors.s2} />
-      <Rect x="16" y="18" width="24" height="4" rx="2" fill={colors.mu} />
-      <Rect x="16" y="26" width="18" height="4" rx="2" fill={colors.mu2} />
-      <Rect x="16" y="34" width="20" height="4" rx="2" fill={colors.mu2} />
+      <Rect x="4" y="4" width="48" height="48" rx="16" fill={colors.bgSoft} />
+      <Rect x="16" y="18" width="24" height="4" rx="2" fill={colors.ink3} />
+      <Rect x="16" y="26" width="18" height="4" rx="2" fill={colors.mauve} />
+      <Rect x="16" y="34" width="20" height="4" rx="2" fill={colors.mauve} />
     </Svg>
   );
 }
@@ -126,7 +126,7 @@ export default function OrdersTab() {
             </View>
             <View style={styles.arrowDark}>
               <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
-                <Path d="M5 12h14M13 6l6 6-6 6" stroke={colors.white} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+                <Path d="M5 12h14M13 6l6 6-6 6" stroke={colors.primaryInk} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
               </Svg>
             </View>
           </Pressable>
@@ -135,7 +135,7 @@ export default function OrdersTab() {
           <View style={[styles.actionCard, styles.actionCardLight]}>
             <JoinOrderIllustration />
             <View style={styles.actionCardBody}>
-              <Text style={[styles.actionCardTitle, { color: colors.tx }]}>
+              <Text style={[styles.actionCardTitle, { color: colors.ink }]}>
                 {isHe ? 'הצטרף להזמנה' : 'Join an order'}
               </Text>
               <Text style={styles.actionCardSub}>
@@ -145,7 +145,7 @@ export default function OrdersTab() {
                 <TextInput
                   style={styles.joinInput}
                   placeholder={isHe ? 'הדבק קוד או לינק…' : 'Paste code or link…'}
-                  placeholderTextColor={colors.mu2}
+                  placeholderTextColor={colors.mauve}
                   value={joinCode}
                   onChangeText={setJoinCode}
                   autoCapitalize="none"
@@ -173,7 +173,7 @@ export default function OrdersTab() {
           >
             <MyOrdersIllustration />
             <View style={styles.actionCardBody}>
-              <Text style={[styles.actionCardTitle, { color: colors.tx }]}>
+              <Text style={[styles.actionCardTitle, { color: colors.ink }]}>
                 {isHe ? 'ההזמנות שלי' : 'My orders'}
               </Text>
               <Text style={styles.actionCardSub}>
@@ -182,9 +182,9 @@ export default function OrdersTab() {
                   : `${activeOrders.length} active · ${completedOrders.length} completed`}
               </Text>
             </View>
-            <View style={[styles.arrowDark, { backgroundColor: colors.s3 }]}>
+            <View style={[styles.arrowDark, { backgroundColor: colors.bgTint }]}>
               <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
-                <Path d={showMyOrders ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"} stroke={colors.tx} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+                <Path d={showMyOrders ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"} stroke={colors.ink} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
               </Svg>
             </View>
           </Pressable>
@@ -282,12 +282,12 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bodyBold,
     fontSize: 10,
     letterSpacing: 2.4,
-    color: colors.acc,
+    color: colors.primary,
   },
   title: {
     fontFamily: fontFamily.display,
     fontSize: 32,
-    color: colors.tx,
+    color: colors.ink,
   },
   actionCards: {
     paddingHorizontal: 18,
@@ -295,7 +295,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   actionCard: {
-    borderRadius: 26,
+    borderRadius: 22,
     padding: 18,
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -304,12 +304,12 @@ const styles = StyleSheet.create({
     ...shadow.card,
   },
   actionCardDark: {
-    backgroundColor: colors.acc,
-    borderColor: colors.acc,
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
   },
   actionCardLight: {
-    backgroundColor: colors.s1,
-    borderColor: colors.br,
+    backgroundColor: colors.bgPaper,
+    borderColor: colors.line,
   },
   actionCardBody: {
     flex: 1,
@@ -318,7 +318,7 @@ const styles = StyleSheet.create({
   actionCardTitle: {
     fontFamily: fontFamily.display,
     fontSize: 20,
-    color: colors.white,
+    color: colors.primaryInk,
   },
   actionCardSubDark: {
     fontFamily: fontFamily.body,
@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
   actionCardSub: {
     fontFamily: fontFamily.body,
     fontSize: 13,
-    color: colors.mu,
+    color: colors.ink3,
     lineHeight: 18,
   },
   arrowDark: {
@@ -349,27 +349,27 @@ const styles = StyleSheet.create({
   joinInput: {
     flex: 1,
     height: 44,
-    borderRadius: radii.md,
+    borderRadius: radii.pill,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     paddingHorizontal: 12,
     fontFamily: fontFamily.body,
     fontSize: 13,
-    color: colors.tx,
-    backgroundColor: colors.s2,
+    color: colors.ink,
+    backgroundColor: colors.bgSoft,
   },
   joinBtn: {
     height: 44,
     paddingHorizontal: 18,
-    borderRadius: radii.md,
-    backgroundColor: colors.acc,
+    borderRadius: radii.pill,
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
   joinBtnText: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 13,
-    color: colors.white,
+    color: colors.primaryInk,
     letterSpacing: 0.8,
   },
   myOrdersSection: {
@@ -379,7 +379,7 @@ const styles = StyleSheet.create({
   },
   tabs: {
     flexDirection: 'row',
-    backgroundColor: colors.s2,
+    backgroundColor: colors.bgSoft,
     borderRadius: radii.pill,
     padding: 4,
     gap: 4,
@@ -391,16 +391,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   tabActive: {
-    backgroundColor: colors.acc,
+    backgroundColor: colors.primary,
   },
   tabText: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 12,
     letterSpacing: 0.6,
-    color: colors.mu,
+    color: colors.ink3,
   },
   tabTextActive: {
-    color: colors.white,
+    color: colors.primaryInk,
   },
   emptyOrders: {
     padding: 28,
@@ -409,17 +409,17 @@ const styles = StyleSheet.create({
   emptyOrdersText: {
     fontFamily: fontFamily.body,
     fontSize: 14,
-    color: colors.mu2,
+    color: colors.mauve,
     textAlign: 'center',
   },
   ordersList: {
     gap: 12,
   },
   row: {
-    backgroundColor: colors.s1,
-    borderRadius: 26,
+    backgroundColor: colors.bgPaper,
+    borderRadius: 22,
     padding: 16,
-    borderColor: colors.br,
+    borderColor: colors.line,
     borderWidth: 1,
     gap: 8,
     ...shadow.card,
@@ -435,22 +435,22 @@ const styles = StyleSheet.create({
     height: 42,
     borderRadius: radii.pill,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.cardSoft,
+    backgroundColor: colors.bgSoft,
   },
   badgeText: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 10,
     letterSpacing: 1.4,
-    color: colors.tx,
+    color: colors.ink,
   },
   storeName: {
     flex: 1,
     fontFamily: fontFamily.bodySemi,
     fontSize: 12,
-    color: colors.mu,
+    color: colors.ink3,
     paddingHorizontal: 4,
   },
   pillRow: {
@@ -462,7 +462,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     height: 26,
     borderRadius: radii.pill,
-    backgroundColor: colors.acc,
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -470,13 +470,13 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bodyBold,
     fontSize: 9,
     letterSpacing: 1,
-    color: colors.white,
+    color: colors.primaryInk,
   },
   statusPill: {
     paddingHorizontal: 12,
     height: 28,
     borderRadius: radii.pill,
-    backgroundColor: colors.accLight,
+    backgroundColor: colors.bgTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -484,8 +484,8 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bodyBold,
     fontSize: 10,
     letterSpacing: 1.2,
-    color: colors.acc,
+    color: colors.primary,
   },
-  rowTitle: { fontFamily: fontFamily.bodyBold, fontSize: 16, color: colors.tx },
-  rowSub: { fontFamily: fontFamily.body, fontSize: 13, color: colors.mu },
+  rowTitle: { fontFamily: fontFamily.bodyBold, fontSize: 16, color: colors.ink },
+  rowSub: { fontFamily: fontFamily.body, fontSize: 13, color: colors.ink3 },
 });

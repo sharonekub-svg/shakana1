@@ -181,7 +181,7 @@ export default function AuthCallback() {
   return (
     <ScreenBase style={styles.screen}>
       <View style={styles.card}>
-        <ActivityIndicator color={colors.acc} />
+        <ActivityIndicator color={colors.primary} />
         <Text style={styles.title}>{message}</Text>
       </View>
     </ScreenBase>
@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   title: {
-    color: colors.tx,
+    color: colors.ink,
     fontFamily: fontFamily.bodySemi,
     fontSize: 16,
   },

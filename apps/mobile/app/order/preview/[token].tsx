@@ -37,8 +37,8 @@ type OrderPreview = {
 function PersonIcon() {
   return (
     <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-      <Circle cx="12" cy="8" r="4" stroke={colors.acc} strokeWidth={2} />
-      <Path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke={colors.acc} strokeWidth={2} strokeLinecap="round" />
+      <Circle cx="12" cy="8" r="4" stroke={colors.primary} strokeWidth={2} />
+      <Path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke={colors.primary} strokeWidth={2} strokeLinecap="round" />
     </Svg>
   );
 }
@@ -46,8 +46,8 @@ function PersonIcon() {
 function ClockIcon() {
   return (
     <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-      <Circle cx="12" cy="12" r="9" stroke={colors.acc} strokeWidth={2} />
-      <Path d="M12 7v5l3 3" stroke={colors.acc} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+      <Circle cx="12" cy="12" r="9" stroke={colors.primary} strokeWidth={2} />
+      <Path d="M12 7v5l3 3" stroke={colors.primary} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
   );
 }
@@ -55,8 +55,8 @@ function ClockIcon() {
 function LocationIcon() {
   return (
     <Svg width={16} height={16} viewBox="0 0 24 24" fill="none">
-      <Path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" stroke={colors.mu} strokeWidth={2} />
-      <Circle cx="12" cy="9" r="2.5" stroke={colors.mu} strokeWidth={2} />
+      <Path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" stroke={colors.ink3} strokeWidth={2} />
+      <Circle cx="12" cy="9" r="2.5" stroke={colors.ink3} strokeWidth={2} />
     </Svg>
   );
 }
@@ -132,7 +132,7 @@ export default function OrderPreviewScreen() {
   if (loading) {
     return (
       <ScreenBase style={{ alignItems: 'center', justifyContent: 'center', gap: 16 }}>
-        <ActivityIndicator color={colors.acc} size="large" />
+        <ActivityIndicator color={colors.primary} size="large" />
         <Text style={styles.loadingText}>{isHe ? 'טוען פרטי הזמנה...' : 'Loading order details...'}</Text>
       </ScreenBase>
     );
@@ -293,10 +293,9 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
   },
   headerKicker: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 11,
-    letterSpacing: 2.4,
-    color: colors.acc,
+    fontFamily: fontFamily.display,
+    fontSize: 18,
+    color: colors.ink,
   },
   scroll: {
     paddingHorizontal: 18,
@@ -308,33 +307,33 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bodyBold,
     fontSize: 11,
     letterSpacing: 2,
-    color: colors.mu,
+    color: colors.ink3,
     textTransform: 'uppercase',
   },
   title: {
     fontFamily: fontFamily.display,
     fontSize: 28,
-    color: colors.tx,
+    color: colors.ink,
     lineHeight: 34,
   },
   metaRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
   pill: {
-    backgroundColor: colors.accLight,
+    backgroundColor: colors.bgTint,
     borderRadius: radii.pill,
     paddingHorizontal: 12,
     paddingVertical: 5,
   },
-  pillClosed: { backgroundColor: colors.s3 },
+  pillClosed: { backgroundColor: colors.bgSoft },
   pillText: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 11,
     letterSpacing: 0.8,
-    color: colors.acc,
+    color: colors.primary,
   },
-  pillTextClosed: { color: colors.mu },
+  pillTextClosed: { color: colors.ink3 },
   savingsCard: {
-    backgroundColor: colors.acc,
-    borderRadius: 26,
+    backgroundColor: colors.primary,
+    borderRadius: 22,
     padding: 22,
     gap: 6,
     ...shadow.cta,
@@ -343,32 +342,30 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bodyBold,
     fontSize: 10,
     letterSpacing: 1.4,
-    color: 'rgba(255,255,255,0.65)',
+    color: 'rgba(251,245,234,0.65)',
     textTransform: 'uppercase',
   },
   savingsAmount: {
     fontFamily: fontFamily.display,
     fontSize: 40,
-    color: colors.white,
+    color: colors.primaryInk,
   },
   savingsSub: {
     fontFamily: fontFamily.body,
     fontSize: 13,
-    color: 'rgba(255,255,255,0.72)',
+    color: 'rgba(251,245,234,0.72)',
   },
   section: { gap: 10 },
   sectionTitle: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 11,
-    letterSpacing: 2,
-    color: colors.mu,
-    textTransform: 'uppercase',
+    fontFamily: fontFamily.display,
+    fontSize: 19,
+    color: colors.ink,
   },
   infoCard: {
-    backgroundColor: colors.s1,
+    backgroundColor: colors.bgPaper,
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     padding: 16,
     ...shadow.card,
   },
@@ -380,7 +377,7 @@ const styles = StyleSheet.create({
   infoName: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 16,
-    color: colors.tx,
+    color: colors.ink,
   },
   cityRow: {
     flexDirection: 'row',
@@ -391,10 +388,10 @@ const styles = StyleSheet.create({
   infoCity: {
     fontFamily: fontFamily.body,
     fontSize: 13,
-    color: colors.mu,
+    color: colors.ink3,
   },
   founderBadge: {
-    backgroundColor: colors.acc,
+    backgroundColor: colors.primary,
     borderRadius: radii.pill,
     paddingHorizontal: 10,
     paddingVertical: 4,
@@ -403,14 +400,14 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bodyBold,
     fontSize: 10,
     letterSpacing: 1,
-    color: colors.white,
+    color: colors.primaryInk,
   },
   participantsList: { gap: 8 },
   participantCard: {
-    backgroundColor: colors.s1,
+    backgroundColor: colors.bgPaper,
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     padding: 14,
     flexDirection: 'row',
     alignItems: 'center',
@@ -421,22 +418,22 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.acc,
+    backgroundColor: colors.mauve,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarText: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 16,
-    color: colors.white,
+    color: colors.bgPaper,
   },
   participantName: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 15,
-    color: colors.tx,
+    color: colors.ink,
   },
   joinBtn: {
-    backgroundColor: colors.acc,
+    backgroundColor: colors.primary,
     borderRadius: radii.pill,
     paddingVertical: 18,
     alignItems: 'center',
@@ -445,11 +442,11 @@ const styles = StyleSheet.create({
   joinBtnText: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 16,
-    color: colors.white,
+    color: colors.primaryInk,
     letterSpacing: 0.4,
   },
   closedBanner: {
-    backgroundColor: colors.s2,
+    backgroundColor: colors.bgSoft,
     borderRadius: 18,
     padding: 18,
     alignItems: 'center',
@@ -457,23 +454,23 @@ const styles = StyleSheet.create({
   closedBannerText: {
     fontFamily: fontFamily.body,
     fontSize: 14,
-    color: colors.mu,
+    color: colors.ink3,
     textAlign: 'center',
     lineHeight: 21,
   },
   loadingText: {
     fontFamily: fontFamily.body,
     fontSize: 15,
-    color: colors.mu,
+    color: colors.ink3,
   },
   errorTitle: {
     fontFamily: fontFamily.display,
     fontSize: 22,
-    color: colors.tx,
+    color: colors.ink,
     textAlign: 'center',
   },
   errorBtn: {
-    backgroundColor: colors.acc,
+    backgroundColor: colors.primary,
     borderRadius: radii.pill,
     paddingHorizontal: 24,
     paddingVertical: 14,
@@ -481,6 +478,6 @@ const styles = StyleSheet.create({
   errorBtnText: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 14,
-    color: colors.white,
+    color: colors.primaryInk,
   },
 });

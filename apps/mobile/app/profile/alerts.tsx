@@ -23,7 +23,7 @@ function ToggleRow({
   return (
     <Pressable
       onPress={onToggle}
-      style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.cardSoft }]}
+      style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.bgPage }]}
       accessibilityRole="button"
     >
       <View style={{ flex: 1, gap: 4 }}>
@@ -72,7 +72,7 @@ export default function AlertsSettings() {
 
       <View style={styles.card}>
         {!hydrated ? (
-          <ActivityIndicator color={colors.acc} />
+          <ActivityIndicator color={colors.primary} />
         ) : (
           <>
             <ToggleRow
@@ -132,7 +132,7 @@ export default function AlertsSettings() {
               placeholder="@username"
               autoCapitalize="none"
               style={styles.friendInput}
-              placeholderTextColor={colors.mu2}
+              placeholderTextColor={colors.mauve}
             />
             <Pressable
               style={styles.addFriendBtn}
@@ -176,13 +176,13 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bodyBold,
     fontSize: 10,
     letterSpacing: 2.4,
-    color: colors.acc,
+    color: colors.primary,
     marginBottom: 4,
   },
   title: {
     fontFamily: fontFamily.display,
     fontSize: 28,
-    color: colors.tx,
+    color: colors.ink,
   },
   subtitle: {
     marginTop: 8,
@@ -190,12 +190,12 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.body,
     fontSize: 13,
     lineHeight: 20,
-    color: colors.mu,
+    color: colors.ink3,
   },
   card: {
-    backgroundColor: colors.s1,
+    backgroundColor: colors.bgPaper,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     borderRadius: 28,
     overflow: 'hidden',
     ...shadow.card,
@@ -207,60 +207,60 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: colors.br,
+    borderBottomColor: colors.line,
   },
   rowTitle: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 15,
-    color: colors.tx,
+    color: colors.ink,
   },
   rowDesc: {
     fontFamily: fontFamily.body,
     fontSize: 13,
     lineHeight: 20,
-    color: colors.mu,
+    color: colors.ink3,
   },
   switch: {
     width: 58,
     height: 34,
     borderRadius: radii.pill,
     borderWidth: 1,
-    borderColor: colors.br,
-    backgroundColor: colors.cardSoft,
+    borderColor: colors.line,
+    backgroundColor: colors.bgPage,
     alignItems: 'center',
     justifyContent: 'center',
   },
   switchOn: {
-    backgroundColor: colors.tx,
-    borderColor: colors.tx,
+    backgroundColor: colors.ink,
+    borderColor: colors.ink,
   },
   switchLabel: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 11,
-    color: colors.tx,
+    color: colors.ink,
   },
   switchLabelOn: {
-    color: colors.white,
+    color: colors.primaryInk,
   },
   friendCard: {
     gap: 12,
     padding: 16,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     borderRadius: 28,
-    backgroundColor: colors.s1,
+    backgroundColor: colors.bgPaper,
     ...shadow.card,
   },
   friendTitle: {
     fontFamily: fontFamily.display,
     fontSize: 22,
-    color: colors.tx,
+    color: colors.ink,
   },
   friendDesc: {
     fontFamily: fontFamily.body,
     fontSize: 13,
     lineHeight: 20,
-    color: colors.mu,
+    color: colors.ink3,
   },
   friendInputRow: {
     flexDirection: 'row',
@@ -270,21 +270,21 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 46,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     borderRadius: radii.pill,
     paddingHorizontal: 16,
-    color: colors.tx,
+    color: colors.ink,
     fontFamily: fontFamily.body,
   },
   addFriendBtn: {
     minWidth: 76,
     borderRadius: radii.pill,
-    backgroundColor: colors.navy,
+    backgroundColor: colors.ink,
     alignItems: 'center',
     justifyContent: 'center',
   },
   addFriendText: {
-    color: colors.white,
+    color: colors.primaryInk,
     fontFamily: fontFamily.bodyBold,
     fontSize: 12,
   },
@@ -297,15 +297,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: radii.pill,
-    backgroundColor: colors.accLight,
+    backgroundColor: colors.bgTint,
   },
   friendChipText: {
-    color: colors.acc,
+    color: colors.primary,
     fontFamily: fontFamily.bodyBold,
     fontSize: 12,
   },
   friendEmpty: {
-    color: colors.mu,
+    color: colors.ink3,
     fontFamily: fontFamily.body,
     fontSize: 13,
   },

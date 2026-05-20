@@ -71,12 +71,12 @@ export default function JoinByToken() {
 
   return (
     <ScreenBase style={{ alignItems: 'center', justifyContent: 'center', gap: 16 }}>
-      <ActivityIndicator color={colors.acc} />
+      <ActivityIndicator color={colors.primary} />
       <Text style={styles.text}>טוען פרטי הזמנה...</Text>
     </ScreenBase>
   );
 }
 
 const styles = StyleSheet.create({
-  text: { fontFamily: fontFamily.body, fontSize: 15, color: colors.mu },
+  text: { fontFamily: fontFamily.body, fontSize: 15, color: colors.ink3 },
 });

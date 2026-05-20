@@ -133,7 +133,7 @@ export function ProductImage({ product, imageUri }: { product: DemoProduct; imag
   );
 }
 
-export function ProgressBar({ progress, accent = colors.acc }: { progress: number; accent?: string }) {
+export function ProgressBar({ progress, accent = colors.primary }: { progress: number; accent?: string }) {
   return (
     <View style={styles.progressOuter}>
       <View style={[styles.progressInner, { width: `${Math.max(4, Math.min(100, progress))}%`, backgroundColor: accent }]} />
@@ -156,7 +156,7 @@ export function TimerRing({
   const circumference = 2 * Math.PI * radius;
   const pct = Math.max(0, Math.min(1, remainingMs / totalMs));
   const strokeDashoffset = circumference * (1 - pct);
-  const tone = remainingMs > 5 * 60 * 1000 ? colors.acc : remainingMs > 2 * 60 * 1000 ? colors.gold : colors.err;
+  const tone = remainingMs > 5 * 60 * 1000 ? colors.primary : remainingMs > 2 * 60 * 1000 ? colors.gold : colors.error;
   const mins = Math.floor(remainingMs / 60000);
   const secs = Math.floor((remainingMs % 60000) / 1000)
     .toString()
@@ -400,7 +400,7 @@ const styles = StyleSheet.create({
   page: {
     flex: 1,
     minHeight: '100%',
-    backgroundColor: colors.bg,
+    backgroundColor: colors.bgPage,
     alignItems: 'center',
   },
   shell: {
@@ -414,9 +414,9 @@ const styles = StyleSheet.create({
     maxWidth: 1180,
   },
   card: {
-    backgroundColor: colors.card,
+    backgroundColor: colors.bgPaper,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     borderRadius: 26,
     ...shadow.card,
   },
@@ -435,69 +435,69 @@ const styles = StyleSheet.create({
     borderColor: colors.ink,
   },
   lightButton: {
-    backgroundColor: colors.s1,
+    backgroundColor: colors.bgPaper,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
   },
   accentButton: {
-    backgroundColor: colors.acc,
-    borderColor: colors.acc,
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
     ...shadow.cta,
   },
   dangerButton: {
-    backgroundColor: colors.err,
-    borderColor: colors.err,
+    backgroundColor: colors.error,
+    borderColor: colors.error,
   },
   disabledButton: {
-    backgroundColor: colors.s2,
-    borderColor: colors.br,
+    backgroundColor: colors.bgSoft,
+    borderColor: colors.line,
   },
   pressed: {
     transform: [{ scale: 0.98 }],
     opacity: 0.82,
   },
   buttonText: {
-    color: colors.white,
+    color: colors.primaryInk,
     fontFamily: fontFamily.bodyBold,
     fontSize: 14,
     textAlign: 'center',
   },
   lightButtonText: {
-    color: colors.tx,
+    color: colors.ink,
   },
   accentButtonText: {
-    color: colors.white,
+    color: colors.primaryInk,
   },
   dangerButtonText: {
     color: '#FFFFFF',
   },
   disabledButtonText: {
-    color: colors.mu2,
+    color: colors.mauve,
   },
   sectionTitle: {
     gap: 2,
   },
   kicker: {
-    color: colors.mu,
+    color: colors.ink3,
     fontFamily: fontFamily.bodyBold,
     fontSize: 11,
     letterSpacing: 1.3,
     textTransform: 'uppercase',
   },
   h2: {
-    color: colors.tx,
+    color: colors.ink,
     fontFamily: fontFamily.display,
     fontSize: 24,
     lineHeight: 28,
   },
   h3: {
-    color: colors.tx,
+    color: colors.ink,
     fontFamily: fontFamily.bodyBold,
     fontSize: 18,
     marginBottom: 6,
   },
   muted: {
-    color: colors.mu,
+    color: colors.ink3,
     fontFamily: fontFamily.body,
     fontSize: 14,
     lineHeight: 21,
@@ -513,7 +513,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    backgroundColor: colors.white,
+    backgroundColor: colors.primaryInk,
     borderColor: 'rgba(255,138,114,0.45)',
     alignSelf: 'flex-start',
   },
@@ -526,13 +526,13 @@ const styles = StyleSheet.create({
     width: '100%',
     aspectRatio: 0.84,
     borderRadius: 18,
-    backgroundColor: colors.s2,
+    backgroundColor: colors.bgSoft,
   },
   progressOuter: {
     height: 10,
     borderRadius: 99,
     overflow: 'hidden',
-    backgroundColor: colors.s3,
+    backgroundColor: colors.bgTint,
   },
   progressInner: {
     height: '100%',
@@ -550,13 +550,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   timerValue: {
-    color: colors.tx,
+    color: colors.ink,
     fontFamily: fontFamily.bodyBold,
     fontSize: 14,
     lineHeight: 16,
   },
   timerLabel: {
-    color: colors.mu,
+    color: colors.ink3,
     fontFamily: fontFamily.bodySemi,
     fontSize: 10,
   },
@@ -566,34 +566,34 @@ const styles = StyleSheet.create({
     gap: 10,
     borderRadius: 24,
     borderWidth: 0,
-    borderColor: colors.br,
-    backgroundColor: colors.hotSoft,
+    borderColor: colors.line,
+    backgroundColor: colors.bgSoft,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    shadowColor: colors.hot,
+    shadowColor: colors.leaf,
     shadowOpacity: 0.18,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 8 },
     elevation: 3,
   },
   celebrationWin: {
-    backgroundColor: colors.hotSoft,
-    borderColor: colors.br,
-    shadowColor: colors.hot,
+    backgroundColor: colors.bgSoft,
+    borderColor: colors.line,
+    shadowColor: colors.leaf,
   },
   celebrationSpark: {
-    color: colors.acc,
+    color: colors.primary,
     fontFamily: fontFamily.bodyBold,
     fontSize: 18,
   },
   celebrationTitle: {
-    color: colors.acc,
+    color: colors.primary,
     fontFamily: fontFamily.bodyBold,
     fontSize: 12,
     letterSpacing: 0.4,
   },
   celebrationBody: {
-    color: colors.tx,
+    color: colors.ink,
     fontFamily: fontFamily.bodySemi,
     fontSize: 14,
   },
@@ -609,38 +609,38 @@ const styles = StyleSheet.create({
   socialBadge: {
     minWidth: 94,
     borderRadius: 18,
-    backgroundColor: colors.limeSoft,
+    backgroundColor: colors.bgSoft,
     paddingHorizontal: 12,
     paddingVertical: 10,
     alignItems: 'center',
   },
   neutralBadge: {
-    backgroundColor: colors.s2,
+    backgroundColor: colors.bgSoft,
   },
   socialBadgeValue: {
-    color: colors.tx,
+    color: colors.ink,
     fontFamily: fontFamily.display,
     fontSize: 26,
     lineHeight: 28,
   },
   socialBadgeLabel: {
-    color: colors.mu,
+    color: colors.ink3,
     fontFamily: fontFamily.bodySemi,
     fontSize: 11,
   },
   savingsBig: {
-    color: colors.tx,
+    color: colors.ink,
     fontFamily: fontFamily.bodyBold,
     fontSize: 20,
   },
   savingsBadge: {
     borderRadius: 14,
-    backgroundColor: colors.accLight,
+    backgroundColor: colors.bgTint,
     paddingHorizontal: 10,
     paddingVertical: 8,
   },
   savingsBadgeText: {
-    color: colors.acc,
+    color: colors.primary,
     fontFamily: fontFamily.bodyBold,
     fontSize: 12,
   },
@@ -658,12 +658,12 @@ const styles = StyleSheet.create({
   },
   statusItem: {
     borderRadius: 999,
-    backgroundColor: colors.s2,
+    backgroundColor: colors.bgSoft,
     paddingHorizontal: 9,
     paddingVertical: 5,
   },
   statusItemDone: {
-    backgroundColor: colors.limeSoft,
+    backgroundColor: colors.bgSoft,
   },
   statusItemCurrent: {
     backgroundColor: colors.ink,
@@ -672,29 +672,29 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: colors.s3,
+    backgroundColor: colors.bgTint,
   },
   statusDotActive: {
-    backgroundColor: colors.acc,
+    backgroundColor: colors.primary,
   },
   statusDotCurrent: {
     width: 12,
     height: 12,
     borderRadius: 6,
-    backgroundColor: colors.s2,
+    backgroundColor: colors.bgSoft,
     borderWidth: 2,
-    borderColor: colors.acc,
+    borderColor: colors.primary,
   },
   statusText: {
-    color: colors.mu2,
+    color: colors.mauve,
     fontFamily: fontFamily.bodySemi,
     fontSize: 11,
   },
   statusTextDone: {
-    color: colors.acc,
+    color: colors.primary,
   },
   statusTextCurrent: {
-    color: colors.white,
+    color: colors.primaryInk,
     fontFamily: fontFamily.bodyBold,
   },
 });

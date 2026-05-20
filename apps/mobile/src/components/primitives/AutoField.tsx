@@ -71,19 +71,19 @@ export function AutoField({
           }}
           onSubmitEditing={onSubmitEditing}
           placeholder={placeholder}
-          placeholderTextColor={colors.mu}
+          placeholderTextColor={colors.ink3}
           autoCorrect={false}
           autoComplete="off"
           autoCapitalize="none"
           style={[
             styles.input,
-            { borderColor: focused ? colors.acc : colors.br },
+            { borderColor: focused ? colors.primary : colors.line },
             direction === 'ltr' && { textAlign: 'left', writingDirection: 'ltr' },
             disabled && { opacity: 0.5 },
           ]}
         />
         {loading ? (
-          <ActivityIndicator size="small" color={colors.acc} style={styles.indicator} />
+          <ActivityIndicator size="small" color={colors.primary} style={styles.indicator} />
         ) : value ? (
           <Pressable
             hitSlop={8}
@@ -113,7 +113,7 @@ export function AutoField({
                 style={({ pressed }) => [
                   styles.sugg,
                   i < suggestions.length - 1 && styles.suggBorder,
-                  pressed && { backgroundColor: colors.s1 },
+                  pressed && { backgroundColor: colors.bgPaper },
                 ]}
               >
                 <Text style={styles.suggText}>{s}</Text>
@@ -128,16 +128,16 @@ export function AutoField({
 
 const styles = StyleSheet.create({
   wrap: { gap: 8, position: 'relative', zIndex: 20 },
-  label: { fontSize: 13, color: colors.mu, fontFamily: fontFamily.bodyBold },
+  label: { fontSize: 13, color: colors.ink3, fontFamily: fontFamily.bodyBold },
   input: {
-    backgroundColor: colors.s1,
+    backgroundColor: colors.bgPaper,
     borderWidth: 1,
     borderRadius: radii.pill,
     paddingVertical: 15,
     paddingStart: 42,
     paddingEnd: 16,
     fontSize: 16,
-    color: colors.tx,
+    color: colors.ink,
     fontFamily: fontFamily.body,
     writingDirection: 'rtl',
     textAlign: 'right',
@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
   },
   indicator: { position: 'absolute', start: 14, top: 18 },
   clearBtn: { position: 'absolute', start: 12, top: 14, padding: 4 },
-  clearX: { fontSize: 18, color: colors.mu, lineHeight: 20, fontFamily: fontFamily.bodyBold },
+  clearX: { fontSize: 18, color: colors.ink3, lineHeight: 20, fontFamily: fontFamily.bodyBold },
   dropdown: {
     position: 'absolute',
     top: 82,
@@ -154,18 +154,18 @@ const styles = StyleSheet.create({
     end: 0,
     zIndex: 100,
     maxHeight: 220,
-    backgroundColor: colors.s1,
+    backgroundColor: colors.bgPaper,
     borderRadius: radii.lg,
-    borderColor: colors.br,
+    borderColor: colors.line,
     borderWidth: 1,
     overflow: 'hidden',
     ...shadow.card,
   },
   sugg: { paddingVertical: 13, paddingHorizontal: 16 },
-  suggBorder: { borderBottomWidth: 1, borderBottomColor: colors.br },
+  suggBorder: { borderBottomWidth: 1, borderBottomColor: colors.line },
   suggText: {
     fontSize: 15,
-    color: colors.tx,
+    color: colors.ink,
     fontFamily: fontFamily.body,
     textAlign: 'right',
   },

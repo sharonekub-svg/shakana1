@@ -4,9 +4,9 @@ import { fontFamily } from '@/theme/fonts';
 import { colors } from '@/theme/tokens';
 
 const CLAY = colors.ink;
-const LEAF = colors.acc;
+const LEAF = colors.primary;
 const FIELD_DARK = colors.ink;
-const FIELD_ACCENT = colors.acc;
+const FIELD_ACCENT = colors.primary;
 
 export function PlantMark({ size = 44, grainColor = CLAY, leafColor = LEAF }: { size?: number; grainColor?: string; leafColor?: string }) {
   return (
@@ -87,11 +87,11 @@ export function ShakanaLogoHero({ width = 300 }: { width?: number }) {
 
 // Compact: plant mark + "shakana" text side by side (for headers)
 export function ShakanaLogoCompact({ light = false, size = 28 }: { light?: boolean; size?: number }) {
-  const textColor = light ? colors.white : CLAY;
-  const leafColor = light ? colors.white : LEAF;
+  const textColor = light ? colors.primaryInk : CLAY;
+  const leafColor = light ? colors.primaryInk : LEAF;
   return (
     <View style={s.compact}>
-      <PlantMark size={size} grainColor={light ? colors.white : CLAY} leafColor={leafColor} />
+      <PlantMark size={size} grainColor={light ? colors.primaryInk : CLAY} leafColor={leafColor} />
       <Text style={[s.compactText, { color: textColor, fontSize: size * 0.75 }]}>shakana</Text>
     </View>
   );

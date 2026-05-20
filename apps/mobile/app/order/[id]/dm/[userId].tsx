@@ -173,7 +173,7 @@ export default function DmChat() {
       >
         {messagesQuery.isLoading ? (
           <View style={styles.loading}>
-            <ActivityIndicator color={colors.acc} />
+            <ActivityIndicator color={colors.primary} />
           </View>
         ) : data.length === 0 ? (
           <View style={styles.empty}>
@@ -226,7 +226,7 @@ export default function DmChat() {
               value={draft}
               onChangeText={setDraft}
               placeholder={isHe ? `כתוב ל-${recipientName}…` : `Message ${recipientName}…`}
-              placeholderTextColor={colors.mu2}
+              placeholderTextColor={colors.mauve}
               style={styles.input}
               multiline
               maxLength={1000}
@@ -262,37 +262,37 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: colors.br,
+    borderBottomColor: colors.line,
   },
   headerKicker: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 10,
     letterSpacing: 2,
-    color: colors.acc,
+    color: colors.primary,
   },
   headerTitle: {
     fontFamily: fontFamily.display,
     fontSize: 18,
-    color: colors.tx,
+    color: colors.ink,
     marginTop: 2,
   },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24, gap: 12 },
-  emptyTitle: { fontFamily: fontFamily.display, fontSize: 22, color: colors.tx, textAlign: 'center' },
-  emptyBody: { fontFamily: fontFamily.body, fontSize: 14, color: colors.mu, textAlign: 'center', lineHeight: 21 },
+  emptyTitle: { fontFamily: fontFamily.display, fontSize: 22, color: colors.ink, textAlign: 'center' },
+  emptyBody: { fontFamily: fontFamily.body, fontSize: 14, color: colors.ink3, textAlign: 'center', lineHeight: 21 },
   quickQuestionsWrap: { width: '100%', gap: 8, marginTop: 8 },
   quickQLabel: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 11,
     letterSpacing: 1,
-    color: colors.mu2,
+    color: colors.mauve,
     textTransform: 'uppercase',
     marginBottom: 2,
   },
   quickQChip: {
-    backgroundColor: colors.s1,
+    backgroundColor: colors.bgPaper,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     borderRadius: radii.md,
     paddingHorizontal: 14,
     paddingVertical: 10,
@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
   quickQText: {
     fontFamily: fontFamily.bodySemi,
     fontSize: 14,
-    color: colors.tx,
+    color: colors.ink,
   },
   list: { paddingHorizontal: 14, paddingTop: 12, paddingBottom: 18, gap: 6 },
   row: { flexDirection: 'row', marginVertical: 2 },
@@ -313,16 +313,16 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     gap: 2,
   },
-  bubbleMine: { backgroundColor: colors.acc, borderBottomRightRadius: 4 },
-  bubbleTheirs: { backgroundColor: colors.s1, borderBottomLeftRadius: 4, borderWidth: 1, borderColor: colors.br },
-  body: { fontFamily: fontFamily.body, fontSize: 14, color: colors.tx, lineHeight: 19 },
-  bodyMine: { color: colors.white },
-  time: { fontFamily: fontFamily.body, fontSize: 10, color: colors.mu2, alignSelf: 'flex-end', marginTop: 2 },
-  timeMine: { color: 'rgba(255,255,255,0.75)' },
+  bubbleMine: { backgroundColor: colors.primary, borderBottomRightRadius: 4 },
+  bubbleTheirs: { backgroundColor: colors.bgPaper, borderBottomLeftRadius: 4, borderWidth: 1, borderColor: colors.line },
+  body: { fontFamily: fontFamily.body, fontSize: 14, color: colors.ink, lineHeight: 19 },
+  bodyMine: { color: colors.primaryInk },
+  time: { fontFamily: fontFamily.body, fontSize: 10, color: colors.mauve, alignSelf: 'flex-end', marginTop: 2 },
+  timeMine: { color: 'rgba(251,245,234,0.75)' },
   composerWrap: {
     borderTopWidth: 1,
-    borderTopColor: colors.br,
-    backgroundColor: colors.bg,
+    borderTopColor: colors.line,
+    backgroundColor: colors.bgPage,
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
@@ -333,24 +333,24 @@ const styles = StyleSheet.create({
     maxHeight: 120,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    backgroundColor: colors.s1,
+    backgroundColor: colors.bgPaper,
     borderRadius: radii.lg,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     fontFamily: fontFamily.body,
     fontSize: 14,
-    color: colors.tx,
+    color: colors.ink,
   },
   sendBtn: {
     minHeight: 44,
     minWidth: 64,
     paddingHorizontal: 18,
     borderRadius: radii.pill,
-    backgroundColor: colors.acc,
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
     ...shadow.cta,
   },
-  sendBtnDisabled: { backgroundColor: colors.br },
-  sendBtnText: { fontFamily: fontFamily.bodyBold, fontSize: 14, color: colors.white },
+  sendBtnDisabled: { backgroundColor: colors.line2 },
+  sendBtnText: { fontFamily: fontFamily.bodyBold, fontSize: 14, color: colors.primaryInk },
 });

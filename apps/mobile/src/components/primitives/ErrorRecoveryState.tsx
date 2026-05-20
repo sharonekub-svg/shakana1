@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
-    backgroundColor: colors.bg,
+    backgroundColor: colors.bgPage,
   },
   algorithm: {
     position: 'absolute',
@@ -120,9 +120,9 @@ const styles = StyleSheet.create({
     maxWidth: 420,
     borderRadius: 28,
     padding: 28,
-    backgroundColor: colors.card,
+    backgroundColor: colors.bgPaper,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     alignItems: 'center',
     gap: 14,
     ...shadow.card,
@@ -140,20 +140,20 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bodyBold,
     fontSize: 11,
     letterSpacing: 2,
-    color: colors.white,
+    color: colors.primaryInk,
   },
   title: {
     fontFamily: fontFamily.display,
     fontSize: 26,
     lineHeight: 31,
-    color: colors.tx,
+    color: colors.ink,
     textAlign: 'center',
   },
   message: {
     fontFamily: fontFamily.body,
     fontSize: 15,
     lineHeight: 23,
-    color: colors.mu,
+    color: colors.ink3,
     textAlign: 'center',
   },
   detail: {
@@ -161,8 +161,8 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    backgroundColor: colors.s2,
-    color: colors.tx,
+    backgroundColor: colors.bgSoft,
+    color: colors.ink,
     fontFamily: fontFamily.body,
     fontSize: 12,
     lineHeight: 18,
@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
   primaryText: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 15,
-    color: colors.white,
+    color: colors.primaryInk,
   },
   secondary: {
     minHeight: 42,
@@ -191,7 +191,7 @@ const styles = StyleSheet.create({
   secondaryText: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 14,
-    color: colors.tx,
+    color: colors.ink,
     textDecorationLine: 'underline',
   },
 });

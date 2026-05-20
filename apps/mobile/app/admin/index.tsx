@@ -38,10 +38,10 @@ function formatDate(iso: string): string {
 
 function StatusBadge({ status }: { status: string }) {
   const tone =
-    status === 'cancelled' ? colors.err :
+    status === 'cancelled' ? colors.error :
     status === 'completed' ? '#111111' :
-    status === 'escrow' || status === 'paying' ? colors.hot :
-    colors.mu;
+    status === 'escrow' || status === 'paying' ? colors.leaf :
+    colors.ink3;
   return (
     <View style={[styles.badge, { borderColor: tone }]}>
       <Text style={[styles.badgeText, { color: tone }]}>{status}</Text>
@@ -173,7 +173,7 @@ export default function AdminDashboard() {
         value={search}
         onChangeText={setSearch}
         placeholder={tab === 'orders' ? 'Search product title…' : 'Search name or phone…'}
-        placeholderTextColor={colors.mu2}
+        placeholderTextColor={colors.mauve}
         style={styles.search}
       />
 
@@ -208,7 +208,7 @@ export default function AdminDashboard() {
 
       {tab === 'orders' ? (
         ordersQuery.isLoading ? (
-          <ActivityIndicator color={colors.mu} style={{ marginTop: 24 }} />
+          <ActivityIndicator color={colors.ink3} style={{ marginTop: 24 }} />
         ) : ordersQuery.error ? (
           <Text style={styles.error}>{(ordersQuery.error as Error).message}</Text>
         ) : (
@@ -223,7 +223,7 @@ export default function AdminDashboard() {
           />
         )
       ) : usersQuery.isLoading ? (
-        <ActivityIndicator color={colors.mu} style={{ marginTop: 24 }} />
+        <ActivityIndicator color={colors.ink3} style={{ marginTop: 24 }} />
       ) : usersQuery.error ? (
         <Text style={styles.error}>{(usersQuery.error as Error).message}</Text>
       ) : (
@@ -244,31 +244,31 @@ export default function AdminDashboard() {
 const styles = StyleSheet.create({
   screen: { paddingTop: 20, paddingBottom: 36, gap: 18, flex: 1 },
   header: { flexDirection: 'row', alignItems: 'flex-start', gap: 14 },
-  kicker: { fontFamily: fontFamily.bodyBold, fontSize: 10, letterSpacing: 2.4, color: colors.acc, marginBottom: 6 },
-  title: { fontFamily: fontFamily.display, fontSize: 28, color: colors.tx, lineHeight: 34 },
-  subtitle: { marginTop: 6, fontFamily: fontFamily.body, fontSize: 13, color: colors.mu },
+  kicker: { fontFamily: fontFamily.bodyBold, fontSize: 10, letterSpacing: 2.4, color: colors.primary, marginBottom: 6 },
+  title: { fontFamily: fontFamily.display, fontSize: 28, color: colors.ink, lineHeight: 34 },
+  subtitle: { marginTop: 6, fontFamily: fontFamily.body, fontSize: 13, color: colors.ink3 },
   tabs: { flexDirection: 'row', gap: 8 },
   tab: {
     flex: 1,
     paddingVertical: 10,
     borderRadius: radii.pill,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     alignItems: 'center',
   },
-  tabActive: { backgroundColor: colors.tx, borderColor: colors.tx },
-  tabText: { fontFamily: fontFamily.bodyBold, fontSize: 14, color: colors.mu },
-  tabTextActive: { color: colors.white },
+  tabActive: { backgroundColor: colors.ink, borderColor: colors.ink },
+  tabText: { fontFamily: fontFamily.bodyBold, fontSize: 14, color: colors.ink3 },
+  tabTextActive: { color: colors.primaryInk },
   search: {
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     borderRadius: radii.md,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontFamily: fontFamily.body,
     fontSize: 14,
-    color: colors.tx,
-    backgroundColor: colors.s1,
+    color: colors.ink,
+    backgroundColor: colors.bgPaper,
   },
   filterRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: {
@@ -276,27 +276,27 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: radii.pill,
     borderWidth: 1,
-    borderColor: colors.br,
-    backgroundColor: colors.s1,
+    borderColor: colors.line,
+    backgroundColor: colors.bgPaper,
   },
-  chipActive: { backgroundColor: colors.tx, borderColor: colors.tx },
-  chipText: { fontFamily: fontFamily.bodyBold, fontSize: 11, color: colors.mu, textTransform: 'uppercase', letterSpacing: 0.6 },
-  chipTextActive: { color: colors.white },
+  chipActive: { backgroundColor: colors.ink, borderColor: colors.ink },
+  chipText: { fontFamily: fontFamily.bodyBold, fontSize: 11, color: colors.ink3, textTransform: 'uppercase', letterSpacing: 0.6 },
+  chipTextActive: { color: colors.primaryInk },
   list: { gap: 8, paddingBottom: 40 },
   row: {
     flexDirection: 'row',
     gap: 12,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     borderRadius: radii.lg,
-    backgroundColor: colors.s1,
+    backgroundColor: colors.bgPaper,
     padding: 14,
     ...shadow.card,
   },
-  rowTitle: { fontFamily: fontFamily.bodyBold, fontSize: 14, color: colors.tx },
-  rowMeta: { fontFamily: fontFamily.body, fontSize: 12, color: colors.mu },
-  adminTag: { fontFamily: fontFamily.bodyBold, fontSize: 10, color: colors.hot, letterSpacing: 1 },
+  rowTitle: { fontFamily: fontFamily.bodyBold, fontSize: 14, color: colors.ink },
+  rowMeta: { fontFamily: fontFamily.body, fontSize: 12, color: colors.ink3 },
+  adminTag: { fontFamily: fontFamily.bodyBold, fontSize: 10, color: colors.leaf, letterSpacing: 1 },
   badge: {
     borderWidth: 1,
     borderRadius: radii.pill,
@@ -305,19 +305,19 @@ const styles = StyleSheet.create({
   },
   badgeText: { fontFamily: fontFamily.bodyBold, fontSize: 10, letterSpacing: 0.6, textTransform: 'uppercase' },
   dangerBtn: {
-    backgroundColor: colors.err,
+    backgroundColor: colors.error,
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: radii.pill,
   },
-  dangerBtnText: { fontFamily: fontFamily.bodyBold, fontSize: 12, color: colors.white },
+  dangerBtnText: { fontFamily: fontFamily.bodyBold, fontSize: 12, color: colors.primaryInk },
   primaryBtn: {
-    backgroundColor: colors.tx,
+    backgroundColor: colors.ink,
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: radii.pill,
   },
-  primaryBtnText: { fontFamily: fontFamily.bodyBold, fontSize: 12, color: colors.white },
-  empty: { fontFamily: fontFamily.body, fontSize: 13, color: colors.mu, textAlign: 'center', marginTop: 24 },
-  error: { fontFamily: fontFamily.body, fontSize: 13, color: colors.err, textAlign: 'center', marginTop: 24 },
+  primaryBtnText: { fontFamily: fontFamily.bodyBold, fontSize: 12, color: colors.primaryInk },
+  empty: { fontFamily: fontFamily.body, fontSize: 13, color: colors.ink3, textAlign: 'center', marginTop: 24 },
+  error: { fontFamily: fontFamily.body, fontSize: 13, color: colors.error, textAlign: 'center', marginTop: 24 },
 });

@@ -41,11 +41,11 @@ export default function PrivacyScreen() {
 const styles = StyleSheet.create({
   screen: { paddingTop: 20, paddingBottom: 36, gap: 18 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  kicker: { fontFamily: fontFamily.bodyBold, fontSize: 10, letterSpacing: 2.4, color: colors.acc, marginBottom: 4 },
-  title: { fontFamily: fontFamily.display, fontSize: 30, color: colors.tx },
-  subtitle: { marginTop: 8, fontFamily: fontFamily.body, fontSize: 13, lineHeight: 20, color: colors.mu },
-  card: { gap: 14, padding: 16, borderWidth: 1, borderColor: colors.br, borderRadius: radii.xl, backgroundColor: colors.s1, ...shadow.card },
+  kicker: { fontFamily: fontFamily.bodyBold, fontSize: 10, letterSpacing: 2.4, color: colors.primary, marginBottom: 4 },
+  title: { fontFamily: fontFamily.display, fontSize: 30, color: colors.ink },
+  subtitle: { marginTop: 8, fontFamily: fontFamily.body, fontSize: 13, lineHeight: 20, color: colors.ink3 },
+  card: { gap: 14, padding: 16, borderWidth: 1, borderColor: colors.line, borderRadius: radii.xl, backgroundColor: colors.bgPaper, ...shadow.card },
   point: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
-  check: { color: colors.err, fontFamily: fontFamily.bodyBold, fontSize: 18, lineHeight: 23 },
-  body: { flex: 1, fontFamily: fontFamily.body, fontSize: 14, lineHeight: 22, color: colors.tx },
+  check: { color: colors.error, fontFamily: fontFamily.bodyBold, fontSize: 18, lineHeight: 23 },
+  body: { flex: 1, fontFamily: fontFamily.body, fontSize: 14, lineHeight: 22, color: colors.ink },
 });

@@ -37,7 +37,7 @@ const { width: SCREEN_W } = Dimensions.get('window');
 
 const ROOT_STACK_OPTIONS = {
   headerShown: false,
-  contentStyle: { backgroundColor: colors.bg },
+  contentStyle: { backgroundColor: colors.bgPage },
   animation: 'slide_from_right' as const,
 };
 
@@ -475,10 +475,10 @@ const styles = StyleSheet.create({
   },
   contentWrap: {
     flex: 1,
-    backgroundColor: colors.bg,
+    backgroundColor: colors.bgPage,
   },
   splashOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.bg,
+    backgroundColor: colors.bgPage,
   },
 });

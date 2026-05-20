@@ -181,7 +181,7 @@ export default function InviteSheet() {
           <Text style={styles.oneLinkTitle}>{copy.oneLinkTitle}</Text>
           <Text style={styles.oneLinkBody}>{copy.oneLinkBody}</Text>
           {gen.isPending || !token ? (
-            <ActivityIndicator color={colors.acc} />
+            <ActivityIndicator color={colors.primary} />
           ) : (
             <Text style={styles.link} numberOfLines={1}>
               {universal}
@@ -223,30 +223,30 @@ export default function InviteSheet() {
 const styles = StyleSheet.create({
   whatsappBtn: {
     minHeight: 52,
-    borderRadius: radii.lg,
+    borderRadius: radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#000000',
+    backgroundColor: colors.ink,
   },
   whatsappBtnText: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 15,
-    color: '#FFFFFF',
+    color: colors.primaryInk,
     letterSpacing: 0.4,
   },
   doneBtn: {
     minHeight: 50,
-    borderRadius: radii.lg,
+    borderRadius: radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: colors.acc,
-    backgroundColor: colors.accLight,
+    borderColor: colors.primary,
+    backgroundColor: colors.bgTint,
   },
   doneBtnText: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 14,
-    color: colors.acc,
+    color: colors.primary,
   },
   header: {
     flexDirection: 'row',
@@ -254,39 +254,39 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 24,
   },
-  headerTitle: { fontFamily: fontFamily.display, fontSize: 22, color: colors.tx },
-  lead: { fontFamily: fontFamily.body, fontSize: 15, color: colors.mu, lineHeight: 24 },
+  headerTitle: { fontFamily: fontFamily.display, fontSize: 22, color: colors.ink },
+  lead: { fontFamily: fontFamily.body, fontSize: 15, color: colors.ink3, lineHeight: 24 },
   linkCard: {
-    backgroundColor: colors.navy,
-    borderColor: colors.acc,
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
     borderWidth: 1,
     borderRadius: radii.lg,
     padding: 16,
     gap: 8,
     alignItems: 'center',
   },
-  oneLinkTitle: { fontFamily: fontFamily.display, color: colors.white, fontSize: 20, textAlign: 'center' },
-  oneLinkBody: { fontFamily: fontFamily.body, color: 'rgba(255,255,255,0.78)', fontSize: 13, lineHeight: 19, textAlign: 'center' },
-  link: { fontFamily: fontFamily.bodySemi, color: colors.white, fontSize: 14 },
-  tap: { fontFamily: fontFamily.bodyBold, color: '#FFFFFF', fontSize: 12 },
-  deepNote: { fontFamily: fontFamily.body, color: colors.mu, fontSize: 11 },
+  oneLinkTitle: { fontFamily: fontFamily.display, color: colors.primaryInk, fontSize: 20, textAlign: 'center' },
+  oneLinkBody: { fontFamily: fontFamily.body, color: 'rgba(251,245,234,0.78)', fontSize: 13, lineHeight: 19, textAlign: 'center' },
+  link: { fontFamily: fontFamily.bodySemi, color: colors.primaryInk, fontSize: 14 },
+  tap: { fontFamily: fontFamily.bodyBold, color: colors.primaryInk, fontSize: 12 },
+  deepNote: { fontFamily: fontFamily.body, color: colors.ink3, fontSize: 11 },
   stepsCard: {
     gap: 8,
     padding: 16,
     borderRadius: radii.lg,
-    backgroundColor: colors.cardSoft,
+    backgroundColor: colors.bgPage,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
   },
   stepsTitle: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 14,
-    color: colors.tx,
+    color: colors.ink,
   },
   step: {
     fontFamily: fontFamily.body,
     fontSize: 13,
     lineHeight: 20,
-    color: colors.mu,
+    color: colors.ink3,
   },
 });

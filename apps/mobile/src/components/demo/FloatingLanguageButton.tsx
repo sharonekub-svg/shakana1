@@ -34,9 +34,9 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
     paddingHorizontal: 16,
     justifyContent: 'center',
-    backgroundColor: colors.s1,
+    backgroundColor: colors.bgPaper,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     ...shadow.glass,
   },
   pressed: {
@@ -44,14 +44,14 @@ const styles = StyleSheet.create({
     opacity: 0.9,
   },
   kicker: {
-    color: colors.acc,
+    color: colors.primary,
     fontFamily: fontFamily.bodyBold,
     fontSize: 9,
     letterSpacing: 1.2,
     textTransform: 'uppercase',
   },
   label: {
-    color: colors.tx,
+    color: colors.ink,
     fontFamily: fontFamily.bodyBold,
     fontSize: 13,
   },

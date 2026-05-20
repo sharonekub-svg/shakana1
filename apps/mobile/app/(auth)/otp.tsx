@@ -87,7 +87,7 @@ export default function Otp() {
   if (verified) {
     return (
       <ScreenBase style={[styles.screen, { alignItems: 'center', justifyContent: 'center' }]}>
-        <ActivityIndicator size="large" color={colors.acc} />
+        <ActivityIndicator size="large" color={colors.primary} />
       </ScreenBase>
     );
   }
@@ -119,12 +119,12 @@ export default function Otp() {
               keyboardType="number-pad"
               maxLength={1}
               autoFocus={i === 0}
-              selectionColor={colors.acc}
+              selectionColor={colors.primary}
               style={[
                 styles.box,
                 {
-                  borderColor: d ? colors.acc : colors.br,
-                  backgroundColor: d ? colors.white : colors.cardSoft,
+                  borderColor: d ? colors.primary : colors.line,
+                  backgroundColor: d ? colors.bgPaper : colors.bgPage,
                 },
               ]}
             />
@@ -161,22 +161,22 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bodyBold,
     fontSize: 10,
     letterSpacing: 2.4,
-    color: colors.acc,
+    color: colors.primary,
   },
   title: {
     fontFamily: fontFamily.display,
     fontSize: 30,
-    color: colors.tx,
+    color: colors.ink,
     lineHeight: 34,
   },
-  subtitle: { fontFamily: fontFamily.body, fontSize: 15, color: colors.mu, lineHeight: 24 },
+  subtitle: { fontFamily: fontFamily.body, fontSize: 15, color: colors.ink3, lineHeight: 24 },
   codeCard: {
     gap: 16,
     padding: 18,
-    borderRadius: 28,
-    backgroundColor: colors.s1,
+    borderRadius: 22,
+    backgroundColor: colors.bgPaper,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     ...shadow.card,
   },
   codeRow: {
@@ -192,11 +192,11 @@ const styles = StyleSheet.create({
     borderRadius: radii.lg,
     textAlign: 'center',
     fontSize: 24,
-    color: colors.tx,
+    color: colors.ink,
     fontFamily: fontFamily.bodyBold,
   },
   resendBlock: { alignItems: 'center', gap: 4 },
-  resendPrompt: { fontSize: 13, color: colors.mu, fontFamily: fontFamily.body },
-  resentOk: { fontSize: 13, color: colors.grn, fontFamily: fontFamily.bodyBold },
+  resendPrompt: { fontSize: 13, color: colors.ink3, fontFamily: fontFamily.body },
+  resentOk: { fontSize: 13, color: colors.leaf, fontFamily: fontFamily.bodyBold },
   spacer: { flex: 1 },
 });

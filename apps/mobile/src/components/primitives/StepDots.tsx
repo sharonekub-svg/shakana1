@@ -11,7 +11,7 @@ export function StepDots({ total, current }: { total: number; current: number })
             styles.dot,
             {
               width: i === current ? 22 : 6,
-              backgroundColor: i <= current ? colors.acc : colors.brBr,
+              backgroundColor: i <= current ? colors.primary : colors.line2,
             },
           ]}
         />

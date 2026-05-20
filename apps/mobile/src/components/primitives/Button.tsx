@@ -33,8 +33,8 @@ export function PrimaryBtn({ onPress, disabled, loading, label, testID }: Props)
         pressed && !isOff && { transform: [{ scale: 0.97 }], opacity: 0.82 },
       ]}
     >
-      {loading && <ActivityIndicator size="small" color={colors.mu} style={{ marginEnd: 8 }} />}
-      <Text style={[styles.primaryLabel, isOff && { color: colors.mu }]}>{label}</Text>
+      {loading && <ActivityIndicator size="small" color={colors.ink3} style={{ marginEnd: 8 }} />}
+      <Text style={[styles.primaryLabel, isOff && { color: colors.ink3 }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -80,7 +80,7 @@ export function TextBtn({
     <Pressable onPress={onPress} hitSlop={8}>
       <Text
         style={{
-          color: colors.acc,
+          color: colors.primary,
           fontSize: small ? 12 : 14,
           fontFamily: fontFamily.bodySemi,
           paddingVertical: 8,
@@ -119,36 +119,35 @@ export function PillCta({
 const styles = StyleSheet.create({
   primary: {
     width: '100%',
-    minHeight: 54,
-    borderRadius: radii.lg,
-    backgroundColor: colors.acc,
+    height: 50,
+    borderRadius: radii.pill,
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
     paddingHorizontal: 20,
   },
-  primaryOff: { backgroundColor: colors.br },
+  primaryOff: { backgroundColor: colors.line2, shadowOpacity: 0 },
   primaryLabel: {
-    color: colors.white,
+    color: colors.primaryInk,
     fontSize: 16,
     fontFamily: fontFamily.bodyBold,
     letterSpacing: 0.2,
   },
   secondary: {
     width: '100%',
-    minHeight: 52,
-    borderRadius: radii.lg,
-    backgroundColor: colors.s1,
-    borderColor: colors.br,
+    height: 50,
+    borderRadius: radii.pill,
+    backgroundColor: 'transparent',
+    borderColor: colors.line2,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
     paddingHorizontal: 18,
-    ...shadow.card,
   },
   secondaryLabel: {
-    color: colors.tx,
+    color: colors.ink,
     fontSize: 16,
     fontFamily: fontFamily.bodyBold,
   },
@@ -156,11 +155,11 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: 22,
     borderRadius: radii.pill,
-    backgroundColor: colors.acc,
+    backgroundColor: colors.primary,
     alignSelf: 'center',
   },
   pillLabel: {
-    color: colors.white,
+    color: colors.primaryInk,
     fontSize: 15,
     fontFamily: fontFamily.bodyBold,
   },

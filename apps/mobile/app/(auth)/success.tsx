@@ -49,10 +49,10 @@ export default function Success() {
     <ScreenBase style={styles.screen}>
       <View style={styles.mark}>
         <Svg width={44} height={44} viewBox="0 0 44 44" fill="none">
-          <Rect x="1" y="1" width="42" height="42" rx="12" stroke={colors.br} strokeWidth={1.5} />
+          <Rect x="1" y="1" width="42" height="42" rx="21" stroke={colors.line} strokeWidth={1.5} />
           <Path
             d="M10 22l8 8 16-18"
-            stroke={colors.white}
+            stroke={colors.primaryInk}
             strokeWidth={3.5}
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -64,7 +64,7 @@ export default function Success() {
         <Text style={styles.sub}>{t('auth.success.subtitle')}</Text>
       </View>
       <View style={styles.loadingRow}>
-        <ActivityIndicator color={colors.acc} size="small" />
+        <ActivityIndicator color={colors.primary} size="small" />
         <Text style={styles.loadingText}>{t('auth.success.routing')}</Text>
       </View>
     </ScreenBase>
@@ -81,12 +81,12 @@ const styles = StyleSheet.create({
     width: 88,
     height: 88,
     borderRadius: radii.pill,
-    backgroundColor: colors.navy,
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: colors.br,
-    ...shadow.card,
+    borderColor: colors.line2,
+    ...shadow.cta,
   },
   copy: {
     alignItems: 'center',
@@ -95,13 +95,13 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: fontFamily.display,
     fontSize: 30,
-    color: colors.tx,
+    color: colors.ink,
     textAlign: 'center',
   },
   sub: {
     fontFamily: fontFamily.body,
     fontSize: 15,
-    color: colors.mu,
+    color: colors.ink3,
     textAlign: 'center',
   },
   loadingRow: {
@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     fontSize: 14,
-    color: colors.mu,
+    color: colors.ink3,
     fontFamily: fontFamily.body,
   },
 });

@@ -64,8 +64,8 @@ const styles = StyleSheet.create({
     gap: 10,
     padding: 14,
     borderWidth: 1,
-    borderColor: colors.br,
-    backgroundColor: colors.s1,
+    borderColor: colors.line,
+    backgroundColor: colors.bgPaper,
     borderRadius: radii.xl,
   },
   wrapDark: {
@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bodyBold,
     fontSize: 11,
     letterSpacing: 1.6,
-    color: colors.tx,
+    color: colors.ink,
     textTransform: 'uppercase',
   },
   labelDark: { color: 'rgba(255,255,255,0.80)' },
@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.body,
     fontSize: 13,
     lineHeight: 20,
-    color: colors.mu,
+    color: colors.ink3,
   },
   subtitleDark: { color: 'rgba(255,255,255,0.50)' },
   row: {
@@ -100,8 +100,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: radii.pill,
     borderWidth: 1,
-    borderColor: colors.br,
-    backgroundColor: colors.s1,
+    borderColor: colors.line,
+    backgroundColor: colors.bgPaper,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -124,11 +124,11 @@ const styles = StyleSheet.create({
   pillText: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 12,
-    color: colors.tx,
+    color: colors.ink,
   },
   pillTextDark: { color: 'rgba(255,255,255,0.80)' },
   pillTextActive: {
-    color: colors.white,
+    color: colors.primaryInk,
   },
   pillTextActiveDark: {
     color: '#060A12',

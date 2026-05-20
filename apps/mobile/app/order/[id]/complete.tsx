@@ -13,10 +13,10 @@ import { useUiStore } from '@/stores/uiStore';
 function Check() {
   return (
     <Svg width={44} height={44} viewBox="0 0 44 44" fill="none">
-      <Rect x="1" y="1" width="42" height="42" stroke={colors.tx} strokeWidth={1.5} />
+      <Rect x="1" y="1" width="42" height="42" rx="21" stroke={colors.line} strokeWidth={1.5} />
       <Path
         d="M10 22l9 9 15-18"
-        stroke={colors.white}
+        stroke={colors.primaryInk}
         strokeWidth={3.5}
         strokeLinecap="square"
         strokeLinejoin="miter"
@@ -34,7 +34,7 @@ export default function Complete() {
   if (isLoading || !data) {
     return (
       <ScreenBase style={{ alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator color={colors.acc} />
+        <ActivityIndicator color={colors.primary} />
       </ScreenBase>
     );
   }
@@ -95,40 +95,40 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 24,
   },
-  headerTitle: { fontFamily: fontFamily.display, fontSize: 22, color: colors.tx },
+  headerTitle: { fontFamily: fontFamily.display, fontSize: 22, color: colors.ink },
   heroBlock: { alignItems: 'center', gap: 14, marginTop: 16, marginBottom: 28 },
   circle: {
     width: 88,
     height: 88,
-    borderRadius: radii.md,
-    backgroundColor: colors.grn,
+    borderRadius: radii.pill,
+    backgroundColor: colors.leaf,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: colors.tx,
+    borderColor: colors.line2,
   },
-  title: { fontFamily: fontFamily.display, fontSize: 28, color: colors.tx },
-  sub: { fontFamily: fontFamily.body, fontSize: 15, color: colors.mu, textAlign: 'center' },
+  title: { fontFamily: fontFamily.display, fontSize: 28, color: colors.ink },
+  sub: { fontFamily: fontFamily.body, fontSize: 15, color: colors.ink3, textAlign: 'center' },
   receipt: {
-    backgroundColor: colors.s1,
-    borderColor: colors.br,
+    backgroundColor: colors.bgPaper,
+    borderColor: colors.line,
     borderWidth: 1,
-    borderRadius: radii.md,
+    borderRadius: 22,
     padding: 18,
     gap: 10,
     marginBottom: 24,
   },
-  receiptTitle: { fontFamily: fontFamily.bodySemi, fontSize: 15, color: colors.tx, marginBottom: 4 },
+  receiptTitle: { fontFamily: fontFamily.bodySemi, fontSize: 15, color: colors.ink, marginBottom: 4 },
   receiptRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  rowK: { fontFamily: fontFamily.body, color: colors.mu, fontSize: 14 },
-  rowV: { fontFamily: fontFamily.bodySemi, color: colors.tx, fontSize: 14 },
+  rowK: { fontFamily: fontFamily.body, color: colors.ink3, fontSize: 14 },
+  rowV: { fontFamily: fontFamily.bodySemi, color: colors.ink, fontSize: 14 },
   zaraBtn: {
-    backgroundColor: colors.tx,
-    borderRadius: radii.md,
+    backgroundColor: colors.primary,
+    borderRadius: radii.pill,
     paddingVertical: 16,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: colors.tx,
+    borderColor: colors.primary,
   },
-  zaraLabel: { color: colors.white, fontFamily: fontFamily.bodySemi, fontSize: 16 },
+  zaraLabel: { color: colors.primaryInk, fontFamily: fontFamily.bodySemi, fontSize: 16 },
 });

@@ -106,8 +106,8 @@ export default function PayWeb() {
       appearance: {
         theme: 'stripe' as const,
         variables: {
-          colorPrimary: colors.acc,
-          colorText: colors.tx,
+          colorPrimary: colors.primary,
+          colorText: colors.ink,
           borderRadius: `${radii.sm}px`,
           fontFamily: 'Rubik, sans-serif',
         },
@@ -154,7 +154,7 @@ export default function PayWeb() {
   if (isLoading) {
     return (
       <ScreenBase style={styles.center}>
-        <ActivityIndicator color={colors.acc} />
+        <ActivityIndicator color={colors.primary} />
       </ScreenBase>
     );
   }
@@ -191,7 +191,7 @@ export default function PayWeb() {
         </View>
       ) : loadingIntent || !clientSecret ? (
         <View style={styles.card}>
-          <ActivityIndicator color={colors.acc} />
+          <ActivityIndicator color={colors.primary} />
           <Text style={styles.warningBody}>{intentError || 'Preparing secure payment...'}</Text>
           {intentError ? <PrimaryBtn label="Try again" onPress={() => setIntentAttempt((attempt) => attempt + 1)} /> : null}
         </View>
@@ -218,52 +218,52 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontFamily: fontFamily.display,
     fontSize: 22,
-    color: colors.tx,
+    color: colors.ink,
   },
   card: {
     gap: 12,
     padding: 18,
     borderRadius: radii.lg,
-    backgroundColor: colors.s1,
+    backgroundColor: colors.bgPaper,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
   },
   paymentBox: {
     gap: 18,
     padding: 18,
     borderRadius: radii.lg,
-    backgroundColor: colors.s1,
+    backgroundColor: colors.bgPaper,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
   },
   lead: {
     fontFamily: fontFamily.body,
     fontSize: 14,
-    color: colors.mu,
+    color: colors.ink3,
     textAlign: 'center',
   },
   amount: {
     fontFamily: fontFamily.display,
     fontSize: 40,
-    color: colors.tx,
+    color: colors.ink,
     textAlign: 'center',
   },
   elementWrap: {
     padding: 14,
     borderRadius: radii.md,
     borderWidth: 1,
-    borderColor: colors.br,
-    backgroundColor: colors.cardSoft,
+    borderColor: colors.line,
+    backgroundColor: colors.bgPage,
   },
   warningTitle: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 16,
-    color: colors.tx,
+    color: colors.ink,
   },
   warningBody: {
     fontFamily: fontFamily.body,
     fontSize: 13,
     lineHeight: 20,
-    color: colors.mu,
+    color: colors.ink3,
   },
 });

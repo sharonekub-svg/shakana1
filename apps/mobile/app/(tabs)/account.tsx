@@ -15,15 +15,15 @@ import { useSignOut } from '@/api/auth';
 import { resetAnalytics } from '@/lib/posthog';
 import { useUiStore } from '@/stores/uiStore';
 
-const ECO_BG = colors.bg;
-const ECO_DARK = colors.ink;
+const ECO_BG = colors.bgSoft;
+const ECO_DARK = colors.ink2;
 
 function IconOrders() {
   return (
     <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
       <Path
         d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
-        stroke={colors.mu}
+        stroke={colors.ink3}
         strokeWidth={1.8}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -37,7 +37,7 @@ function IconAddress() {
     <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
       <Path
         d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z"
-        fill={colors.mu}
+        fill={colors.ink3}
       />
     </Svg>
   );
@@ -48,7 +48,7 @@ function IconPayments() {
     <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
       <Path
         d="M3 10h18M7 15h1m4 0h1M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-        stroke={colors.mu}
+        stroke={colors.ink3}
         strokeWidth={1.8}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -62,7 +62,7 @@ function IconNotifications() {
     <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
       <Path
         d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-        stroke={colors.mu}
+        stroke={colors.ink3}
         strokeWidth={1.8}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -76,7 +76,7 @@ function IconLanguage() {
     <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
       <Path
         d="M3 5h12M9 3v2m-3.232 13.232l2.122-4.243m0 0L12 8.5l3.11 5.489m-9.342 2.243h6.464M21 3l-6 18"
-        stroke={colors.mu}
+        stroke={colors.ink3}
         strokeWidth={1.8}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -90,14 +90,14 @@ function IconGear() {
     <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
       <Path
         d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-        stroke={colors.tx}
+        stroke={colors.ink}
         strokeWidth={1.8}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <Path
         d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-        stroke={colors.tx}
+        stroke={colors.ink}
         strokeWidth={1.8}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -111,7 +111,7 @@ function IconBug() {
     <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
       <Path
         d="M8 2l1.5 1.5M16 2l-1.5 1.5M12 4a4 4 0 00-4 4v5a4 4 0 008 0V8a4 4 0 00-4-4zM8 8H4m16 0h-4M8 13H4m16 0h-4M9 19l-2 2m8-2l2 2"
-        stroke={colors.mu}
+        stroke={colors.ink3}
         strokeWidth={1.8}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -125,14 +125,14 @@ function IconAdmin() {
     <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
       <Path
         d="M12 2L4 6v6c0 5 3.5 9 8 10 4.5-1 8-5 8-10V6l-8-4z"
-        stroke={colors.hot}
+        stroke={colors.leaf}
         strokeWidth={1.8}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <Path
         d="M9 12l2 2 4-4"
-        stroke={colors.hot}
+        stroke={colors.leaf}
         strokeWidth={1.8}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -146,14 +146,14 @@ function IconFAQ() {
     <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
       <Path
         d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z"
-        stroke={colors.mu}
+        stroke={colors.ink3}
         strokeWidth={1.8}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <Path
         d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01"
-        stroke={colors.mu}
+        stroke={colors.ink3}
         strokeWidth={1.8}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -167,7 +167,7 @@ function IconBell() {
     <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
       <Path
         d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-        stroke={colors.tx}
+        stroke={colors.ink}
         strokeWidth={1.8}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -495,7 +495,7 @@ export default function AccountTab() {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: colors.bg,
+    backgroundColor: colors.bgPage,
   },
   topBar: {
     flexDirection: 'row',
@@ -511,9 +511,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   topBarTitle: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 17,
-    color: colors.tx,
+    fontFamily: fontFamily.display,
+    fontSize: 18,
+    color: colors.ink,
     letterSpacing: 0.2,
   },
   scroll: {
@@ -531,7 +531,7 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: colors.mu2,
+    backgroundColor: colors.mauve,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.xs,
@@ -539,35 +539,35 @@ const styles = StyleSheet.create({
   avatarText: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 26,
-    color: colors.s1,
+    color: colors.bgPaper,
     letterSpacing: 1,
   },
   profileName: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 22,
-    color: colors.tx,
+    color: colors.ink,
     textAlign: 'center',
   },
   profileAddress: {
     fontFamily: fontFamily.body,
     fontSize: 14,
-    color: colors.mu,
+    color: colors.ink3,
     textAlign: 'center',
   },
   profileMember: {
     fontFamily: fontFamily.body,
     fontSize: 12,
-    color: colors.mu2,
+    color: colors.mauve,
     textAlign: 'center',
   },
   statsRow: {
     flexDirection: 'row',
     borderRadius: radii.lg,
-    backgroundColor: colors.s1,
+    backgroundColor: colors.bgPaper,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     overflow: 'hidden',
-    ...shadow.glass,
+    ...shadow.card,
   },
   statCard: {
     flex: 1,
@@ -578,17 +578,17 @@ const styles = StyleSheet.create({
   statCardMiddle: {
     borderLeftWidth: 1,
     borderRightWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
   },
   statNumber: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 22,
-    color: colors.tx,
+    color: colors.ink,
   },
   statLabel: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 10,
-    color: colors.mu2,
+    color: colors.mauve,
     letterSpacing: 1.2,
     textTransform: 'uppercase',
   },
@@ -609,21 +609,20 @@ const styles = StyleSheet.create({
     color: ECO_DARK,
   },
   sectionHeader: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 11,
-    letterSpacing: 1.4,
-    color: colors.mu2,
-    textTransform: 'uppercase',
+    fontFamily: fontFamily.display,
+    fontSize: 19,
+    color: colors.ink,
     marginBottom: -4,
     marginTop: 4,
+    paddingHorizontal: 18,
   },
   listCard: {
-    backgroundColor: colors.s1,
+    backgroundColor: colors.bgPaper,
     borderRadius: radii.lg,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     overflow: 'hidden',
-    ...shadow.glass,
+    ...shadow.card,
   },
   row: {
     flexDirection: 'row',
@@ -633,11 +632,15 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   rowPressed: {
-    backgroundColor: colors.bg,
+    backgroundColor: colors.bgSoft,
   },
   rowIcon: {
-    width: 28,
+    width: 30,
+    height: 30,
+    borderRadius: 10,
+    backgroundColor: colors.bgSoft,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   rowCopy: {
     flex: 1,
@@ -646,22 +649,22 @@ const styles = StyleSheet.create({
   rowLabel: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 15,
-    color: colors.tx,
+    color: colors.ink,
   },
   rowSubtitle: {
     fontFamily: fontFamily.body,
     fontSize: 12,
-    color: colors.mu2,
+    color: colors.ink3,
   },
   chevron: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 20,
-    color: colors.mu2,
+    color: colors.ink3,
     lineHeight: 22,
   },
   divider: {
     height: 1,
-    backgroundColor: colors.br,
+    backgroundColor: colors.line,
     marginLeft: 56,
   },
   signOut: {
@@ -674,7 +677,7 @@ const styles = StyleSheet.create({
   signOutText: {
     fontFamily: fontFamily.body,
     fontSize: 13,
-    color: colors.err,
+    color: colors.error,
     textAlign: 'center',
   },
 });

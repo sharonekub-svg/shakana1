@@ -15,7 +15,7 @@ import { usePaymentSettingsStore } from '@/stores/paymentSettingsStore';
 import { useAuthStore } from '@/stores/authStore';
 import { useLocale } from '@/i18n/locale';
 
-function ShieldCheckIcon({ size = 22, color = colors.acc }: { size?: number; color?: string }) {
+function ShieldCheckIcon({ size = 22, color = colors.primary }: { size?: number; color?: string }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
       <Path d="M12 2L3 6v6c0 5 4 9 9 10 5-1 9-5 9-10V6l-9-4z" />
@@ -26,7 +26,7 @@ function ShieldCheckIcon({ size = 22, color = colors.acc }: { size?: number; col
 
 function LockIcon() {
   return (
-    <Svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke={colors.mu} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+    <Svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke={colors.ink3} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
       <Path d="M19 11H5a2 2 0 00-2 2v7a2 2 0 002 2h14a2 2 0 002-2v-7a2 2 0 00-2-2z" />
       <Path d="M7 11V7a5 5 0 0110 0v4" />
     </Svg>
@@ -110,7 +110,7 @@ export default function Pay() {
 
       {!order ? (
         <View style={{ alignItems: 'center', justifyContent: 'center', flex: 1 }}>
-          <ActivityIndicator color={colors.acc} />
+          <ActivityIndicator color={colors.primary} />
         </View>
       ) : (
         <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
@@ -221,7 +221,7 @@ export default function Pay() {
             style={({ pressed }) => [styles.guaranteeCard, pressed && { opacity: 0.92 }]}
           >
             <View style={styles.guaranteeIcon}>
-              <ShieldCheckIcon size={22} color={colors.acc} />
+              <ShieldCheckIcon size={22} color={colors.primary} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.guaranteeTitle}>
@@ -271,7 +271,7 @@ export default function Pay() {
         <Pressable style={styles.modalBackdrop} onPress={() => setGuaranteeOpen(false)}>
           <Pressable style={styles.modalSheet} onPress={(e) => e.stopPropagation()}>
             <View style={styles.modalIconWrap}>
-              <ShieldCheckIcon size={32} color={colors.acc} />
+              <ShieldCheckIcon size={32} color={colors.primary} />
             </View>
             <Text style={styles.modalTitle}>
               {isHe ? 'איך הכסף שלך מוגן' : 'How your money is protected'}
@@ -326,10 +326,9 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   headerKicker: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 11,
-    letterSpacing: 2.4,
-    color: colors.acc,
+    fontFamily: fontFamily.display,
+    fontSize: 18,
+    color: colors.ink,
   },
   scroll: {
     paddingHorizontal: 18,
@@ -346,10 +345,10 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: colors.br,
+    backgroundColor: colors.line,
   },
   stepDotActive: {
-    backgroundColor: colors.acc,
+    backgroundColor: colors.primary,
     opacity: 0.4,
   },
   stepDotCurrent: {
@@ -361,26 +360,26 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bodyBold,
     fontSize: 10,
     letterSpacing: 1.6,
-    color: colors.mu2,
+    color: colors.mauve,
     marginLeft: 4,
   },
   titleBlock: { gap: 6 },
   title: {
     fontFamily: fontFamily.display,
     fontSize: 30,
-    color: colors.tx,
+    color: colors.ink,
   },
   subtitle: {
     fontFamily: fontFamily.body,
     fontSize: 14,
-    color: colors.mu,
+    color: colors.ink3,
     lineHeight: 20,
   },
   itemsCard: {
-    backgroundColor: colors.s1,
-    borderRadius: 26,
+    backgroundColor: colors.bgPaper,
+    borderRadius: 22,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     padding: 18,
     gap: 0,
     ...shadow.card,
@@ -389,7 +388,7 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bodyBold,
     fontSize: 11,
     letterSpacing: 1.6,
-    color: colors.mu,
+    color: colors.ink3,
     textTransform: 'uppercase',
     marginBottom: 14,
   },
@@ -401,24 +400,24 @@ const styles = StyleSheet.create({
   },
   itemRowBorder: {
     borderTopWidth: 1,
-    borderTopColor: colors.br,
+    borderTopColor: colors.line,
   },
   itemName: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 15,
-    color: colors.tx,
+    color: colors.ink,
   },
   itemMeta: {
     fontFamily: fontFamily.body,
     fontSize: 12,
-    color: colors.mu,
+    color: colors.ink3,
     marginTop: 2,
   },
   privateBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: colors.s2,
+    backgroundColor: colors.bgSoft,
     borderRadius: radii.pill,
     paddingHorizontal: 8,
     paddingVertical: 4,
@@ -427,18 +426,18 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bodyBold,
     fontSize: 9,
     letterSpacing: 1,
-    color: colors.mu,
+    color: colors.ink3,
   },
   itemPrice: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 15,
-    color: colors.tx,
+    color: colors.ink,
   },
   breakdownCard: {
-    backgroundColor: colors.s1,
-    borderRadius: 26,
+    backgroundColor: colors.bgPaper,
+    borderRadius: 22,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     padding: 18,
     gap: 12,
     ...shadow.card,
@@ -447,7 +446,7 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bodyBold,
     fontSize: 11,
     letterSpacing: 1.6,
-    color: colors.mu,
+    color: colors.ink3,
     textTransform: 'uppercase',
     marginBottom: 2,
   },
@@ -459,58 +458,58 @@ const styles = StyleSheet.create({
   breakdownLabel: {
     fontFamily: fontFamily.body,
     fontSize: 14,
-    color: colors.mu,
+    color: colors.ink3,
     flex: 1,
   },
   breakdownLabelGreen: {
-    color: '#111111',
+    color: colors.leaf,
   },
   breakdownValue: {
     fontFamily: fontFamily.bodySemi,
     fontSize: 14,
-    color: colors.tx,
+    color: colors.ink,
   },
   breakdownValueGreen: {
-    color: '#111111',
+    color: colors.leaf,
   },
   breakdownDivider: {
     height: 1,
-    backgroundColor: colors.br,
+    backgroundColor: colors.line,
     marginVertical: 2,
   },
   breakdownLabelTotal: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 16,
-    color: colors.tx,
+    color: colors.ink,
     flex: 1,
   },
   breakdownValueTotal: {
     fontFamily: fontFamily.display,
     fontSize: 22,
-    color: colors.tx,
+    color: colors.ink,
   },
   warningCard: {
-    backgroundColor: colors.cardSoft,
+    backgroundColor: colors.bgPage,
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     padding: 18,
     gap: 8,
   },
   warningTitle: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 15,
-    color: colors.tx,
+    color: colors.ink,
   },
   warningBody: {
     fontFamily: fontFamily.body,
     fontSize: 13,
-    color: colors.mu,
+    color: colors.ink3,
     lineHeight: 20,
   },
   warningBtn: {
     marginTop: 4,
-    backgroundColor: colors.acc,
+    backgroundColor: colors.primary,
     borderRadius: radii.pill,
     paddingVertical: 12,
     paddingHorizontal: 20,
@@ -519,13 +518,13 @@ const styles = StyleSheet.create({
   warningBtnText: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 13,
-    color: colors.white,
+    color: colors.primaryInk,
   },
   methodsCard: {
-    backgroundColor: colors.s1,
+    backgroundColor: colors.bgPaper,
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     padding: 18,
     gap: 10,
     ...shadow.card,
@@ -534,24 +533,24 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bodyBold,
     fontSize: 11,
     letterSpacing: 1.6,
-    color: colors.mu,
+    color: colors.ink3,
     textTransform: 'uppercase',
   },
   methodRow: {
     gap: 4,
     paddingVertical: 10,
     borderTopWidth: 1,
-    borderTopColor: colors.br,
+    borderTopColor: colors.line,
   },
   methodName: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 13,
-    color: colors.tx,
+    color: colors.ink,
   },
   methodLink: {
     fontFamily: fontFamily.body,
     fontSize: 13,
-    color: colors.acc,
+    color: colors.primary,
   },
   finePrintRow: {
     flexDirection: 'row',
@@ -562,12 +561,12 @@ const styles = StyleSheet.create({
   finePrint: {
     fontFamily: fontFamily.body,
     fontSize: 12,
-    color: colors.mu2,
+    color: colors.mauve,
     lineHeight: 18,
     flex: 1,
   },
   payBtn: {
-    backgroundColor: colors.acc,
+    backgroundColor: colors.primary,
     borderRadius: radii.pill,
     paddingVertical: 18,
     alignItems: 'center',
@@ -575,62 +574,62 @@ const styles = StyleSheet.create({
     ...shadow.cta,
   },
   payBtnDisabled: {
-    backgroundColor: colors.br,
+    backgroundColor: colors.line2,
   },
   payBtnText: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 16,
-    color: colors.white,
+    color: colors.primaryInk,
     letterSpacing: 0.4,
   },
   guaranteeCard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: colors.accLight,
+    backgroundColor: colors.bgTint,
     borderRadius: radii.lg,
     borderWidth: 1,
-    borderColor: colors.acc,
+    borderColor: colors.mauve,
     padding: 14,
   },
   guaranteeIcon: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: colors.s1,
+    backgroundColor: colors.bgPaper,
     alignItems: 'center',
     justifyContent: 'center',
   },
   guaranteeTitle: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 13,
-    color: colors.tx,
+    color: colors.ink,
     marginBottom: 3,
   },
   guaranteeBody: {
     fontFamily: fontFamily.body,
     fontSize: 12,
-    color: colors.mu,
+    color: colors.ink3,
     lineHeight: 17,
   },
   guaranteeChevron: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 20,
-    color: colors.mu,
+    color: colors.ink3,
     paddingHorizontal: 4,
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(15, 15, 20, 0.55)',
+    backgroundColor: 'rgba(43,26,24,0.55)',
     alignItems: 'center',
     justifyContent: 'flex-end',
   },
   modalSheet: {
     width: '100%',
     maxWidth: 520,
-    backgroundColor: colors.s1,
-    borderTopLeftRadius: radii.xxl,
-    borderTopRightRadius: radii.xxl,
+    backgroundColor: colors.bgPaper,
+    borderTopLeftRadius: radii.xl,
+    borderTopRightRadius: radii.xl,
     paddingHorizontal: 22,
     paddingTop: 24,
     paddingBottom: 32,
@@ -641,14 +640,14 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: colors.accLight,
+    backgroundColor: colors.bgTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
   modalTitle: {
     fontFamily: fontFamily.display,
     fontSize: 24,
-    color: colors.tx,
+    color: colors.ink,
   },
   modalStep: {
     flexDirection: 'row',
@@ -659,28 +658,28 @@ const styles = StyleSheet.create({
     width: 26,
     height: 26,
     borderRadius: 13,
-    backgroundColor: colors.acc,
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
   modalStepNumText: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 12,
-    color: colors.white,
+    color: colors.primaryInk,
   },
   modalStepTitle: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 14,
-    color: colors.tx,
+    color: colors.ink,
   },
   modalStepBody: {
     fontFamily: fontFamily.body,
     fontSize: 13,
-    color: colors.mu,
+    color: colors.ink3,
     lineHeight: 19,
   },
   modalCta: {
-    backgroundColor: colors.tx,
+    backgroundColor: colors.primary,
     borderRadius: radii.pill,
     paddingVertical: 16,
     alignItems: 'center',
@@ -689,6 +688,6 @@ const styles = StyleSheet.create({
   modalCtaText: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 15,
-    color: colors.white,
+    color: colors.primaryInk,
   },
 });

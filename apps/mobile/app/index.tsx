@@ -18,7 +18,7 @@ export default function Index() {
 
   return (
     <View style={styles.loading}>
-      <ActivityIndicator size="small" color={colors.mu} />
+      <ActivityIndicator size="small" color={colors.ink3} />
     </View>
   );
 }
@@ -28,6 +28,6 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.bg,
+    backgroundColor: colors.bgPage,
   },
 });

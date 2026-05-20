@@ -121,18 +121,18 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bodyBold,
     fontSize: 10,
     letterSpacing: 2.4,
-    color: colors.acc,
+    color: colors.primary,
   },
   title: {
     fontFamily: fontFamily.display,
     fontSize: 30,
-    color: colors.tx,
+    color: colors.ink,
     lineHeight: 34,
   },
   subtitle: {
     fontFamily: fontFamily.body,
     fontSize: 15,
-    color: colors.mu,
+    color: colors.ink3,
     lineHeight: 24,
   },
   form: {

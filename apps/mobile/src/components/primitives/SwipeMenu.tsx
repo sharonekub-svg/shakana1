@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
     lineHeight: W > 375 ? 58 : 48,
   },
   navLabelActive: {
-    color: colors.white,
+    color: colors.primaryInk,
   },
   navSub: {
     fontFamily: fontFamily.body,
@@ -218,6 +218,6 @@ const styles = StyleSheet.create({
     width: 22,
     height: 2,
     borderRadius: 1,
-    backgroundColor: colors.white,
+    backgroundColor: colors.primaryInk,
   },
 });

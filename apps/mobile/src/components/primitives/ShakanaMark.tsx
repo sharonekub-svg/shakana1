@@ -25,17 +25,17 @@ export function ShakanaMark({ size = 88, style }: { size?: number; style?: ViewS
 
 const styles = StyleSheet.create({
   mark: {
-    backgroundColor: colors.goldLight,
+    backgroundColor: colors.bgSoft,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 14,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     ...shadow.card,
   },
   wordmark: {
     fontFamily: fontFamily.body,
-    color: colors.acc,
+    color: colors.primary,
     includeFontPadding: false,
     textAlign: 'center',
     textTransform: 'lowercase',

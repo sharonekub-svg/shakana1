@@ -53,7 +53,7 @@ export default function Phone() {
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           placeholder={t('auth.phone.placeholder')}
-          placeholderTextColor={colors.mu}
+          placeholderTextColor={colors.ink3}
           keyboardType="email-address"
           inputMode="email"
           autoCorrect={false}
@@ -62,7 +62,7 @@ export default function Phone() {
           textContentType="emailAddress"
           style={[
             styles.input,
-            { borderColor: focused ? colors.acc : colors.br },
+            { borderColor: focused ? 'rgba(110,52,55,0.20)' : colors.line },
           ]}
           onSubmitEditing={submit}
         />
@@ -97,38 +97,38 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bodyBold,
     fontSize: 10,
     letterSpacing: 2.4,
-    color: colors.acc,
+    color: colors.primary,
   },
   title: {
     fontFamily: fontFamily.display,
     fontSize: 30,
-    color: colors.tx,
+    color: colors.ink,
     lineHeight: 34,
   },
   subtitle: {
     fontFamily: fontFamily.body,
     fontSize: 15,
-    color: colors.mu,
+    color: colors.ink3,
     lineHeight: 24,
     maxWidth: 320,
   },
   inputCard: {
     padding: 12,
-    borderRadius: 28,
-    backgroundColor: colors.s1,
+    borderRadius: 22,
+    backgroundColor: colors.bgPaper,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     ...shadow.card,
   },
   input: {
     flex: 1,
-    backgroundColor: colors.cardSoft,
+    backgroundColor: colors.bgPage,
     borderWidth: 1,
     borderRadius: radii.pill,
     paddingHorizontal: 18,
     paddingVertical: 15,
     fontSize: 16,
-    color: colors.tx,
+    color: colors.ink,
     fontFamily: fontFamily.body,
     textAlign: 'left',
     writingDirection: 'ltr',
@@ -141,7 +141,7 @@ const styles = StyleSheet.create({
   footerText: {
     fontFamily: fontFamily.body,
     fontSize: 12,
-    color: colors.mu,
+    color: colors.ink3,
     textAlign: 'center',
     lineHeight: 18,
   },

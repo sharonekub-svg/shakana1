@@ -19,13 +19,13 @@ export function NumField({ label, value, onChange, placeholder }: Props) {
         value={value}
         onChangeText={(v) => onChange(v.replace(/\D/g, ''))}
         placeholder={placeholder}
-        placeholderTextColor={colors.mu}
+        placeholderTextColor={colors.ink3}
         keyboardType="number-pad"
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         autoCorrect={false}
         autoComplete="off"
-        style={[styles.input, { borderColor: focused ? colors.acc : colors.br }]}
+        style={[styles.input, { borderColor: focused ? colors.primary : colors.line }]}
       />
     </View>
   );
@@ -35,18 +35,18 @@ const styles = StyleSheet.create({
   wrap: { flex: 1, gap: 6 },
   label: {
     fontSize: 13,
-    color: colors.mu,
+    color: colors.ink3,
     fontFamily: fontFamily.bodyBold,
   },
   input: {
-    backgroundColor: colors.s1,
+    backgroundColor: colors.bgPaper,
     borderWidth: 1,
     borderRadius: radii.pill,
     paddingHorizontal: 12,
     paddingVertical: 15,
     fontSize: 16,
     textAlign: 'center',
-    color: colors.tx,
+    color: colors.ink,
     fontFamily: fontFamily.body,
     minHeight: 54,
     ...shadow.card,

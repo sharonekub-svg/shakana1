@@ -137,7 +137,7 @@ export default function OrderShell() {
   if (isLoading) {
     return (
       <ScreenBase style={{ alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator color={colors.acc} />
+        <ActivityIndicator color={colors.primary} />
       </ScreenBase>
     );
   }
@@ -263,7 +263,7 @@ export default function OrderShell() {
                 </View>
               ))}
               {participantCount > 4 ? (
-                <View style={[styles.neighborAvatar, { backgroundColor: colors.mu2, marginLeft: -10 }]}>
+                <View style={[styles.neighborAvatar, { backgroundColor: colors.mauve, marginLeft: -10 }]}>
                   <Text style={styles.neighborAvatarText}>+{participantCount - 4}</Text>
                 </View>
               ) : null}
@@ -286,7 +286,7 @@ export default function OrderShell() {
           <View style={styles.itemsList}>
             {myItems.map((item) => (
               <View key={item.id} style={styles.itemCard}>
-                <View style={[styles.itemColorDot, { backgroundColor: colors.acc }]} />
+                <View style={[styles.itemColorDot, { backgroundColor: colors.primary }]} />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.itemName} numberOfLines={1}>{item.title}</Text>
                   {item.size ? <Text style={styles.itemMeta}>{item.size}</Text> : null}
@@ -397,13 +397,13 @@ export default function OrderShell() {
             <Rect x={0} y={0} width={0} height={0} />
             <View style={styles.qrPlaceholder}>
               <Svg width={56} height={56} viewBox="0 0 56 56" fill="none">
-                <Rect x={4} y={4} width={20} height={20} rx={3} stroke={colors.tx} strokeWidth={2.5} />
-                <Rect x={32} y={4} width={20} height={20} rx={3} stroke={colors.tx} strokeWidth={2.5} />
-                <Rect x={4} y={32} width={20} height={20} rx={3} stroke={colors.tx} strokeWidth={2.5} />
-                <Rect x={9} y={9} width={10} height={10} rx={1} fill={colors.tx} />
-                <Rect x={37} y={9} width={10} height={10} rx={1} fill={colors.tx} />
-                <Rect x={9} y={37} width={10} height={10} rx={1} fill={colors.tx} />
-                <Path d="M32 32h6v6h-6zM40 32h6v6h-6zM32 40h6v6h-6zM40 40h6v6h-6z" fill={colors.tx} />
+                <Rect x={4} y={4} width={20} height={20} rx={3} stroke={colors.ink} strokeWidth={2.5} />
+                <Rect x={32} y={4} width={20} height={20} rx={3} stroke={colors.ink} strokeWidth={2.5} />
+                <Rect x={4} y={32} width={20} height={20} rx={3} stroke={colors.ink} strokeWidth={2.5} />
+                <Rect x={9} y={9} width={10} height={10} rx={1} fill={colors.ink} />
+                <Rect x={37} y={9} width={10} height={10} rx={1} fill={colors.ink} />
+                <Rect x={9} y={37} width={10} height={10} rx={1} fill={colors.ink} />
+                <Path d="M32 32h6v6h-6zM40 32h6v6h-6zM32 40h6v6h-6zM40 40h6v6h-6z" fill={colors.ink} />
               </Svg>
             </View>
             <View style={{ flex: 1 }}>
@@ -474,13 +474,13 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   headerKicker: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 11,
-    letterSpacing: 2.4,
-    color: colors.acc,
+    fontFamily: fontFamily.display,
+    fontSize: 18,
+    letterSpacing: 0,
+    color: colors.ink,
   },
   statusBadge: {
-    backgroundColor: colors.accLight,
+    backgroundColor: colors.bgTint,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: radii.pill,
@@ -489,7 +489,7 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bodyBold,
     fontSize: 11,
     letterSpacing: 1.2,
-    color: colors.acc,
+    color: colors.primary,
   },
   scroll: {
     paddingHorizontal: 18,
@@ -503,7 +503,7 @@ const styles = StyleSheet.create({
   orderTitle: {
     fontFamily: fontFamily.display,
     fontSize: 28,
-    color: colors.tx,
+    color: colors.ink,
     lineHeight: 34,
   },
   metaRow: {
@@ -512,7 +512,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   storePill: {
-    backgroundColor: colors.s2,
+    backgroundColor: colors.bgSoft,
     borderRadius: radii.pill,
     paddingHorizontal: 12,
     paddingVertical: 5,
@@ -521,10 +521,10 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bodyBold,
     fontSize: 10,
     letterSpacing: 1.2,
-    color: colors.mu,
+    color: colors.ink3,
   },
   timerPill: {
-    backgroundColor: colors.accLight,
+    backgroundColor: colors.bgTint,
     borderRadius: radii.pill,
     paddingHorizontal: 12,
     paddingVertical: 5,
@@ -533,11 +533,11 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bodyBold,
     fontSize: 11,
     letterSpacing: 0.8,
-    color: colors.acc,
+    color: colors.primary,
   },
   savingsHero: {
-    backgroundColor: colors.navy,
-    borderRadius: 26,
+    backgroundColor: colors.primary,
+    borderRadius: 22,
     padding: 20,
     flexDirection: 'row',
     alignItems: 'center',
@@ -549,13 +549,13 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bodyBold,
     fontSize: 10,
     letterSpacing: 1.4,
-    color: 'rgba(250,246,239,0.65)',
+    color: 'rgba(251,245,234,0.65)',
     textTransform: 'uppercase',
   },
   savingsHeroAmount: {
     fontFamily: fontFamily.display,
     fontSize: 36,
-    color: colors.white,
+    color: colors.primaryInk,
   },
   savingsHeroRight: { alignItems: 'flex-end', gap: 8 },
   neighborAvatarRow: { flexDirection: 'row', alignItems: 'center' },
@@ -566,45 +566,45 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: colors.navy,
+    borderColor: colors.primary,
   },
   neighborAvatarText: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 13,
-    color: colors.white,
+    color: colors.primaryInk,
   },
   savingsHeroNeighbors: {
     fontFamily: fontFamily.body,
     fontSize: 12,
-    color: 'rgba(250,246,239,0.72)',
+    color: 'rgba(251,245,234,0.72)',
   },
   sectionTitle: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 11,
     letterSpacing: 2,
-    color: colors.mu,
+    color: colors.ink3,
     textTransform: 'uppercase',
     marginTop: 4,
   },
   emptyItemsCard: {
-    backgroundColor: colors.s1,
+    backgroundColor: colors.bgPaper,
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     padding: 20,
     alignItems: 'center',
   },
   emptyItemsText: {
     fontFamily: fontFamily.body,
     fontSize: 14,
-    color: colors.mu2,
+    color: colors.mauve,
   },
   itemsList: { gap: 10 },
   itemCard: {
-    backgroundColor: colors.s1,
+    backgroundColor: colors.bgPaper,
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     padding: 16,
     flexDirection: 'row',
     alignItems: 'center',
@@ -619,16 +619,16 @@ const styles = StyleSheet.create({
   itemName: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 15,
-    color: colors.tx,
+    color: colors.ink,
   },
   itemMeta: {
     fontFamily: fontFamily.body,
     fontSize: 12,
-    color: colors.mu,
+    color: colors.ink3,
     marginTop: 2,
   },
   privateBadge: {
-    backgroundColor: colors.s2,
+    backgroundColor: colors.bgSoft,
     borderRadius: radii.pill,
     paddingHorizontal: 8,
     paddingVertical: 3,
@@ -637,18 +637,18 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bodyBold,
     fontSize: 9,
     letterSpacing: 1,
-    color: colors.mu,
+    color: colors.ink3,
   },
   itemPrice: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 14,
-    color: colors.tx,
+    color: colors.ink,
   },
   neighborsCard: {
-    backgroundColor: colors.s1,
+    backgroundColor: colors.bgPaper,
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     padding: 18,
     gap: 12,
     ...shadow.card,
@@ -666,32 +666,32 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: colors.white,
+    borderColor: colors.bgPage,
   },
   neighborAvatarSmText: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 11,
-    color: colors.white,
+    color: colors.primaryInk,
   },
   neighborsCount: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 16,
-    color: colors.tx,
+    color: colors.ink,
   },
   neighborsMeta: {
     fontFamily: fontFamily.body,
     fontSize: 13,
-    color: colors.mu,
+    color: colors.ink3,
     marginTop: 2,
   },
   neighborsPrivacyNote: {
     fontFamily: fontFamily.body,
     fontSize: 12,
-    color: colors.mu2,
+    color: colors.mauve,
     lineHeight: 18,
   },
   addItemToggle: {
-    backgroundColor: colors.accLight,
+    backgroundColor: colors.bgTint,
     borderRadius: radii.pill,
     paddingVertical: 12,
     paddingHorizontal: 20,
@@ -700,13 +700,13 @@ const styles = StyleSheet.create({
   addItemToggleText: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 14,
-    color: colors.acc,
+    color: colors.primary,
   },
   addCard: {
-    backgroundColor: colors.s1,
-    borderRadius: 26,
+    backgroundColor: colors.bgPaper,
+    borderRadius: 22,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     padding: 18,
     gap: 12,
     ...shadow.card,
@@ -714,21 +714,21 @@ const styles = StyleSheet.create({
   addCardTitle: {
     fontFamily: fontFamily.display,
     fontSize: 20,
-    color: colors.tx,
+    color: colors.ink,
     marginBottom: 4,
   },
   hintText: {
     fontFamily: fontFamily.body,
     fontSize: 13,
-    color: colors.mu,
+    color: colors.ink3,
   },
   errorText: {
     fontFamily: fontFamily.bodySemi,
     fontSize: 13,
-    color: colors.err,
+    color: colors.error,
   },
   detectedCard: {
-    backgroundColor: colors.accLight,
+    backgroundColor: colors.bgTint,
     borderRadius: 16,
     padding: 12,
     gap: 4,
@@ -737,19 +737,19 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bodyBold,
     fontSize: 11,
     letterSpacing: 1,
-    color: colors.acc,
+    color: colors.primary,
     textTransform: 'uppercase',
   },
   detectedTitle: {
     fontFamily: fontFamily.bodySemi,
     fontSize: 14,
-    color: colors.tx,
+    color: colors.ink,
   },
   optionGroup: { gap: 8 },
   optionLabel: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 12,
-    color: colors.mu,
+    color: colors.ink3,
     letterSpacing: 0.6,
   },
   optionRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
@@ -758,32 +758,32 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: radii.pill,
     borderWidth: 1,
-    borderColor: colors.br,
-    backgroundColor: colors.s1,
+    borderColor: colors.line,
+    backgroundColor: colors.bgPaper,
   },
-  optionChipActive: { backgroundColor: colors.tx, borderColor: colors.tx },
-  optionChipText: { fontFamily: fontFamily.bodySemi, fontSize: 13, color: colors.mu },
-  optionChipTextActive: { color: colors.white },
+  optionChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  optionChipText: { fontFamily: fontFamily.bodySemi, fontSize: 13, color: colors.ink3 },
+  optionChipTextActive: { color: colors.primaryInk },
   addBtn: {
-    backgroundColor: colors.acc,
+    backgroundColor: colors.primary,
     borderRadius: radii.pill,
     paddingVertical: 16,
     alignItems: 'center',
     marginTop: 4,
     ...shadow.cta,
   },
-  addBtnDisabled: { backgroundColor: colors.br },
+  addBtnDisabled: { backgroundColor: colors.line2 },
   addBtnText: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 15,
-    color: colors.white,
+    color: colors.primaryInk,
     letterSpacing: 0.4,
   },
   inviteCard: {
-    backgroundColor: colors.s1,
-    borderRadius: 26,
+    backgroundColor: colors.bgPaper,
+    borderRadius: 22,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     padding: 18,
     gap: 14,
     ...shadow.card,
@@ -797,26 +797,26 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 16,
-    backgroundColor: colors.s1,
+    backgroundColor: colors.bgSoft,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     alignItems: 'center',
     justifyContent: 'center',
   },
   inviteTitle: {
     fontFamily: fontFamily.display,
     fontSize: 20,
-    color: colors.tx,
+    color: colors.ink,
   },
   inviteBody: {
     fontFamily: fontFamily.body,
     fontSize: 13,
-    color: colors.mu,
+    color: colors.ink3,
     marginTop: 4,
     lineHeight: 19,
   },
   waBtn: {
-    backgroundColor: '#000000',
+    backgroundColor: colors.ink,
     borderRadius: radii.pill,
     paddingVertical: 15,
     flexDirection: 'row',
@@ -828,14 +828,14 @@ const styles = StyleSheet.create({
   waBtnText: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 15,
-    color: colors.white,
+    color: colors.primaryInk,
     letterSpacing: 0.4,
   },
   chatBtn: {
     marginTop: 10,
-    backgroundColor: colors.s1,
+    backgroundColor: 'transparent',
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line2,
     borderRadius: radii.pill,
     paddingVertical: 13,
     alignItems: 'center',
@@ -844,12 +844,12 @@ const styles = StyleSheet.create({
   chatBtnText: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 14,
-    color: colors.tx,
+    color: colors.ink,
     letterSpacing: 0.3,
   },
   closeBtn: {
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     borderRadius: radii.pill,
     paddingVertical: 14,
     alignItems: 'center',
@@ -857,10 +857,10 @@ const styles = StyleSheet.create({
   closeBtnText: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 14,
-    color: colors.mu,
+    color: colors.ink3,
   },
   checkoutBtn: {
-    backgroundColor: colors.navy,
+    backgroundColor: colors.primary,
     borderRadius: radii.pill,
     paddingVertical: 16,
     alignItems: 'center',
@@ -869,18 +869,18 @@ const styles = StyleSheet.create({
   checkoutBtnText: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 15,
-    color: colors.white,
+    color: colors.primaryInk,
     letterSpacing: 0.4,
   },
   errorTitle: {
     fontFamily: fontFamily.display,
     fontSize: 20,
-    color: colors.tx,
+    color: colors.ink,
     textAlign: 'center',
     marginBottom: 20,
   },
   errorBtn: {
-    backgroundColor: colors.acc,
+    backgroundColor: colors.primary,
     borderRadius: radii.pill,
     paddingHorizontal: 24,
     paddingVertical: 14,
@@ -888,13 +888,13 @@ const styles = StyleSheet.create({
   errorBtnText: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 14,
-    color: colors.white,
+    color: colors.primaryInk,
   },
   cartCard: {
-    backgroundColor: colors.s1,
+    backgroundColor: colors.bgPaper,
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     padding: 16,
     gap: 0,
   },
@@ -904,16 +904,16 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     marginTop: 8,
     borderTopWidth: 1,
-    borderTopColor: colors.br,
+    borderTopColor: colors.line,
   },
   cartTotalLabel: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 14,
-    color: colors.tx,
+    color: colors.ink,
   },
   cartTotalValue: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 14,
-    color: colors.tx,
+    color: colors.ink,
   },
 });

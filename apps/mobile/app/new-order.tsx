@@ -285,7 +285,7 @@ export default function NewOrderScreen() {
               value={leaderName}
               onChangeText={setLeaderName}
               placeholder={isHe ? 'למשל: שרון, דוד, מיכל' : 'e.g. Sharon, David, Michal'}
-              placeholderTextColor={colors.mu2}
+              placeholderTextColor={colors.mauve}
               style={styles.input}
               autoCorrect={false}
               autoCapitalize="words"
@@ -330,7 +330,7 @@ export default function NewOrderScreen() {
               value={address}
               onChangeText={setAddress}
               placeholder={isHe ? 'לדוגמה: הרצל 12, פתח תקווה' : 'Example: Herzl 12, Petah Tikva'}
-              placeholderTextColor={colors.mu2}
+              placeholderTextColor={colors.mauve}
               style={[styles.input, address.length > 0 && !completeAddress && styles.inputWarning]}
               autoComplete="street-address"
               autoCorrect={false}
@@ -361,7 +361,7 @@ export default function NewOrderScreen() {
               value={orderName}
               onChangeText={setOrderName}
               placeholder={isHe ? 'למשל: זרא קומה 3, איקאה ביחד' : 'e.g. Floor 3 Zara Run, IKEA Together'}
-              placeholderTextColor={colors.mu2}
+              placeholderTextColor={colors.mauve}
               style={styles.input}
             />
             {orderName.trim().length > 0 ? (
@@ -536,104 +536,104 @@ export default function NewOrderScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen:  { flex: 1, backgroundColor: colors.bg },
+  screen:  { flex: 1, backgroundColor: colors.bgPage },
   content: { minHeight: '100%', alignItems: 'center', padding: 14, paddingBottom: 34 },
   phoneFrame: { width: '100%', maxWidth: 460, gap: 16 },
 
   topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 4 },
-  iconButton: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.s1, borderWidth: 1, borderColor: colors.br },
-  iconText: { color: colors.tx, fontFamily: fontFamily.bodyBold, fontSize: 18 },
-  livePip: { backgroundColor: colors.accLight, borderColor: colors.acc },
-  livePipText: { fontSize: 10, fontFamily: fontFamily.bodyBold, letterSpacing: 1, color: colors.acc },
+  iconButton: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bgPaper, borderWidth: 1, borderColor: colors.line },
+  iconText: { color: colors.ink, fontFamily: fontFamily.bodyBold, fontSize: 18 },
+  livePip: { backgroundColor: colors.bgTint, borderColor: colors.primary },
+  livePipText: { fontSize: 10, fontFamily: fontFamily.bodyBold, letterSpacing: 1, color: colors.primary },
   brandMark: { minWidth: 116, minHeight: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.ink },
-  brandText: { color: colors.white, fontFamily: fontFamily.display, fontSize: 19, lineHeight: 22 },
+  brandText: { color: colors.primaryInk, fontFamily: fontFamily.display, fontSize: 19, lineHeight: 22 },
 
-  stepRail: { flexDirection: 'row', gap: 8, padding: 6, borderRadius: radii.pill, backgroundColor: colors.s2 },
+  stepRail: { flexDirection: 'row', gap: 8, padding: 6, borderRadius: radii.pill, backgroundColor: colors.bgSoft },
   stepItem: { flex: 1, minHeight: 58, alignItems: 'center', justifyContent: 'center', gap: 4 },
-  stepDot: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.s1, borderWidth: 1, borderColor: colors.br },
+  stepDot: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bgPaper, borderWidth: 1, borderColor: colors.line },
   stepDotActive: { backgroundColor: colors.ink, borderColor: colors.ink },
-  stepDotText: { color: colors.mu, fontFamily: fontFamily.bodyBold, fontSize: 11 },
-  stepDotTextActive: { color: colors.white },
-  stepLabel: { color: colors.mu, fontFamily: fontFamily.bodyBold, fontSize: 10 },
-  stepLabelActive: { color: colors.tx },
+  stepDotText: { color: colors.ink3, fontFamily: fontFamily.bodyBold, fontSize: 11 },
+  stepDotTextActive: { color: colors.primaryInk },
+  stepLabel: { color: colors.ink3, fontFamily: fontFamily.bodyBold, fontSize: 10 },
+  stepLabelActive: { color: colors.ink },
 
-  card: { borderRadius: 30, padding: 18, backgroundColor: colors.s1, borderWidth: 1, borderColor: colors.br, gap: 14, ...shadow.card },
-  cardKicker: { color: colors.acc, fontFamily: fontFamily.bodyBold, fontSize: 11, letterSpacing: 1.1, textTransform: 'uppercase' },
-  cardTitle: { color: colors.tx, fontFamily: fontFamily.display, fontSize: 31, lineHeight: 34 },
-  cardBody: { color: colors.mu, fontFamily: fontFamily.bodySemi, fontSize: 13, lineHeight: 19 },
+  card: { borderRadius: 30, padding: 18, backgroundColor: colors.bgPaper, borderWidth: 1, borderColor: colors.line, gap: 14, ...shadow.card },
+  cardKicker: { color: colors.primary, fontFamily: fontFamily.bodyBold, fontSize: 11, letterSpacing: 1.1, textTransform: 'uppercase' },
+  cardTitle: { color: colors.ink, fontFamily: fontFamily.display, fontSize: 31, lineHeight: 34 },
+  cardBody: { color: colors.ink3, fontFamily: fontFamily.bodySemi, fontSize: 13, lineHeight: 19 },
 
-  input: { minHeight: 54, borderRadius: 18, borderWidth: 1, borderColor: colors.brBr, backgroundColor: colors.s2, paddingHorizontal: 16, color: colors.tx, fontFamily: fontFamily.bodyBold, fontSize: 15 },
-  inputWarning: { borderColor: colors.acc, backgroundColor: colors.accLight },
-  warning: { color: colors.acc, fontFamily: fontFamily.bodyBold, fontSize: 12 },
+  input: { minHeight: 54, borderRadius: 18, borderWidth: 1, borderColor: colors.line2, backgroundColor: colors.bgSoft, paddingHorizontal: 16, color: colors.ink, fontFamily: fontFamily.bodyBold, fontSize: 15 },
+  inputWarning: { borderColor: colors.primary, backgroundColor: colors.bgTint },
+  warning: { color: colors.primary, fontFamily: fontFamily.bodyBold, fontSize: 12 },
   suggestions: { gap: 7 },
-  suggestionButton: { borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10, borderWidth: 1, borderColor: colors.br, backgroundColor: colors.s2 },
-  suggestionText: { color: colors.tx, fontFamily: fontFamily.bodySemi, fontSize: 13 },
+  suggestionButton: { borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.bgSoft },
+  suggestionText: { color: colors.ink, fontFamily: fontFamily.bodySemi, fontSize: 13 },
 
   storeList: { gap: 10 },
-  storeCard: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 22, borderWidth: 1, borderColor: colors.br, backgroundColor: colors.s2, padding: 8 },
-  storeCardActive: { borderWidth: 2, borderColor: colors.ink, backgroundColor: colors.s2 },
+  storeCard: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 22, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.bgSoft, padding: 8 },
+  storeCardActive: { borderWidth: 2, borderColor: colors.ink, backgroundColor: colors.bgSoft },
   storeImage: { width: 94, height: 78, borderRadius: 17, overflow: 'hidden', alignItems: 'flex-end', justifyContent: 'flex-start', padding: 8 },
   storeCopy: { flex: 1, minWidth: 0 },
-  storeName: { color: colors.tx, fontFamily: fontFamily.display, fontSize: 26 },
-  storeTagline: { color: colors.mu, fontFamily: fontFamily.bodySemi, fontSize: 12, lineHeight: 17 },
+  storeName: { color: colors.ink, fontFamily: fontFamily.display, fontSize: 26 },
+  storeTagline: { color: colors.ink3, fontFamily: fontFamily.bodySemi, fontSize: 12, lineHeight: 17 },
 
-  namePreview: { backgroundColor: colors.accLight, borderRadius: 16, padding: 12, borderWidth: 1, borderColor: colors.acc, gap: 4 },
-  namePreviewLabel: { fontFamily: fontFamily.bodyBold, fontSize: 10, letterSpacing: 1.4, color: colors.acc, textTransform: 'uppercase' },
-  namePreviewValue: { fontFamily: fontFamily.bodyBold, fontSize: 13, color: colors.tx },
+  namePreview: { backgroundColor: colors.bgTint, borderRadius: 16, padding: 12, borderWidth: 1, borderColor: colors.primary, gap: 4 },
+  namePreviewLabel: { fontFamily: fontFamily.bodyBold, fontSize: 10, letterSpacing: 1.4, color: colors.primary, textTransform: 'uppercase' },
+  namePreviewValue: { fontFamily: fontFamily.bodyBold, fontSize: 13, color: colors.ink },
 
-  timerBox: { borderRadius: 22, backgroundColor: colors.s2, borderWidth: 1, borderColor: colors.br, padding: 12, gap: 10 },
-  timerTitle: { color: colors.tx, fontFamily: fontFamily.display, fontSize: 22 },
-  timerSub: { color: colors.mu, fontFamily: fontFamily.bodySemi, fontSize: 13, lineHeight: 19 },
+  timerBox: { borderRadius: 22, backgroundColor: colors.bgSoft, borderWidth: 1, borderColor: colors.line, padding: 12, gap: 10 },
+  timerTitle: { color: colors.ink, fontFamily: fontFamily.display, fontSize: 22 },
+  timerSub: { color: colors.ink3, fontFamily: fontFamily.bodySemi, fontSize: 13, lineHeight: 19 },
   timerDisplay: { alignItems: 'center', marginBottom: 4 },
-  timerNum: { fontFamily: fontFamily.display, fontSize: 56, color: colors.tx, lineHeight: 60 },
+  timerNum: { fontFamily: fontFamily.display, fontSize: 56, color: colors.ink, lineHeight: 60 },
   timerUnitRow: { flexDirection: 'row', gap: 8, marginBottom: 4, justifyContent: 'center' },
-  timerUnitChip: { paddingHorizontal: 16, paddingVertical: 7, borderRadius: radii.xl, borderWidth: 1.5, borderColor: colors.br, backgroundColor: colors.s1 },
-  timerUnitChipActive: { borderColor: colors.acc, backgroundColor: colors.accLight },
-  timerUnitChipText: { fontFamily: fontFamily.bodyBold, fontSize: 13, color: colors.mu },
-  timerUnitChipTextActive: { color: colors.acc },
+  timerUnitChip: { paddingHorizontal: 16, paddingVertical: 7, borderRadius: radii.xl, borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.bgPaper },
+  timerUnitChipActive: { borderColor: colors.primary, backgroundColor: colors.bgTint },
+  timerUnitChipText: { fontFamily: fontFamily.bodyBold, fontSize: 13, color: colors.ink3 },
+  timerUnitChipTextActive: { color: colors.primary },
   timerTrack: { position: 'relative' },
   timerRow: { alignItems: 'center' },
-  timerChip: { width: TIMER_CHIP_W, height: 48, borderRadius: radii.xl, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: colors.br, backgroundColor: colors.s1, marginHorizontal: 4 },
-  timerChipActive: { borderColor: colors.acc, backgroundColor: colors.accLight },
-  timerChipText: { fontFamily: fontFamily.display, fontSize: 18, color: colors.mu },
-  timerChipTextActive: { color: colors.acc },
+  timerChip: { width: TIMER_CHIP_W, height: 48, borderRadius: radii.xl, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.bgPaper, marginHorizontal: 4 },
+  timerChipActive: { borderColor: colors.primary, backgroundColor: colors.bgTint },
+  timerChipText: { fontFamily: fontFamily.display, fontSize: 18, color: colors.ink3 },
+  timerChipTextActive: { color: colors.primary },
 
   summaryCard: { backgroundColor: colors.ink, borderRadius: radii.xl, padding: 16, gap: 12, ...shadow.cta },
   summaryLabel: { fontFamily: fontFamily.bodyBold, fontSize: 10, letterSpacing: 2, color: 'rgba(255,255,255,0.45)', textTransform: 'uppercase' },
   summaryRow: { flexDirection: 'row', alignItems: 'center' },
   summaryItem: { flex: 1, alignItems: 'center', gap: 4 },
   summaryItemLabel: { fontFamily: fontFamily.bodyBold, fontSize: 10, letterSpacing: 1.4, color: 'rgba(255,255,255,0.45)', textTransform: 'uppercase' },
-  summaryItemValue: { fontFamily: fontFamily.display, fontSize: 15, color: colors.white, lineHeight: 20 },
+  summaryItemValue: { fontFamily: fontFamily.display, fontSize: 15, color: colors.primaryInk, lineHeight: 20 },
   summaryDivider: { width: 1, height: 36, backgroundColor: 'rgba(255,255,255,0.12)' },
 
   liveCard: { alignItems: 'center', gap: 10, paddingVertical: 16 },
-  liveTitle: { fontFamily: fontFamily.display, fontSize: 36, color: colors.tx, textAlign: 'center', lineHeight: 40 },
-  liveSub: { fontFamily: fontFamily.body, fontSize: 14, color: colors.mu, textAlign: 'center' },
-  liveLockBadge: { backgroundColor: colors.s2, borderRadius: radii.pill, paddingHorizontal: 14, paddingVertical: 7, borderWidth: 1, borderColor: colors.br, marginTop: 4 },
-  liveLockTx: { fontFamily: fontFamily.bodyBold, fontSize: 12, color: colors.mu },
+  liveTitle: { fontFamily: fontFamily.display, fontSize: 36, color: colors.ink, textAlign: 'center', lineHeight: 40 },
+  liveSub: { fontFamily: fontFamily.body, fontSize: 14, color: colors.ink3, textAlign: 'center' },
+  liveLockBadge: { backgroundColor: colors.bgSoft, borderRadius: radii.pill, paddingHorizontal: 14, paddingVertical: 7, borderWidth: 1, borderColor: colors.line, marginTop: 4 },
+  liveLockTx: { fontFamily: fontFamily.bodyBold, fontSize: 12, color: colors.ink3 },
 
-  participantsBox: { borderRadius: 18, backgroundColor: colors.s2, borderWidth: 1, borderColor: colors.br, padding: 14, gap: 10 },
-  participantsLabel: { fontFamily: fontFamily.bodyBold, fontSize: 10, letterSpacing: 1.8, color: colors.mu, textTransform: 'uppercase' },
+  participantsBox: { borderRadius: 18, backgroundColor: colors.bgSoft, borderWidth: 1, borderColor: colors.line, padding: 14, gap: 10 },
+  participantsLabel: { fontFamily: fontFamily.bodyBold, fontSize: 10, letterSpacing: 1.8, color: colors.ink3, textTransform: 'uppercase' },
   participantRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   participantAvatar: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.ink },
-  participantAvatarText: { fontFamily: fontFamily.bodyBold, fontSize: 13, color: colors.white },
-  participantName: { flex: 1, fontFamily: fontFamily.bodySemi, fontSize: 14, color: colors.tx },
-  founderBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: radii.pill, backgroundColor: colors.accLight, borderWidth: 1, borderColor: colors.acc },
-  founderBadgeText: { fontFamily: fontFamily.bodyBold, fontSize: 11, color: colors.acc, letterSpacing: 0.5 },
+  participantAvatarText: { fontFamily: fontFamily.bodyBold, fontSize: 13, color: colors.primaryInk },
+  participantName: { flex: 1, fontFamily: fontFamily.bodySemi, fontSize: 14, color: colors.ink },
+  founderBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: radii.pill, backgroundColor: colors.bgTint, borderWidth: 1, borderColor: colors.primary },
+  founderBadgeText: { fontFamily: fontFamily.bodyBold, fontSize: 11, color: colors.primary, letterSpacing: 0.5 },
 
-  inviteBox: { borderRadius: 18, backgroundColor: colors.s2, borderWidth: 1, borderColor: colors.br, padding: 14, gap: 8 },
-  inviteLabel: { fontFamily: fontFamily.bodyBold, fontSize: 10, letterSpacing: 1.8, color: colors.mu, textTransform: 'uppercase' },
-  inviteLinkText: { flex: 1, fontFamily: fontFamily.bodyBold, fontSize: 13, color: colors.tx, letterSpacing: 0.3 },
+  inviteBox: { borderRadius: 18, backgroundColor: colors.bgSoft, borderWidth: 1, borderColor: colors.line, padding: 14, gap: 8 },
+  inviteLabel: { fontFamily: fontFamily.bodyBold, fontSize: 10, letterSpacing: 1.8, color: colors.ink3, textTransform: 'uppercase' },
+  inviteLinkText: { flex: 1, fontFamily: fontFamily.bodyBold, fontSize: 13, color: colors.ink, letterSpacing: 0.3 },
   inviteRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  copyBtn: { backgroundColor: colors.accLight, borderRadius: radii.pill, paddingHorizontal: 14, paddingVertical: 8, borderWidth: 1, borderColor: colors.acc },
-  copyBtnTx: { fontFamily: fontFamily.bodyBold, fontSize: 12, color: colors.acc },
+  copyBtn: { backgroundColor: colors.bgTint, borderRadius: radii.pill, paddingHorizontal: 14, paddingVertical: 8, borderWidth: 1, borderColor: colors.primary },
+  copyBtnTx: { fontFamily: fontFamily.bodyBold, fontSize: 12, color: colors.primary },
 
   footer: { gap: 10 },
-  primaryButton: { minHeight: 58, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.acc, borderWidth: 1, borderColor: colors.acc, ...shadow.cta },
+  primaryButton: { minHeight: 58, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary, borderWidth: 1, borderColor: colors.primary, ...shadow.cta },
   primaryButtonDark: { backgroundColor: colors.ink, borderColor: colors.ink },
-  primaryButtonText: { color: colors.white, fontFamily: fontFamily.bodyBold, fontSize: 14, textAlign: 'center' },
+  primaryButtonText: { color: colors.primaryInk, fontFamily: fontFamily.bodyBold, fontSize: 14, textAlign: 'center' },
   primaryButtonOff: { opacity: 0.35 },
-  secondaryButton: { minHeight: 52, borderRadius: 22, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: colors.brBr, backgroundColor: colors.s1 },
-  secondaryButtonText: { color: colors.tx, fontFamily: fontFamily.bodyBold, fontSize: 14 },
-  validationHint: { textAlign: 'center', color: colors.mu, fontFamily: fontFamily.body, fontSize: 13, marginTop: -8 },
+  secondaryButton: { minHeight: 52, borderRadius: 22, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: colors.line2, backgroundColor: colors.bgPaper },
+  secondaryButtonText: { color: colors.ink, fontFamily: fontFamily.bodyBold, fontSize: 14 },
+  validationHint: { textAlign: 'center', color: colors.ink3, fontFamily: fontFamily.body, fontSize: 13, marginTop: -8 },
 });

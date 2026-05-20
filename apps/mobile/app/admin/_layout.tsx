@@ -6,7 +6,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { useProfile } from '@/api/profile';
 import { colors } from '@/theme/tokens';
 
-const STACK_OPTIONS = { headerShown: false, contentStyle: { backgroundColor: colors.bg } };
+const STACK_OPTIONS = { headerShown: false, contentStyle: { backgroundColor: colors.bgPage } };
 
 export default function AdminLayout() {
   const router = useRouter();
@@ -26,7 +26,7 @@ export default function AdminLayout() {
   if (!session || !isFetched) {
     return (
       <View style={styles.loading}>
-        <ActivityIndicator color={colors.mu} />
+        <ActivityIndicator color={colors.ink3} />
       </View>
     );
   }
@@ -40,6 +40,6 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.bg,
+    backgroundColor: colors.bgPage,
   },
 });

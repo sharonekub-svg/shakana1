@@ -137,7 +137,7 @@ export default function PaymentSettings() {
         </View>
 
         {!hydrated ? (
-          <ActivityIndicator color={colors.acc} />
+          <ActivityIndicator color={colors.primary} />
         ) : (
           methods.map((method) => (
             <MethodRow
@@ -175,48 +175,48 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bodyBold,
     fontSize: 10,
     letterSpacing: 2.4,
-    color: colors.acc,
+    color: colors.primary,
     marginBottom: 4,
   },
   title: {
     fontFamily: fontFamily.display,
     fontSize: 28,
-    color: colors.tx,
+    color: colors.ink,
   },
   subtitle: {
     marginTop: 8,
     fontFamily: fontFamily.body,
     fontSize: 13,
     lineHeight: 20,
-    color: colors.mu,
+    color: colors.ink3,
   },
   summaryCard: {
     gap: 8,
     padding: 16,
     borderWidth: 1,
-    borderColor: colors.brBr,
+    borderColor: colors.line2,
     borderRadius: radii.lg,
-    backgroundColor: colors.s1,
+    backgroundColor: colors.bgPaper,
     ...shadow.card,
   },
   cardTitle: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 15,
-    color: colors.tx,
+    color: colors.ink,
   },
   cardBody: {
     fontFamily: fontFamily.body,
     fontSize: 13,
     lineHeight: 20,
-    color: colors.mu,
+    color: colors.ink3,
   },
   methodCard: {
     gap: 12,
     padding: 14,
     borderWidth: 1,
-    borderColor: colors.brBr,
+    borderColor: colors.line2,
     borderRadius: radii.lg,
-    backgroundColor: colors.s1,
+    backgroundColor: colors.bgPaper,
   },
   methodTop: {
     flexDirection: 'row',
@@ -230,34 +230,34 @@ const styles = StyleSheet.create({
   methodTitle: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 15,
-    color: colors.tx,
+    color: colors.ink,
   },
   methodHint: {
     fontFamily: fontFamily.body,
     fontSize: 12,
     lineHeight: 18,
-    color: colors.mu,
+    color: colors.ink3,
   },
   switch: {
     width: 58,
     height: 34,
     borderRadius: radii.pill,
     borderWidth: 1,
-    borderColor: colors.br,
-    backgroundColor: colors.cardSoft,
+    borderColor: colors.line,
+    backgroundColor: colors.bgPage,
     alignItems: 'center',
     justifyContent: 'center',
   },
   switchOn: {
-    backgroundColor: colors.tx,
-    borderColor: colors.tx,
+    backgroundColor: colors.ink,
+    borderColor: colors.ink,
   },
   switchLabel: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 11,
-    color: colors.tx,
+    color: colors.ink,
   },
   switchLabelOn: {
-    color: colors.white,
+    color: colors.primaryInk,
   },
 });

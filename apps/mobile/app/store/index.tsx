@@ -67,7 +67,7 @@ function SearchIcon() {
     <Svg width={20} height={20} viewBox="0 0 20 20" fill="none">
       <Path
         d="M9 17A8 8 0 1 0 9 1a8 8 0 0 0 0 16zm6-2.5 3.5 3.5"
-        stroke={colors.mu}
+        stroke={colors.ink3}
         strokeWidth={1.6}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -79,11 +79,11 @@ function SearchIcon() {
 function SettingsIcon() {
   return (
     <Svg width={20} height={20} viewBox="0 0 20 20" fill="none">
-      <Line x1="2" y1="5" x2="18" y2="5" stroke={colors.mu} strokeWidth={1.6} strokeLinecap="round" />
-      <Line x1="2" y1="10" x2="18" y2="10" stroke={colors.mu} strokeWidth={1.6} strokeLinecap="round" />
-      <Line x1="2" y1="15" x2="18" y2="15" stroke={colors.mu} strokeWidth={1.6} strokeLinecap="round" />
-      <Rect x="5" y="3" width="3" height="4" rx="1.5" fill={colors.card} stroke={colors.mu} strokeWidth={1.4} />
-      <Rect x="12" y="8" width="3" height="4" rx="1.5" fill={colors.card} stroke={colors.mu} strokeWidth={1.4} />
+      <Line x1="2" y1="5" x2="18" y2="5" stroke={colors.ink3} strokeWidth={1.6} strokeLinecap="round" />
+      <Line x1="2" y1="10" x2="18" y2="10" stroke={colors.ink3} strokeWidth={1.6} strokeLinecap="round" />
+      <Line x1="2" y1="15" x2="18" y2="15" stroke={colors.ink3} strokeWidth={1.6} strokeLinecap="round" />
+      <Rect x="5" y="3" width="3" height="4" rx="1.5" fill={colors.bgPaper} stroke={colors.ink3} strokeWidth={1.4} />
+      <Rect x="12" y="8" width="3" height="4" rx="1.5" fill={colors.bgPaper} stroke={colors.ink3} strokeWidth={1.4} />
     </Svg>
   );
 }
@@ -348,11 +348,11 @@ function DashboardOrderCard({
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.bg,
+    backgroundColor: colors.bgPage,
   },
   bg: {
     flex: 1,
-    backgroundColor: colors.bg,
+    backgroundColor: colors.bgPage,
   },
   backRow: { paddingHorizontal: 18, paddingTop: 14, alignSelf: 'flex-start' },
   content: {
@@ -379,14 +379,14 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: colors.ink,
+    backgroundColor: colors.mauve,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarText: {
     fontFamily: fontFamily.display,
     fontSize: 16,
-    color: colors.white,
+    color: colors.bgPaper,
   },
   headerMeta: {
     flex: 1,
@@ -395,13 +395,13 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bodyBold,
     fontSize: 10,
     letterSpacing: 1.5,
-    color: colors.mu,
+    color: colors.ink3,
     textTransform: 'uppercase',
   },
   dashTitle: {
     fontFamily: fontFamily.display,
     fontSize: 22,
-    color: colors.tx,
+    color: colors.ink,
     lineHeight: 28,
   },
   headerIcons: {
@@ -412,9 +412,9 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: colors.card,
+    backgroundColor: colors.bgPaper,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -436,21 +436,21 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   metricCellCream: {
-    backgroundColor: colors.card,
+    backgroundColor: colors.bgPaper,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
   },
   metricCellInk: {
     backgroundColor: colors.ink,
   },
   metricCellClay: {
-    backgroundColor: colors.acc,
+    backgroundColor: colors.primary,
   },
   metricCellLabel: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 9,
     letterSpacing: 1.4,
-    color: colors.mu,
+    color: colors.ink3,
     textTransform: 'uppercase',
     marginBottom: 2,
   },
@@ -458,42 +458,42 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bodyBold,
     fontSize: 9,
     letterSpacing: 1.4,
-    color: 'rgba(250,246,239,0.7)',
+    color: 'rgba(251,245,234,0.7)',
     textTransform: 'uppercase',
     marginBottom: 2,
   },
   metricCellNumber: {
     fontFamily: fontFamily.display,
     fontSize: 44,
-    color: colors.tx,
+    color: colors.ink,
     lineHeight: 50,
   },
   metricCellNumberWhite: {
     fontFamily: fontFamily.display,
     fontSize: 36,
-    color: colors.white,
+    color: colors.primaryInk,
     lineHeight: 44,
   },
   metricCellGreen: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 11,
-    color: colors.hot,
+    color: colors.leaf,
     marginTop: 2,
   },
   metricCellMutedWhite: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 11,
-    color: 'rgba(250,246,239,0.55)',
+    color: 'rgba(251,245,234,0.55)',
     marginTop: 2,
   },
 
   // Chart
   chartSection: {
     marginHorizontal: 16,
-    backgroundColor: colors.card,
+    backgroundColor: colors.bgPaper,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     padding: 18,
   },
   chartHeader: {
@@ -506,17 +506,17 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bodyBold,
     fontSize: 9,
     letterSpacing: 1.4,
-    color: colors.mu,
+    color: colors.ink3,
     textTransform: 'uppercase',
   },
   chartTitle: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 14,
-    color: colors.tx,
+    color: colors.ink,
     marginTop: 2,
   },
   weekToggle: {
-    backgroundColor: colors.ink,
+    backgroundColor: colors.primary,
     borderRadius: radii.pill,
     paddingHorizontal: 14,
     paddingVertical: 6,
@@ -524,7 +524,7 @@ const styles = StyleSheet.create({
   weekToggleText: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 11,
-    color: colors.white,
+    color: colors.primaryInk,
   },
   chartBars: {
     flexDirection: 'row',
@@ -542,27 +542,27 @@ const styles = StyleSheet.create({
   chartBarTrack: {
     width: '100%',
     flex: 1,
-    backgroundColor: colors.s3,
+    backgroundColor: colors.bgTint,
     borderRadius: 6,
     justifyContent: 'flex-end',
     overflow: 'hidden',
   },
   chartBarFill: {
     width: '100%',
-    backgroundColor: colors.brBr,
+    backgroundColor: colors.line2,
     borderRadius: 6,
   },
   chartBarFillActive: {
-    backgroundColor: colors.acc,
+    backgroundColor: colors.primary,
   },
   chartBarDay: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 10,
-    color: colors.mu2,
+    color: colors.mauve,
     textAlign: 'center',
   },
   chartBarDayActive: {
-    color: colors.acc,
+    color: colors.primary,
   },
 
   // Section header
@@ -573,25 +573,23 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   sectionTitle: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 11,
-    letterSpacing: 1.5,
-    color: colors.tx,
-    textTransform: 'uppercase',
+    fontFamily: fontFamily.display,
+    fontSize: 19,
+    color: colors.ink,
   },
   sectionMeta: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 11,
-    color: colors.mu,
+    color: colors.ink3,
   },
 
   // Empty
   emptyCard: {
     marginHorizontal: 16,
-    backgroundColor: colors.card,
+    backgroundColor: colors.bgPaper,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     padding: 28,
     alignItems: 'center',
     gap: 8,
@@ -599,13 +597,13 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontFamily: fontFamily.display,
     fontSize: 17,
-    color: colors.tx,
+    color: colors.ink,
     textAlign: 'center',
   },
   emptyBody: {
     fontFamily: fontFamily.body,
     fontSize: 13,
-    color: colors.mu,
+    color: colors.ink3,
     textAlign: 'center',
     lineHeight: 20,
   },
@@ -616,10 +614,10 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   orderCard: {
-    backgroundColor: colors.card,
+    backgroundColor: colors.bgPaper,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: colors.br,
+    borderColor: colors.line,
     padding: 18,
     gap: 14,
   },
@@ -639,19 +637,19 @@ const styles = StyleSheet.create({
   orderCardAddressMain: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 16,
-    color: colors.tx,
+    color: colors.ink,
   },
   orderCardAddressSub: {
     fontFamily: fontFamily.body,
     fontSize: 12,
-    color: colors.mu,
+    color: colors.ink3,
   },
   orderCardRight: {
     alignItems: 'flex-end',
     gap: 6,
   },
   readyBadge: {
-    backgroundColor: colors.ink,
+    backgroundColor: colors.leaf,
     borderRadius: radii.pill,
     paddingHorizontal: 10,
     paddingVertical: 4,
@@ -660,13 +658,13 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bodyBold,
     fontSize: 10,
     letterSpacing: 1,
-    color: colors.white,
+    color: colors.primaryInk,
     textTransform: 'uppercase',
   },
   orderCardTotal: {
     fontFamily: fontFamily.display,
     fontSize: 17,
-    color: colors.tx,
+    color: colors.ink,
   },
   orderCardBottom: {
     flexDirection: 'row',
@@ -684,23 +682,23 @@ const styles = StyleSheet.create({
   orderCardStatText: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 13,
-    color: colors.mu,
+    color: colors.ink3,
   },
   orderCardDivider: {
     width: 1,
     height: 14,
-    backgroundColor: colors.br,
+    backgroundColor: colors.line,
     marginHorizontal: 2,
   },
   progressTrack: {
     height: 4,
-    backgroundColor: colors.s3,
+    backgroundColor: colors.bgSoft,
     borderRadius: 4,
     overflow: 'hidden',
   },
   progressFill: {
     height: '100%',
-    backgroundColor: colors.acc,
+    backgroundColor: colors.primary,
     borderRadius: 4,
   },
 });

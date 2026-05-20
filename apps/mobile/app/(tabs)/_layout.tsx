@@ -84,12 +84,12 @@ function HowItWorksTabIcon({ color, focused }: { color: string; focused: boolean
 
 const SHARED_SCREEN_OPTIONS = {
   headerShown: false,
-  tabBarActiveTintColor: colors.tx,
-  tabBarInactiveTintColor: colors.mu2,
+  tabBarActiveTintColor: colors.ink,
+  tabBarInactiveTintColor: colors.mauve,
   tabBarLabelStyle: { fontFamily: fontFamily.bodyBold, fontSize: 9 },
   tabBarItemStyle: { flex: 1, minWidth: 0, paddingTop: 3 },
   tabBarStyle: {
-    borderTopColor: colors.br,
+    borderTopColor: colors.line,
     borderTopWidth: 1,
     backgroundColor: 'rgba(255,255,255,0.98)',
     paddingTop: 6,
@@ -160,14 +160,14 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: colors.acc,
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: -8,
     ...shadow.cta,
   },
   plusBtnText: {
-    color: colors.white,
+    color: colors.primaryInk,
     fontSize: 28,
     fontFamily: fontFamily.bodyBold,
     lineHeight: 32,

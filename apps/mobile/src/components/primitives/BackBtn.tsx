@@ -40,7 +40,7 @@ export function BackBtn({ onPress, fallback = '/(tabs)/building', variant = 'car
         <Svg width={10} height={17} viewBox="0 0 10 17" fill="none">
           <Path
             d="M8 2L2 8.5 8 15"
-            stroke={colors.tx}
+            stroke={colors.ink}
             strokeWidth={2}
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -53,18 +53,18 @@ export function BackBtn({ onPress, fallback = '/(tabs)/building', variant = 'car
 
 const styles = StyleSheet.create({
   btn: {
-    width: 40,
-    height: 40,
-    borderRadius: radii.md,
-    borderColor: colors.brBr,
-    borderWidth: 1.5,
-    backgroundColor: colors.s1,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    borderColor: colors.line2,
+    borderWidth: 1,
+    backgroundColor: colors.bgPaper,
     alignItems: 'center',
     justifyContent: 'center',
   },
   ghost: {
-    width: 40,
-    height: 40,
+    width: 36,
+    height: 36,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -32,7 +32,7 @@ export const Field = forwardRef<TextInput, Props>(function Field(
         value={value}
         onChangeText={onChange}
         placeholder={placeholder}
-        placeholderTextColor={colors.mu}
+        placeholderTextColor={colors.ink3}
         keyboardType={keyboardType}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
@@ -40,7 +40,7 @@ export const Field = forwardRef<TextInput, Props>(function Field(
         autoComplete="off"
         style={[
           styles.input,
-          { borderColor: focused ? colors.acc : colors.br },
+          { borderColor: focused ? 'rgba(110,52,55,0.10)' : colors.line },
           ltr && { textAlign: 'left', writingDirection: 'ltr' },
           style,
         ]}
@@ -54,17 +54,17 @@ const styles = StyleSheet.create({
   wrap: { gap: 6 },
   label: {
     fontSize: 13,
-    color: colors.mu,
+    color: colors.ink3,
     fontFamily: fontFamily.bodyMedium,
   },
   input: {
-    backgroundColor: colors.cardSoft,
+    backgroundColor: colors.bgPaper,
     borderWidth: 1,
     borderRadius: radii.pill,
     paddingHorizontal: 18,
     paddingVertical: 15,
     fontSize: 16,
-    color: colors.tx,
+    color: colors.ink,
     fontFamily: fontFamily.body,
     writingDirection: 'rtl',
     textAlign: 'right',

@@ -36,11 +36,11 @@ export default function SupportScreen() {
 const styles = StyleSheet.create({
   screen: { paddingTop: 20, paddingBottom: 36, gap: 18 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  kicker: { fontFamily: fontFamily.bodyBold, fontSize: 10, letterSpacing: 2.4, color: colors.acc, marginBottom: 4 },
-  title: { fontFamily: fontFamily.display, fontSize: 30, color: colors.tx },
-  subtitle: { marginTop: 8, fontFamily: fontFamily.body, fontSize: 13, lineHeight: 20, color: colors.mu },
-  card: { gap: 14, padding: 16, borderWidth: 1, borderColor: colors.br, borderRadius: radii.xl, backgroundColor: colors.s1, ...shadow.card },
-  body: { fontFamily: fontFamily.body, fontSize: 14, lineHeight: 22, color: colors.tx },
-  button: { minHeight: 50, borderRadius: radii.lg, backgroundColor: colors.acc, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18 },
-  buttonText: { color: colors.white, fontFamily: fontFamily.bodyBold, fontSize: 14 },
+  kicker: { fontFamily: fontFamily.bodyBold, fontSize: 10, letterSpacing: 2.4, color: colors.primary, marginBottom: 4 },
+  title: { fontFamily: fontFamily.display, fontSize: 30, color: colors.ink },
+  subtitle: { marginTop: 8, fontFamily: fontFamily.body, fontSize: 13, lineHeight: 20, color: colors.ink3 },
+  card: { gap: 14, padding: 16, borderWidth: 1, borderColor: colors.line, borderRadius: radii.xl, backgroundColor: colors.bgPaper, ...shadow.card },
+  body: { fontFamily: fontFamily.body, fontSize: 14, lineHeight: 22, color: colors.ink },
+  button: { minHeight: 50, borderRadius: radii.lg, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18 },
+  buttonText: { color: colors.primaryInk, fontFamily: fontFamily.bodyBold, fontSize: 14 },
 });
