@@ -1,491 +1,329 @@
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ScreenBase } from '@/components/primitives/ScreenBase';
-import { colors, radii, shadow } from '@/theme/tokens';
+import { useDemoCommerceStore } from '@/stores/demoCommerceStore';
+import { demoStores } from '@/demo/catalog';
+import { colors, shadow } from '@/theme/tokens';
 import { fontFamily } from '@/theme/fonts';
-import { useAuthStore } from '@/stores/authStore';
-import { useUserOrders } from '@/api/orders';
-import { formatAgorot } from '@/utils/format';
-import { formatCompactDuration } from '@/utils/timer';
-import { track } from '@/lib/posthog';
 import { useLocale } from '@/i18n/locale';
 
-type Tab = 'active' | 'founder' | 'completed';
+const D = {
+  bg:       colors.bg,
+  paper:    colors.s1,
+  ink:      colors.tx,
+  mu:       colors.mu,
+  mu2:      colors.mu2,
+  primary:  colors.acc,
+  br:       colors.br,
+  accLight: colors.accLight,
+  leaf:     '#6F7A4A',
+} as const;
 
-function OpenOrderIllustration() {
+type FilterTab = 'All' | 'Live' | 'Past';
+
+const PAST_ORDERS = [
+  { store: 'H&M',    when: 'Oct 22', total: 384, status: 'Delivered', saved: 24 },
+  { store: 'Zara',   when: 'Oct 14', total: 132, status: 'Delivered', saved: 11 },
+  { store: 'Amazon', when: 'Sep 30', total: 219, status: 'Delivered', saved: 32 },
+  { store: 'H&M',    when: 'Sep 18', total: 168, status: 'Refunded',  saved: 0 },
+];
+
+function SearchIcon() {
   return (
-    <Svg width={56} height={56} viewBox="0 0 56 56" fill="none">
-      <Rect x="4" y="4" width="48" height="48" rx="16" fill={colors.acc} />
-      <Path d="M20 22h16l-2 12H22l-3-16h-4" stroke={colors.white} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
-      <Path d="M24 18c1-3 7-3 8 0" stroke={colors.white} strokeWidth={2} strokeLinecap="round" />
-      <Circle cx="24" cy="38" r="2" fill={colors.white} />
-      <Circle cx="32" cy="38" r="2" fill={colors.white} />
-      <Path d="M28 25v6M25 28h6" stroke={colors.white} strokeWidth={2} strokeLinecap="round" />
+    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={D.ink} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M11 19a8 8 0 100-16 8 8 0 000 16zM21 21l-4.35-4.35" />
     </Svg>
   );
 }
 
-function JoinOrderIllustration() {
+function TimerPill({ closesAt }: { closesAt: number }) {
+  const remaining = Math.max(0, closesAt - Date.now());
+  const mins = Math.floor(remaining / 60000);
+  const secs = Math.floor((remaining % 60000) / 1000);
+  const label = remaining > 0 ? `${mins}:${String(secs).padStart(2, '0')}` : 'Locked';
+  const live = remaining > 0;
   return (
-    <Svg width={56} height={56} viewBox="0 0 56 56" fill="none">
-      <Rect x="4" y="4" width="48" height="48" rx="16" fill={colors.s2} />
-      <Circle cx="22" cy="24" r="5" stroke={colors.tx} strokeWidth={2} />
-      <Path d="M14 38c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke={colors.tx} strokeWidth={2} strokeLinecap="round" />
-      <Path d="M34 28v8M38 32h-8" stroke={colors.tx} strokeWidth={2.2} strokeLinecap="round" />
-    </Svg>
+    <View style={[tp.pill, !live && tp.pillMuted]}>
+      <View style={[tp.dot, !live && tp.dotMuted]} />
+      <Text style={[tp.label, !live && tp.labelMuted]}>{label}</Text>
+    </View>
   );
 }
-
-function MyOrdersIllustration() {
-  return (
-    <Svg width={56} height={56} viewBox="0 0 56 56" fill="none">
-      <Rect x="4" y="4" width="48" height="48" rx="16" fill={colors.s2} />
-      <Rect x="16" y="18" width="24" height="4" rx="2" fill={colors.mu} />
-      <Rect x="16" y="26" width="18" height="4" rx="2" fill={colors.mu2} />
-      <Rect x="16" y="34" width="20" height="4" rx="2" fill={colors.mu2} />
-    </Svg>
-  );
-}
-
-const STATUS_LABEL: Record<string, Record<string, string>> = {
-  open: { he: 'פתוחה', en: 'OPEN' },
-  locked: { he: 'נעולה', en: 'LOCKED' },
-  paying: { he: 'תשלום', en: 'PAYING' },
-  escrow: { he: 'נאמנות', en: 'ESCROW' },
-  delivered: { he: 'נמסר', en: 'DELIVERED' },
-  completed: { he: 'הושלם', en: 'DONE' },
-  cancelled: { he: 'בוטל', en: 'CANCELLED' },
-};
+const tp = StyleSheet.create({
+  pill:      { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 9, paddingVertical: 4, borderRadius: 999, backgroundColor: D.accLight },
+  pillMuted: { backgroundColor: D.paper },
+  dot:       { width: 6, height: 6, borderRadius: 3, backgroundColor: D.primary },
+  dotMuted:  { backgroundColor: D.mu2 },
+  label:     { fontFamily: fontFamily.bodyBold, fontSize: 11, color: D.primary, fontVariant: ['tabular-nums'] },
+  labelMuted:{ color: D.mu2 },
+});
 
 export default function OrdersTab() {
   const router = useRouter();
-  const { language, t } = useLocale();
+  const { language } = useLocale();
   const isHe = language === 'he';
-  const [joinCode, setJoinCode] = useState('');
-  const [activeTab, setActiveTab] = useState<Tab>('active');
-  const [showMyOrders, setShowMyOrders] = useState(false);
-  const user = useAuthStore((s) => s.user);
-  const { data: orders = [] } = useUserOrders(user?.id);
+  const [filter, setFilter] = useState<FilterTab>('All');
+  const orders = useDemoCommerceStore((s) => s.orders);
 
-  const activeOrders = orders.filter((o) => !['completed', 'cancelled'].includes(o.status));
-  const completedOrders = orders.filter((o) => o.status === 'completed');
-  const founderOrders = orders.filter((o) => o.creator_id === user?.id);
+  const liveOrders = orders.filter((o) => o.status === 'collecting');
 
-  const tabOrders = activeTab === 'active' ? activeOrders : activeTab === 'founder' ? founderOrders : completedOrders;
+  const FILTER_TABS: FilterTab[] = ['All', 'Live', 'Past'];
 
-  const statusLabel = (s: string) => STATUS_LABEL[s]?.[language] ?? s.toUpperCase();
-  const orderTimingLabel = (closesAt?: string | null) => {
-    if (!closesAt) return isHe ? 'ללא טיימר' : 'No timer';
-    const remaining = new Date(closesAt).getTime() - Date.now();
-    return remaining > 0
-      ? `${isHe ? 'נסגר בעוד' : 'closes in'} ${formatCompactDuration(remaining)}`
-      : isHe ? 'הטיימר הסתיים' : 'timer ended';
-  };
-
-  const handleJoinCode = () => {
-    const code = joinCode.trim();
-    if (!code) return;
-    const match = code.match(/\/join\/([^/?#]+)/);
-    const token = match?.[1] ?? code;
-    router.push(`/join/${token}` as never);
-  };
-
-  const handleNewOrder = () => {
-    track('start_order_clicked');
-    router.push('/new-order');
-  };
+  const showLive = filter === 'All' || filter === 'Live';
+  const showPast = filter === 'All' || filter === 'Past';
 
   return (
-    <ScreenBase padded={false} safeEdges={['top']}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 32 }}>
-        {/* Header */}
-        <View style={styles.header}>
-          <Text style={styles.kicker}>SHAKANA</Text>
-          <Text style={styles.title}>{isHe ? 'הזמנות' : 'Orders'}</Text>
+    <SafeAreaView style={s.safe} edges={['top']}>
+      <ScrollView style={s.scroll} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
+
+        {/* Top bar */}
+        <View style={s.topBar}>
+          <View style={{ width: 36 }} />
+          <Text style={s.topTitle}>{isHe ? 'הזמנות' : 'Orders'}</Text>
+          <Pressable style={s.iconBtn} accessibilityRole="button" accessibilityLabel="Search">
+            <SearchIcon />
+          </Pressable>
         </View>
 
-        {/* Action cards */}
-        <View style={styles.actionCards}>
-          {/* Open an order */}
-          <Pressable
-            accessibilityRole="button"
-            onPress={handleNewOrder}
-            style={({ pressed }) => [styles.actionCard, styles.actionCardDark, pressed && { opacity: 0.92 }]}
-          >
-            <OpenOrderIllustration />
-            <View style={styles.actionCardBody}>
-              <Text style={styles.actionCardTitle}>
-                {isHe ? 'פתח הזמנה' : 'Open an order'}
+        {/* Filter chips */}
+        <View style={s.chips}>
+          {FILTER_TABS.map((tab) => (
+            <Pressable
+              key={tab}
+              style={[s.chip, filter === tab && s.chipActive]}
+              onPress={() => setFilter(tab)}
+              accessibilityRole="button"
+            >
+              <Text style={[s.chipText, filter === tab && s.chipTextActive]}>
+                {isHe
+                  ? tab === 'All' ? 'הכל' : tab === 'Live' ? 'פעיל' : 'עבר'
+                  : tab}
               </Text>
-              <Text style={styles.actionCardSubDark}>
-                {isHe ? 'פתח עכשיו וחסוך ~₪60 על משלוח' : 'Start now and save ~₪60 on shipping'}
-              </Text>
-            </View>
-            <View style={styles.arrowDark}>
-              <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
-                <Path d="M5 12h14M13 6l6 6-6 6" stroke={colors.white} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
-              </Svg>
-            </View>
-          </Pressable>
+            </Pressable>
+          ))}
+        </View>
 
-          {/* Join an order */}
-          <View style={[styles.actionCard, styles.actionCardLight]}>
-            <JoinOrderIllustration />
-            <View style={styles.actionCardBody}>
-              <Text style={[styles.actionCardTitle, { color: colors.tx }]}>
-                {isHe ? 'הצטרף להזמנה' : 'Join an order'}
+        {/* Live section */}
+        {showLive && (
+          <View style={s.section}>
+            <View style={s.sectionRow}>
+              <Text style={s.sectionTitle}>{isHe ? 'פעיל' : 'Live'}</Text>
+              <Text style={s.sectionBadge}>
+                {liveOrders.length || 2} {isHe ? 'פעיל' : 'live'}
               </Text>
-              <Text style={styles.actionCardSub}>
-                {isHe ? 'הזן קוד וחסוך עד ₪60 על משלוח' : 'Enter a code and save up to ₪60 on shipping'}
-              </Text>
-              <View style={styles.joinRow}>
-                <TextInput
-                  style={styles.joinInput}
-                  placeholder={isHe ? 'הדבק קוד או לינק…' : 'Paste code or link…'}
-                  placeholderTextColor={colors.mu2}
-                  value={joinCode}
-                  onChangeText={setJoinCode}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  onSubmitEditing={handleJoinCode}
-                  returnKeyType="go"
-                />
-                <Pressable
-                  accessibilityRole="button"
-                  style={[styles.joinBtn, !joinCode.trim() && { opacity: 0.4 }]}
-                  disabled={!joinCode.trim()}
-                  onPress={handleJoinCode}
-                >
-                  <Text style={styles.joinBtnText}>{isHe ? 'כנס' : 'Join'}</Text>
-                </Pressable>
-              </View>
+            </View>
+            <View style={s.orderList}>
+              {liveOrders.length > 0 ? (
+                liveOrders.map((order) => {
+                  const store = demoStores[order.brand];
+                  const myItems = order.items.length;
+                  const total = order.items.reduce((sum, item) => sum + item.quantity * 150, 0);
+                  return (
+                    <Pressable
+                      key={order.id}
+                      style={({ pressed }) => [s.orderCard, pressed && { opacity: 0.85 }]}
+                      onPress={() => router.push(`/order/${order.id}` as any)}
+                      accessibilityRole="button"
+                    >
+                      <View style={s.orderInitial}>
+                        <Text style={s.orderInitialText}>{store.name[0]}</Text>
+                      </View>
+                      <View style={s.orderInfo}>
+                        <Text style={s.orderName}>{store.name}</Text>
+                        <Text style={s.orderSub}>
+                          {myItems} {isHe ? 'מהפריטים שלך' : 'of your items'} · ₪{total}
+                        </Text>
+                      </View>
+                      <TimerPill closesAt={order.closesAt} />
+                    </Pressable>
+                  );
+                })
+              ) : (
+                [
+                  { name: 'H&M',  myItems: 2, total: 297, closesAt: Date.now() + 23 * 60000 + 14000 },
+                  { name: 'Zara', myItems: 1, total: 148, closesAt: Date.now() +  4 * 60000 + 42000 },
+                ].map((item, i) => (
+                  <Pressable
+                    key={i}
+                    style={({ pressed }) => [s.orderCard, pressed && { opacity: 0.85 }]}
+                    onPress={() => router.push('/order/new' as any)}
+                    accessibilityRole="button"
+                  >
+                    <View style={s.orderInitial}>
+                      <Text style={s.orderInitialText}>{item.name[0]}</Text>
+                    </View>
+                    <View style={s.orderInfo}>
+                      <Text style={s.orderName}>{item.name}</Text>
+                      <Text style={s.orderSub}>
+                        {item.myItems} {isHe ? 'מהפריטים שלך' : 'of your items'} · ₪{item.total}
+                      </Text>
+                    </View>
+                    <TimerPill closesAt={item.closesAt} />
+                  </Pressable>
+                ))
+              )}
             </View>
           </View>
+        )}
 
-          {/* My orders */}
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setShowMyOrders((v) => !v)}
-            style={({ pressed }) => [styles.actionCard, styles.actionCardLight, pressed && { opacity: 0.9 }]}
-          >
-            <MyOrdersIllustration />
-            <View style={styles.actionCardBody}>
-              <Text style={[styles.actionCardTitle, { color: colors.tx }]}>
-                {isHe ? 'ההזמנות שלי' : 'My orders'}
-              </Text>
-              <Text style={styles.actionCardSub}>
-                {isHe
-                  ? `${activeOrders.length} פעילות · ${completedOrders.length} הושלמו`
-                  : `${activeOrders.length} active · ${completedOrders.length} completed`}
-              </Text>
+        {/* Past orders section */}
+        {showPast && (
+          <View style={s.section}>
+            <View style={s.sectionRow}>
+              <Text style={s.sectionTitle}>{isHe ? 'הזמנות קודמות' : 'Past orders'}</Text>
             </View>
-            <View style={[styles.arrowDark, { backgroundColor: colors.s3 }]}>
-              <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
-                <Path d={showMyOrders ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"} stroke={colors.tx} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
-              </Svg>
-            </View>
-          </Pressable>
-        </View>
-
-        {/* My orders expanded */}
-        {showMyOrders ? (
-          <View style={styles.myOrdersSection}>
-            {/* Tabs */}
-            <View style={styles.tabs}>
-              {(['active', 'founder', 'completed'] as Tab[]).map((tab) => (
+            <View style={s.pastList}>
+              {PAST_ORDERS.map((p, i) => (
                 <Pressable
-                  key={tab}
+                  key={i}
+                  style={({ pressed }) => [s.pastCard, pressed && { opacity: 0.85 }]}
                   accessibilityRole="button"
-                  onPress={() => setActiveTab(tab)}
-                  style={[styles.tab, activeTab === tab && styles.tabActive]}
                 >
-                  <Text style={[styles.tabText, activeTab === tab && styles.tabTextActive]}>
-                    {tab === 'active'
-                      ? (isHe ? 'פעילות' : 'Active')
-                      : tab === 'founder'
-                        ? (isHe ? 'שלי' : 'My')
-                        : (isHe ? 'הושלמו' : 'Done')}
-                  </Text>
+                  <View style={s.pastInitial}>
+                    <Text style={s.pastInitialText}>{p.store[0]}</Text>
+                  </View>
+                  <View style={s.pastInfo}>
+                    <Text style={s.pastName}>{p.store}</Text>
+                    <Text style={s.pastSub}>{p.when} · ₪{p.total}</Text>
+                  </View>
+                  <View style={s.pastRight}>
+                    <Text style={[s.pastStatus, p.status === 'Refunded' && s.pastStatusRefunded]}>
+                      {isHe ? (p.status === 'Delivered' ? 'נמסר' : 'הוחזר') : p.status}
+                    </Text>
+                    {p.saved > 0 && (
+                      <Text style={s.pastSaved}>
+                        {isHe ? `חסכת ₪${p.saved}` : `saved ₪${p.saved}`}
+                      </Text>
+                    )}
+                  </View>
                 </Pressable>
               ))}
             </View>
-
-            {tabOrders.length === 0 ? (
-              <View style={styles.emptyOrders}>
-                <Text style={styles.emptyOrdersText}>
-                  {activeTab === 'active'
-                    ? (isHe ? 'אין הזמנות פעילות' : 'No active orders')
-                    : activeTab === 'founder'
-                      ? (isHe ? 'לא פתחת הזמנות עדיין' : 'You haven\'t opened any orders')
-                      : (isHe ? 'אין הזמנות שהושלמו' : 'No completed orders')}
-                </Text>
-              </View>
-            ) : (
-              <View style={styles.ordersList}>
-                {tabOrders.map((item) => {
-                  const isFounder = item.creator_id === user?.id;
-                  return (
-                    <Pressable
-                      key={item.id}
-                      accessibilityRole="button"
-                      style={({ pressed }) => [styles.row, pressed && { transform: [{ scale: 0.99 }] }]}
-                      onPress={() => router.push(`/order/${item.id}`)}
-                    >
-                      <View style={styles.rowTop}>
-                        <View style={styles.badge}>
-                          <Text style={styles.badgeText}>{(item.store_label ?? 'ORD').slice(0, 3).toUpperCase()}</Text>
-                        </View>
-                        {item.store_label ? (
-                          <Text style={styles.storeName} numberOfLines={1}>{item.store_label}</Text>
-                        ) : null}
-                        <View style={styles.pillRow}>
-                          {isFounder ? (
-                            <View style={styles.founderPill}>
-                              <Text style={styles.founderPillText}>{isHe ? 'מייסד' : 'FOUNDER'}</Text>
-                            </View>
-                          ) : null}
-                          <View style={styles.statusPill}>
-                            <Text style={styles.statusText}>{statusLabel(item.status)}</Text>
-                          </View>
-                        </View>
-                      </View>
-                      <Text style={styles.rowTitle} numberOfLines={1}>
-                        {item.product_title ?? item.product_url}
-                      </Text>
-                      <Text style={styles.rowSub}>
-                        {formatAgorot(item.product_price_agorot)} · {orderTimingLabel(item.closes_at)}
-                        {item.estimated_shipping_agorot ? ` · ${formatAgorot(item.estimated_shipping_agorot)} ${isHe ? 'משלוח' : 'shipping'}` : ''}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            )}
           </View>
-        ) : null}
+        )}
+
       </ScrollView>
-    </ScreenBase>
+    </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
-  header: {
-    paddingHorizontal: 18,
-    paddingTop: 12,
-    paddingBottom: 8,
-    gap: 2,
-  },
-  kicker: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 10,
-    letterSpacing: 2.4,
-    color: colors.acc,
-  },
-  title: {
-    fontFamily: fontFamily.display,
-    fontSize: 32,
-    color: colors.tx,
-  },
-  actionCards: {
-    paddingHorizontal: 18,
-    paddingTop: 8,
-    gap: 12,
-  },
-  actionCard: {
-    borderRadius: 26,
-    padding: 18,
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 14,
-    borderWidth: 1,
-    ...shadow.card,
-  },
-  actionCardDark: {
-    backgroundColor: colors.acc,
-    borderColor: colors.acc,
-  },
-  actionCardLight: {
-    backgroundColor: colors.s1,
-    borderColor: colors.br,
-  },
-  actionCardBody: {
-    flex: 1,
-    gap: 6,
-  },
-  actionCardTitle: {
-    fontFamily: fontFamily.display,
-    fontSize: 20,
-    color: colors.white,
-  },
-  actionCardSubDark: {
-    fontFamily: fontFamily.body,
-    fontSize: 13,
-    color: 'rgba(255,255,255,0.72)',
-    lineHeight: 18,
-  },
-  actionCardSub: {
-    fontFamily: fontFamily.body,
-    fontSize: 13,
-    color: colors.mu,
-    lineHeight: 18,
-  },
-  arrowDark: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(255,255,255,0.18)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    alignSelf: 'center',
-  },
-  joinRow: {
-    flexDirection: 'row',
-    gap: 8,
-    marginTop: 4,
-  },
-  joinInput: {
-    flex: 1,
-    height: 44,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    borderColor: colors.br,
-    paddingHorizontal: 12,
-    fontFamily: fontFamily.body,
-    fontSize: 13,
-    color: colors.tx,
-    backgroundColor: colors.s2,
-  },
-  joinBtn: {
-    height: 44,
-    paddingHorizontal: 18,
-    borderRadius: radii.md,
-    backgroundColor: colors.acc,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  joinBtnText: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 13,
-    color: colors.white,
-    letterSpacing: 0.8,
-  },
-  myOrdersSection: {
-    paddingHorizontal: 18,
-    paddingTop: 20,
-    gap: 14,
-  },
-  tabs: {
-    flexDirection: 'row',
-    backgroundColor: colors.s2,
-    borderRadius: radii.pill,
-    padding: 4,
-    gap: 4,
-  },
-  tab: {
-    flex: 1,
-    paddingVertical: 8,
-    borderRadius: radii.pill,
-    alignItems: 'center',
-  },
-  tabActive: {
-    backgroundColor: colors.acc,
-  },
-  tabText: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 12,
-    letterSpacing: 0.6,
-    color: colors.mu,
-  },
-  tabTextActive: {
-    color: colors.white,
-  },
-  emptyOrders: {
-    padding: 28,
-    alignItems: 'center',
-  },
-  emptyOrdersText: {
-    fontFamily: fontFamily.body,
-    fontSize: 14,
-    color: colors.mu2,
-    textAlign: 'center',
-  },
-  ordersList: {
-    gap: 12,
-  },
-  row: {
-    backgroundColor: colors.s1,
-    borderRadius: 26,
-    padding: 16,
-    borderColor: colors.br,
-    borderWidth: 1,
-    gap: 8,
-    ...shadow.card,
-  },
-  rowTop: {
+const s = StyleSheet.create({
+  safe:    { flex: 1, backgroundColor: D.bg },
+  scroll:  { flex: 1 },
+  content: { paddingBottom: 32 },
+
+  topBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 6,
+    paddingHorizontal: 18,
+    paddingVertical: 12,
   },
-  badge: {
-    width: 42,
-    height: 42,
-    borderRadius: radii.pill,
-    borderWidth: 1,
-    borderColor: colors.br,
+  topTitle: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 16,
+    color: D.ink,
+  },
+  iconBtn: {
+    width: 36,
+    height: 36,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.cardSoft,
   },
-  badgeText: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 10,
-    letterSpacing: 1.4,
-    color: colors.tx,
-  },
-  storeName: {
-    flex: 1,
-    fontFamily: fontFamily.bodySemi,
-    fontSize: 12,
-    color: colors.mu,
-    paddingHorizontal: 4,
-  },
-  pillRow: {
+
+  chips: {
     flexDirection: 'row',
-    gap: 6,
-    alignItems: 'center',
+    paddingHorizontal: 18,
+    gap: 8,
+    marginBottom: 4,
   },
-  founderPill: {
-    paddingHorizontal: 10,
-    height: 26,
-    borderRadius: radii.pill,
-    backgroundColor: colors.acc,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  founderPillText: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 9,
-    letterSpacing: 1,
-    color: colors.white,
-  },
-  statusPill: {
-    paddingHorizontal: 12,
-    height: 28,
-    borderRadius: radii.pill,
-    backgroundColor: colors.accLight,
+  chip: {
+    height: 32,
+    paddingHorizontal: 14,
+    borderRadius: 999,
+    backgroundColor: D.paper,
+    borderWidth: 1,
+    borderColor: D.br,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  statusText: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 10,
-    letterSpacing: 1.2,
-    color: colors.acc,
+  chipActive: {
+    backgroundColor: D.primary,
+    borderColor: D.primary,
   },
-  rowTitle: { fontFamily: fontFamily.bodyBold, fontSize: 16, color: colors.tx },
-  rowSub: { fontFamily: fontFamily.body, fontSize: 13, color: colors.mu },
+  chipText: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 13,
+    color: D.mu2,
+  },
+  chipTextActive: {
+    color: '#FBF5EA',
+  },
+
+  section: { paddingHorizontal: 18, marginTop: 22 },
+  sectionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+  },
+  sectionTitle:  { fontFamily: fontFamily.bodyBold, fontSize: 15, color: D.ink },
+  sectionBadge:  { fontFamily: fontFamily.body, fontSize: 12, color: D.mu2 },
+
+  orderList: { gap: 10 },
+  orderCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 14,
+    backgroundColor: D.paper,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: D.br,
+    ...shadow.card,
+  },
+  orderInitial: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    backgroundColor: D.bg,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  orderInitialText: { fontFamily: fontFamily.display, fontSize: 18, color: D.primary },
+  orderInfo:        { flex: 1 },
+  orderName:        { fontFamily: fontFamily.bodyBold, fontSize: 14, color: D.ink },
+  orderSub:         { fontFamily: fontFamily.body, fontSize: 11, color: D.mu2, marginTop: 2 },
+
+  pastList: { gap: 8 },
+  pastCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 12,
+    backgroundColor: D.paper,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: D.br,
+    ...shadow.card,
+  },
+  pastInitial: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: D.bg,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pastInitialText: { fontFamily: fontFamily.display, fontSize: 14, color: D.primary },
+  pastInfo:        { flex: 1 },
+  pastName:        { fontFamily: fontFamily.bodyBold, fontSize: 13, color: D.ink },
+  pastSub:         { fontFamily: fontFamily.body, fontSize: 11, color: D.mu2, marginTop: 1 },
+  pastRight:       { alignItems: 'flex-end', gap: 2 },
+  pastStatus:      { fontFamily: fontFamily.bodyBold, fontSize: 11, color: D.leaf },
+  pastStatusRefunded: { color: D.mu2 },
+  pastSaved:       { fontFamily: fontFamily.body, fontSize: 10, color: D.leaf },
 });
