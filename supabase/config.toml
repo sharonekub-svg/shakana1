@@ -30,7 +30,11 @@ file_size_limit = "50MiB"
 [auth]
 enabled = true
 site_url = "http://localhost:8081"
-additional_redirect_urls = ["shakana://auth-callback"]
+additional_redirect_urls = [
+  "shakana://auth-callback",
+  "https://shakana.vercel.app/auth-callback",
+  "https://shakana-*.vercel.app/auth-callback"
+]
 jwt_expiry = 3600
 enable_signup = true
 

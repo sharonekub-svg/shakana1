@@ -211,7 +211,9 @@ export default function ProfileScreen() {
 
         <View style={styles.actionGrid}>
           <Action label={copy.newOrder} onPress={() => router.push('/new-order' as Href)} primary />
-          <Action label={copy.merchant} onPress={() => router.push('/store' as Href)} />
+          {profile?.is_admin ? (
+            <Action label={copy.merchant} onPress={() => router.push('/store' as Href)} />
+          ) : null}
           <Action
             label={copy.reset}
             onPress={() => {

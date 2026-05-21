@@ -6,6 +6,7 @@ import Svg, { Circle, Line, Path, Rect } from 'react-native-svg';
 import { colors, shadow } from '@/theme/tokens';
 import { fontFamily } from '@/theme/fonts';
 import { useLocale } from '@/i18n/locale';
+import { useAuthStore } from '@/stores/authStore';
 
 type IconProps = { color: string; active: boolean };
 const sw = (active: boolean) => (active ? 2.2 : 1.7);
@@ -87,8 +88,9 @@ function PlusButton() {
 
 type TabBarRoute = { key: string; name: string };
 
-function CustomTabBar({ state, descriptors, navigation }: any) {
+function CustomTabBar({ state, descriptors, navigation, isAdmin }: any) {
   const renderTab = (name: string) => {
+    if (name === 'merchant' && !isAdmin) return null;
     const route = state.routes.find((r: TabBarRoute) => r.name === name);
     if (!route) return null;
     const options = descriptors[route.key]?.options ?? {};
@@ -181,6 +183,9 @@ const HIDDEN_SCREEN_OPTIONS = { ...SHARED_SCREEN_OPTIONS, tabBarButton: renderNu
 export default function TabsLayout() {
   const { language, t } = useLocale();
   const isHe = language === 'he';
+  const profile = useAuthStore((s) => s.profile);
+  const session = useAuthStore((s) => s.session);
+  const isAdmin = !!session && profile?.is_admin === true;
 
   const merchantOptions = useMemo(() => ({ ...SHARED_SCREEN_OPTIONS, title: isHe ? 'חנויות' : 'Stores' }), [isHe]);
   const buildingOptions = useMemo(() => ({ ...SHARED_SCREEN_OPTIONS, title: isHe ? 'בניין' : 'Building' }), [isHe]);
@@ -189,7 +194,7 @@ export default function TabsLayout() {
   const accountOptions = useMemo(() => ({ ...SHARED_SCREEN_OPTIONS, title: t('tabs.profile.title') }), [isHe]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <Tabs screenOptions={SHARED_SCREEN_OPTIONS} tabBar={(props) => <CustomTabBar {...props} />}>
+    <Tabs screenOptions={SHARED_SCREEN_OPTIONS} tabBar={(props) => <CustomTabBar {...props} isAdmin={isAdmin} />}>
       {/* hidden screens */}
       <Tabs.Screen name="hiw" options={HIDDEN_SCREEN_OPTIONS} />
       <Tabs.Screen name="login" options={HIDDEN_SCREEN_OPTIONS} />

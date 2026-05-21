@@ -18,7 +18,7 @@ export const env = {
   posthogKey: process.env.EXPO_PUBLIC_POSTHOG_KEY ?? '',
   posthogHost: process.env.EXPO_PUBLIC_POSTHOG_HOST ?? 'https://eu.i.posthog.com',
   appScheme: process.env.EXPO_PUBLIC_APP_SCHEME ?? 'shakana',
-  universalHost: process.env.EXPO_PUBLIC_UNIVERSAL_LINK_HOST ?? 'shakana1.vercel.app',
+  universalHost: process.env.EXPO_PUBLIC_UNIVERSAL_LINK_HOST ?? 'shakana.vercel.app',
   // This investor prototype must always keep the local demo flow available.
   // Real auth can still run, but demo entry cannot depend on Supabase/OAuth setup.
   enableDemo: true,
