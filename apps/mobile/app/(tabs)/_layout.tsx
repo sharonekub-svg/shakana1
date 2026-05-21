@@ -88,9 +88,8 @@ function PlusButton() {
 
 type TabBarRoute = { key: string; name: string };
 
-function CustomTabBar({ state, descriptors, navigation, isAdmin }: any) {
+function CustomTabBar({ state, descriptors, navigation }: any) {
   const renderTab = (name: string) => {
-    if (name === 'merchant' && !isAdmin) return null;
     const route = state.routes.find((r: TabBarRoute) => r.name === name);
     if (!route) return null;
     const options = descriptors[route.key]?.options ?? {};
@@ -194,7 +193,7 @@ export default function TabsLayout() {
   const accountOptions = useMemo(() => ({ ...SHARED_SCREEN_OPTIONS, title: t('tabs.profile.title') }), [isHe]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <Tabs screenOptions={SHARED_SCREEN_OPTIONS} tabBar={(props) => <CustomTabBar {...props} isAdmin={isAdmin} />}>
+    <Tabs screenOptions={SHARED_SCREEN_OPTIONS} tabBar={(props) => <CustomTabBar {...props} />}>
       {/* hidden screens */}
       <Tabs.Screen name="hiw" options={HIDDEN_SCREEN_OPTIONS} />
       <Tabs.Screen name="login" options={HIDDEN_SCREEN_OPTIONS} />
