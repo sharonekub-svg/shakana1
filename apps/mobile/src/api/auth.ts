@@ -4,12 +4,17 @@ import { useMutation } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { env } from '@/lib/env';
 
+const authCallbackUrl = () =>
+  Platform.OS === 'web' && typeof window !== 'undefined'
+    ? `${window.location.origin}/auth-callback`
+    : Linking.createURL('auth-callback');
+
 export function useSendOtp() {
   return useMutation({
     mutationFn: async (email: string) => {
       const { error } = await supabase.auth.signInWithOtp({
         email,
-        options: { shouldCreateUser: true },
+        options: { shouldCreateUser: true, emailRedirectTo: authCallbackUrl() },
       });
       if (error) {
         const msg = error.message ?? '';
@@ -44,10 +49,7 @@ export function useGoogleSignIn() {
       if (!env.supabaseUrl || !env.supabaseAnonKey) {
         throw new Error('Google sign-in is not configured yet.');
       }
-      const redirectTo =
-        Platform.OS === 'web'
-          ? `${window.location.origin}/auth-callback`
-          : Linking.createURL('auth-callback');
+      const redirectTo = authCallbackUrl();
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {

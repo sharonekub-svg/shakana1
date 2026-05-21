@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
-import { Tabs } from 'expo-router';
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Tabs, useRouter } from 'expo-router';
+import Svg, { Circle, Line, Path, Rect } from 'react-native-svg';
 
 import { colors, shadow } from '@/theme/tokens';
 import { fontFamily } from '@/theme/fonts';
@@ -56,39 +57,122 @@ function AccountIcon({ color, active }: IconProps) {
   );
 }
 
-function StoreTabIcon({ color, focused }: { color: string; focused: boolean }) {
-  return <StoreIcon color={color} active={focused} />;
-}
-function BuildingTabIcon({ color, focused }: { color: string; focused: boolean }) {
-  return <BuildingIcon color={color} active={focused} />;
-}
-function OrdersTabIcon({ color, focused }: { color: string; focused: boolean }) {
-  return <OrdersIcon color={color} active={focused} />;
-}
-function MessagesTabIcon({ color, focused }: { color: string; focused: boolean }) {
-  return <MessagesIcon color={color} active={focused} />;
-}
-function AccountTabIcon({ color, focused }: { color: string; focused: boolean }) {
-  return <AccountIcon color={color} active={focused} />;
+const TAB_ICONS: Record<string, (p: IconProps) => JSX.Element> = {
+  merchant: StoreIcon,
+  building: BuildingIcon,
+  orders: OrdersIcon,
+  messages: MessagesIcon,
+  account: AccountIcon,
+};
+
+const LEFT_TABS = ['merchant', 'building'] as const;
+const RIGHT_TABS = ['orders', 'messages', 'account'] as const;
+
+function PlusButton() {
+  const router = useRouter();
+  return (
+    <Pressable
+      style={({ pressed }) => [bar.plusBtn, pressed && { opacity: 0.85 }]}
+      onPress={() => router.push('/order/new')}
+      accessibilityRole="button"
+      accessibilityLabel="New Order"
+    >
+      <Svg width={26} height={26} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2.4} strokeLinecap="round">
+        <Line x1={12} y1={5} x2={12} y2={19} />
+        <Line x1={5} y1={12} x2={19} y2={12} />
+      </Svg>
+    </Pressable>
+  );
 }
 
-const SHARED_SCREEN_OPTIONS = {
-  headerShown: false,
-  tabBarPosition: 'bottom' as const,
-  tabBarActiveTintColor: colors.tx,
-  tabBarInactiveTintColor: colors.mu2,
-  tabBarLabelStyle: { fontFamily: fontFamily.bodyBold, fontSize: 9 },
-  tabBarItemStyle: { flex: 1, minWidth: 0, paddingTop: 3 },
-  tabBarStyle: {
+type TabBarRoute = { key: string; name: string };
+
+function CustomTabBar({ state, descriptors, navigation }: any) {
+  const renderTab = (name: string) => {
+    const route = state.routes.find((r: TabBarRoute) => r.name === name);
+    if (!route) return null;
+    const options = descriptors[route.key]?.options ?? {};
+    const isFocused = state.routes[state.index]?.key === route.key;
+    const color = isFocused ? colors.tx : colors.mu2;
+    const Icon = TAB_ICONS[name];
+
+    const onPress = () => {
+      const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+      if (!isFocused && !event.defaultPrevented) {
+        navigation.navigate(route.name);
+      }
+    };
+
+    return (
+      <Pressable key={route.key} style={bar.item} onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: isFocused }}>
+        {Icon ? <Icon color={color} active={isFocused} /> : null}
+        <Text style={[bar.label, { color }]} numberOfLines={1}>
+          {typeof options.title === 'string' ? options.title : name}
+        </Text>
+      </Pressable>
+    );
+  };
+
+  return (
+    <View style={bar.root}>
+      <View style={bar.group}>{LEFT_TABS.map(renderTab)}</View>
+      <View style={bar.center}>
+        <PlusButton />
+      </View>
+      <View style={bar.group}>{RIGHT_TABS.map(renderTab)}</View>
+    </View>
+  );
+}
+
+const bar = StyleSheet.create({
+  root: {
+    flexDirection: 'row',
+    direction: 'ltr',
+    alignItems: 'flex-start',
     borderTopColor: colors.br,
     borderTopWidth: 1,
     backgroundColor: 'rgba(255,255,255,0.98)',
-    paddingTop: 6,
+    paddingTop: 8,
     paddingBottom: 8,
     height: 76,
-    flexDirection: 'row' as const,
     ...shadow.card,
   },
+  group: {
+    flex: 1,
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'flex-start',
+  },
+  item: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    gap: 3,
+    paddingTop: 3,
+  },
+  label: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 9,
+    textAlign: 'center',
+  },
+  center: {
+    width: 64,
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+  },
+  plusBtn: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: colors.acc,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...shadow.cta,
+  },
+});
+
+const SHARED_SCREEN_OPTIONS = {
+  headerShown: false,
   tabBarHideOnKeyboard: true,
 };
 
@@ -98,42 +182,19 @@ export default function TabsLayout() {
   const { language, t } = useLocale();
   const isHe = language === 'he';
 
-  const merchantOptions = useMemo(() => ({
-    ...SHARED_SCREEN_OPTIONS,
-    title: isHe ? 'חנויות' : 'Stores',
-    tabBarIcon: StoreTabIcon,
-  }), [isHe]);
-
-  const buildingOptions = useMemo(() => ({
-    ...SHARED_SCREEN_OPTIONS,
-    title: isHe ? 'בניין' : 'Building',
-    tabBarIcon: BuildingTabIcon,
-  }), [isHe]);
-
-  const ordersOptions = useMemo(() => ({
-    ...SHARED_SCREEN_OPTIONS,
-    title: isHe ? 'הזמנות' : 'Orders',
-    tabBarIcon: OrdersTabIcon,
-  }), [isHe]);
-
-  const messagesOptions = useMemo(() => ({
-    ...SHARED_SCREEN_OPTIONS,
-    title: isHe ? 'הודעות' : 'Messages',
-    tabBarIcon: MessagesTabIcon,
-  }), [isHe]);
-
-  const accountOptions = useMemo(() => ({
-    ...SHARED_SCREEN_OPTIONS,
-    title: t('tabs.profile.title'),
-    tabBarIcon: AccountTabIcon,
-  }), [isHe]); // eslint-disable-line react-hooks/exhaustive-deps
+  const merchantOptions = useMemo(() => ({ ...SHARED_SCREEN_OPTIONS, title: isHe ? 'חנויות' : 'Stores' }), [isHe]);
+  const buildingOptions = useMemo(() => ({ ...SHARED_SCREEN_OPTIONS, title: isHe ? 'בניין' : 'Building' }), [isHe]);
+  const ordersOptions = useMemo(() => ({ ...SHARED_SCREEN_OPTIONS, title: isHe ? 'הזמנות' : 'Orders' }), [isHe]);
+  const messagesOptions = useMemo(() => ({ ...SHARED_SCREEN_OPTIONS, title: isHe ? 'הודעות' : 'Messages' }), [isHe]);
+  const accountOptions = useMemo(() => ({ ...SHARED_SCREEN_OPTIONS, title: t('tabs.profile.title') }), [isHe]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <Tabs screenOptions={SHARED_SCREEN_OPTIONS}>
+    <Tabs screenOptions={SHARED_SCREEN_OPTIONS} tabBar={(props) => <CustomTabBar {...props} />}>
       {/* hidden screens */}
       <Tabs.Screen name="hiw" options={HIDDEN_SCREEN_OPTIONS} />
       <Tabs.Screen name="login" options={HIDDEN_SCREEN_OPTIONS} />
       <Tabs.Screen name="language" options={HIDDEN_SCREEN_OPTIONS} />
+      <Tabs.Screen name="order" options={HIDDEN_SCREEN_OPTIONS} />
 
       {/* visible tabs */}
       <Tabs.Screen name="merchant" options={merchantOptions} />
