@@ -1,6 +1,5 @@
 const allowedOrigins = new Set([
   'https://shakana1.vercel.app',
-  'https://shakana.vercel.app',
   'http://localhost:8081',
   'http://127.0.0.1:8081',
   'http://localhost:19006',

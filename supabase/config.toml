@@ -32,8 +32,8 @@ enabled = true
 site_url = "http://localhost:8081"
 additional_redirect_urls = [
   "shakana://auth-callback",
-  "https://shakana.vercel.app/auth-callback",
-  "https://shakana-*.vercel.app/auth-callback"
+  "https://shakana1.vercel.app/auth-callback",
+  "https://shakana1-*.vercel.app/auth-callback"
 ]
 jwt_expiry = 3600
 enable_signup = true
