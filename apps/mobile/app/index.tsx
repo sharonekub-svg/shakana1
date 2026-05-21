@@ -32,7 +32,7 @@ export default function Index() {
   useEffect(() => {
     if (!hydrated || redirectedRef.current) return;
     redirectedRef.current = true;
-    router.replace(session ? '/(tabs)/merchant' : '/how-it-works');
+    router.replace(session ? '/(tabs)/merchant' : '/(auth)/welcome');
   }, [hydrated, router, session]);
 
   return (
