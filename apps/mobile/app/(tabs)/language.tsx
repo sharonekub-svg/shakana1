@@ -1,5 +1,14 @@
-import { Redirect } from 'expo-router';
+import { useEffect, useRef } from 'react';
+import { View } from 'react-native';
+import { useRouter } from 'expo-router';
 
 export default function LanguageTab() {
-  return <Redirect href="/(tabs)/building" />;
+  const router = useRouter();
+  const navigated = useRef(false);
+  useEffect(() => {
+    if (navigated.current) return;
+    navigated.current = true;
+    router.replace('/(tabs)/building');
+  }, [router]);
+  return <View />;
 }

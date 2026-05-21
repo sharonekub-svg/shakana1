@@ -53,7 +53,7 @@
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
+          "value": "no-store, max-age=0, must-revalidate"
         }
       ]
     },
@@ -72,8 +72,10 @@
       "EXPO_PUBLIC_ENABLE_DEMO": "true"
     }
   },
+  "redirects": [
+    { "source": "/", "destination": "/login", "permanent": false }
+  ],
   "rewrites": [
-    { "source": "/", "destination": "/home.html" },
     { "source": "/api/(.*)", "destination": "/api/$1" },
     {
       "source": "/join/:code",

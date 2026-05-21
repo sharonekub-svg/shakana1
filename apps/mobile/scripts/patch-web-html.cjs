@@ -12,6 +12,9 @@ const fallbackStyle = `
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet" />
     <style id="shakana-boot-fallback-style">
+      :root {
+        --css-interop-darkMode: class dark;
+      }
       body {
         margin: 0;
         background: #F7F1E8;
@@ -86,6 +89,12 @@ fs.writeFileSync(htmlPath, html);
 
 if (fs.existsSync(demoSourcePath)) {
   fs.copyFileSync(demoSourcePath, demoOutputPath);
+}
+
+const homeSourcePath = path.join(__dirname, '..', 'web', 'home.html');
+const homeOutputPath = path.join(__dirname, '..', 'dist', 'home.html');
+if (fs.existsSync(homeSourcePath)) {
+  fs.copyFileSync(homeSourcePath, homeOutputPath);
 }
 
 const storySourcePath = path.join(__dirname, '..', 'web', 'shakana-story.html');

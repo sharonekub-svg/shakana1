@@ -1,11 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { ScreenBase } from '@/components/primitives/ScreenBase';
 import { colors } from '@/theme/tokens';
 import { fontFamily } from '@/theme/fonts';
-import { useClaimInvite } from '@/api/invites';
 import { useAuthStore } from '@/stores/authStore';
 import { stashPendingInvite } from '@/lib/deeplinks';
 import { useUiStore } from '@/stores/uiStore';
@@ -15,12 +14,12 @@ export default function JoinByToken() {
   const { token, demo } = useLocalSearchParams<{ token: string; demo?: string }>();
   const router = useRouter();
   const session = useAuthStore((s) => s.session);
-  const claim = useClaimInvite();
   const pushToast = useUiStore((s) => s.pushToast);
   const restoreSharedOrder = useDemoCommerceStore((s) => s.restoreSharedOrder);
   const snapshotDemoOrder = useMemo(() => readSharedDemoOrderSnapshot(demo), [demo]);
   const [remoteDemoOrder, setRemoteDemoOrder] = useState<typeof snapshotDemoOrder | undefined>(undefined);
   const demoOrder = remoteDemoOrder ?? snapshotDemoOrder ?? null;
+  const handledTokenRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!token) return;
@@ -43,33 +42,37 @@ export default function JoinByToken() {
   useEffect(() => {
     (async () => {
       if (!token) return;
+      const tokenValue = String(token);
+      const sessionKey = session?.user.id ?? 'guest';
+      if (!demoOrder && !snapshotDemoOrder && remoteDemoOrder === undefined) return;
+      const orderKey = demoOrder?.id ?? 'missing';
+      const handlingKey = `${tokenValue}:${sessionKey}:${orderKey}`;
+      if (handledTokenRef.current === handlingKey) return;
+      handledTokenRef.current = handlingKey;
+
       if (demoOrder) {
         restoreSharedOrder(demoOrder);
-        await stashPendingInvite(String(token));
-        router.replace(session ? (`/user?join=${String(token)}` as any) : '/login');
+        await stashPendingInvite(tokenValue);
+        router.replace(session ? (`/user?join=${tokenValue}` as never) : '/login');
         return;
       }
-      if (!snapshotDemoOrder && remoteDemoOrder === undefined) return;
+
       if (!session) {
-        await stashPendingInvite(String(token));
+        await stashPendingInvite(tokenValue);
         router.replace('/login');
         return;
       }
-      try {
-        const res = await claim.mutateAsync(String(token));
-        router.replace(`/order/${res.orderId}`);
-      } catch (e) {
-        pushToast(e instanceof Error ? e.message : 'This invite link is no longer valid.', 'error');
-        router.replace('/(tabs)/orders');
-      }
+
+      // Show the order preview page before joining so user can see founder + participants
+      router.replace(`/order/preview/${tokenValue}` as never);
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [demoOrder, remoteDemoOrder, restoreSharedOrder, token, session, router, claim, pushToast]);
+  }, [demoOrder, remoteDemoOrder, restoreSharedOrder, token, session?.user.id]);
 
   return (
     <ScreenBase style={{ alignItems: 'center', justifyContent: 'center', gap: 16 }}>
       <ActivityIndicator color={colors.acc} />
-      <Text style={styles.text}>Joining the order...</Text>
+      <Text style={styles.text}>טוען פרטי הזמנה...</Text>
     </ScreenBase>
   );
 }

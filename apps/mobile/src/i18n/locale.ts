@@ -1,3 +1,4 @@
+import { useCallback, useMemo } from 'react';
 import { I18nManager, Platform } from 'react-native';
 import * as Updates from 'expo-updates';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -117,8 +118,8 @@ const messages = {
         cardBody: 'אפשר להמשיך עם Google או עם מספר טלפון כדי להגיע ללוח ההזמנות המשותף.',
       },
       phone: {
-        title: 'מה מספר הטלפון שלך?',
-        subtitle: 'נשלח אליך קוד חד־פעמי כדי להיכנס ללוח.',
+        title: 'מה כתובת האימייל שלך?',
+        subtitle: 'נשלח אליך קוד חד־פעמי למייל.',
         footer: 'ללא עומס, ללא רעש. רק התחברות נקייה.',
       },
       name: {
@@ -288,10 +289,10 @@ const messages = {
         cardBody: 'Continue with Google or your phone number to reach the shared order board.',
       },
       phone: {
-        title: 'What is your phone number?',
-        subtitle: 'We will send you a one-time code to get into the board.',
+        title: 'What is your email?',
+        subtitle: 'We will send you a one-time code to your inbox.',
         footer: 'No clutter, no noise. Just a clean sign-in.',
-        placeholder: '050-000-0000',
+        placeholder: 'you@example.com',
         sendError: 'Could not send the code.',
       },
       name: {
@@ -384,9 +385,9 @@ const heOverrides: Record<string, string> = {
   'tabs.home.profile': 'פרופיל',
   'tabs.orders.title': 'הזמנות',
   'tabs.profile.title': 'פרופיל',
-  'auth.phone.title': 'מה מספר הטלפון שלך?',
-  'auth.phone.subtitle': 'נשלח אליך קוד חד פעמי כדי להיכנס.',
-  'auth.phone.placeholder': '050-000-0000',
+  'auth.phone.title': 'מה כתובת האימייל שלך?',
+  'auth.phone.subtitle': 'נשלח אליך קוד חד פעמי למייל.',
+  'auth.phone.placeholder': 'you@example.com',
   'auth.phone.footer': 'כניסה נקייה ומהירה.',
   'auth.phone.sendError': 'לא הצלחנו לשלוח קוד.',
   'auth.name.title': 'איך לקרוא לך?',
@@ -527,9 +528,9 @@ const cleanHebrewOverrides: Record<string, string> = {
   'auth.welcome.subtitle': 'צור סל, הזמן שכנים, ושמור כל הזמנה בזרימה אחת ברורה.',
   'auth.welcome.cardTitle': 'כניסה פרטית',
   'auth.welcome.cardBody': 'המשך עם Google או מספר טלפון כדי להגיע ללוח ההזמנות המשותף.',
-  'auth.phone.title': 'מה מספר הטלפון שלך?',
-  'auth.phone.subtitle': 'נשלח אליך קוד חד פעמי כדי להיכנס ללוח.',
-  'auth.phone.placeholder': '050-000-0000',
+  'auth.phone.title': 'מה כתובת האימייל שלך?',
+  'auth.phone.subtitle': 'נשלח אליך קוד חד פעמי למייל.',
+  'auth.phone.placeholder': 'you@example.com',
   'auth.phone.footer': 'בלי עומס, בלי רעש. רק כניסה נקייה.',
   'auth.phone.sendError': 'לא הצלחנו לשלוח את הקוד.',
   'auth.name.title': 'איך לקרוא לך?',
@@ -670,10 +671,18 @@ export function isRtl(language: Language): boolean {
 export function useLocale() {
   const language = useLocaleStore((s) => s.language);
   const setLanguage = useLocaleStore((s) => s.setLanguage);
-  return {
-    language,
-    setLanguage,
-    isRtl: isRtl(language),
-    t: (key: KeyPath, vars?: Record<string, string | number>) => t(language, key, vars),
-  };
+  const translate = useCallback(
+    (key: KeyPath, vars?: Record<string, string | number>) => t(language, key, vars),
+    [language],
+  );
+
+  return useMemo(
+    () => ({
+      language,
+      setLanguage,
+      isRtl: isRtl(language),
+      t: translate,
+    }),
+    [language, setLanguage, translate],
+  );
 }

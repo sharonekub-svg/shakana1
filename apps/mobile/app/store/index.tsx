@@ -14,6 +14,7 @@ import {
   type DemoOrder,
   type OrderStatus,
 } from '@/stores/demoCommerceStore';
+import { BackBtn } from '@/components/primitives/BackBtn';
 import { fontFamily } from '@/theme/fonts';
 import { colors, radii, shadow } from '@/theme/tokens';
 import { useLocale } from '@/i18n/locale';
@@ -66,7 +67,7 @@ function SearchIcon() {
     <Svg width={20} height={20} viewBox="0 0 20 20" fill="none">
       <Path
         d="M9 17A8 8 0 1 0 9 1a8 8 0 0 0 0 16zm6-2.5 3.5 3.5"
-        stroke="#6A5E50"
+        stroke={colors.mu}
         strokeWidth={1.6}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -78,11 +79,11 @@ function SearchIcon() {
 function SettingsIcon() {
   return (
     <Svg width={20} height={20} viewBox="0 0 20 20" fill="none">
-      <Line x1="2" y1="5" x2="18" y2="5" stroke="#6A5E50" strokeWidth={1.6} strokeLinecap="round" />
-      <Line x1="2" y1="10" x2="18" y2="10" stroke="#6A5E50" strokeWidth={1.6} strokeLinecap="round" />
-      <Line x1="2" y1="15" x2="18" y2="15" stroke="#6A5E50" strokeWidth={1.6} strokeLinecap="round" />
-      <Rect x="5" y="3" width="3" height="4" rx="1.5" fill="#F4EDE3" stroke="#6A5E50" strokeWidth={1.4} />
-      <Rect x="12" y="8" width="3" height="4" rx="1.5" fill="#F4EDE3" stroke="#6A5E50" strokeWidth={1.4} />
+      <Line x1="2" y1="5" x2="18" y2="5" stroke={colors.mu} strokeWidth={1.6} strokeLinecap="round" />
+      <Line x1="2" y1="10" x2="18" y2="10" stroke={colors.mu} strokeWidth={1.6} strokeLinecap="round" />
+      <Line x1="2" y1="15" x2="18" y2="15" stroke={colors.mu} strokeWidth={1.6} strokeLinecap="round" />
+      <Rect x="5" y="3" width="3" height="4" rx="1.5" fill={colors.card} stroke={colors.mu} strokeWidth={1.4} />
+      <Rect x="12" y="8" width="3" height="4" rx="1.5" fill={colors.card} stroke={colors.mu} strokeWidth={1.4} />
     </Svg>
   );
 }
@@ -130,9 +131,9 @@ export default function StoreDashboardScreen() {
   const displayOrders = activeOrders.slice(0, 5);
 
   const firstActiveBrand =
-    activeOrders.length > 0 ? activeOrders[0].brand : storeFilter !== 'all' ? storeFilter : null;
+    activeOrders.length > 0 ? activeOrders[0]?.brand ?? null : storeFilter !== 'all' ? storeFilter : null;
   const firstStore = firstActiveBrand ? demoStores[firstActiveBrand] : null;
-  const avatarLetter = firstStore ? firstStore.name[0].toUpperCase() : 'Z';
+  const avatarLetter = firstStore ? (firstStore.name[0] ?? 'Z').toUpperCase() : 'Z';
   const hubName = firstStore
     ? `${firstStore.name.toUpperCase()} · TEL AVIV HUB`
     : 'ZARA · TEL AVIV HUB';
@@ -152,6 +153,9 @@ export default function StoreDashboardScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
+        <View style={styles.backRow}>
+          <BackBtn fallback="/(tabs)/building" />
+        </View>
         {/* Top header */}
         <View style={styles.header}>
           <View style={styles.headerLeft}>
@@ -344,12 +348,13 @@ function DashboardOrderCard({
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#F4EDE3',
+    backgroundColor: colors.bg,
   },
   bg: {
     flex: 1,
-    backgroundColor: '#F4EDE3',
+    backgroundColor: colors.bg,
   },
+  backRow: { paddingHorizontal: 18, paddingTop: 14, alignSelf: 'flex-start' },
   content: {
     paddingBottom: 60,
     gap: 20,
@@ -374,14 +379,14 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#8B5A3C',
+    backgroundColor: colors.ink,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarText: {
     fontFamily: fontFamily.display,
     fontSize: 16,
-    color: '#FAF6EF',
+    color: colors.white,
   },
   headerMeta: {
     flex: 1,
@@ -390,13 +395,13 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bodyBold,
     fontSize: 10,
     letterSpacing: 1.5,
-    color: '#6A5E50',
+    color: colors.mu,
     textTransform: 'uppercase',
   },
   dashTitle: {
     fontFamily: fontFamily.display,
     fontSize: 22,
-    color: '#1E1812',
+    color: colors.tx,
     lineHeight: 28,
   },
   headerIcons: {
@@ -407,9 +412,9 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#FAF6EF',
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: '#E1D5C4',
+    borderColor: colors.br,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -431,21 +436,21 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   metricCellCream: {
-    backgroundColor: '#FAF6EF',
+    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: '#E1D5C4',
+    borderColor: colors.br,
   },
   metricCellInk: {
-    backgroundColor: '#1E1812',
+    backgroundColor: colors.ink,
   },
   metricCellClay: {
-    backgroundColor: '#C5654B',
+    backgroundColor: colors.acc,
   },
   metricCellLabel: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 9,
     letterSpacing: 1.4,
-    color: '#6A5E50',
+    color: colors.mu,
     textTransform: 'uppercase',
     marginBottom: 2,
   },
@@ -460,19 +465,19 @@ const styles = StyleSheet.create({
   metricCellNumber: {
     fontFamily: fontFamily.display,
     fontSize: 44,
-    color: '#1E1812',
+    color: colors.tx,
     lineHeight: 50,
   },
   metricCellNumberWhite: {
     fontFamily: fontFamily.display,
     fontSize: 36,
-    color: '#FAF6EF',
+    color: colors.white,
     lineHeight: 44,
   },
   metricCellGreen: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 11,
-    color: '#3A8A5C',
+    color: colors.hot,
     marginTop: 2,
   },
   metricCellMutedWhite: {
@@ -485,10 +490,10 @@ const styles = StyleSheet.create({
   // Chart
   chartSection: {
     marginHorizontal: 16,
-    backgroundColor: '#FAF6EF',
+    backgroundColor: colors.card,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#E1D5C4',
+    borderColor: colors.br,
     padding: 18,
   },
   chartHeader: {
@@ -501,17 +506,17 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bodyBold,
     fontSize: 9,
     letterSpacing: 1.4,
-    color: '#6A5E50',
+    color: colors.mu,
     textTransform: 'uppercase',
   },
   chartTitle: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 14,
-    color: '#1E1812',
+    color: colors.tx,
     marginTop: 2,
   },
   weekToggle: {
-    backgroundColor: '#1E1812',
+    backgroundColor: colors.ink,
     borderRadius: radii.pill,
     paddingHorizontal: 14,
     paddingVertical: 6,
@@ -519,7 +524,7 @@ const styles = StyleSheet.create({
   weekToggleText: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 11,
-    color: '#FAF6EF',
+    color: colors.white,
   },
   chartBars: {
     flexDirection: 'row',
@@ -537,27 +542,27 @@ const styles = StyleSheet.create({
   chartBarTrack: {
     width: '100%',
     flex: 1,
-    backgroundColor: '#E1D5C4',
+    backgroundColor: colors.s3,
     borderRadius: 6,
     justifyContent: 'flex-end',
     overflow: 'hidden',
   },
   chartBarFill: {
     width: '100%',
-    backgroundColor: '#A89B89',
+    backgroundColor: colors.brBr,
     borderRadius: 6,
   },
   chartBarFillActive: {
-    backgroundColor: '#C5654B',
+    backgroundColor: colors.acc,
   },
   chartBarDay: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 10,
-    color: '#A89B89',
+    color: colors.mu2,
     textAlign: 'center',
   },
   chartBarDayActive: {
-    color: '#C5654B',
+    color: colors.acc,
   },
 
   // Section header
@@ -571,22 +576,22 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bodyBold,
     fontSize: 11,
     letterSpacing: 1.5,
-    color: '#1E1812',
+    color: colors.tx,
     textTransform: 'uppercase',
   },
   sectionMeta: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 11,
-    color: '#6A5E50',
+    color: colors.mu,
   },
 
   // Empty
   emptyCard: {
     marginHorizontal: 16,
-    backgroundColor: '#FAF6EF',
+    backgroundColor: colors.card,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#E1D5C4',
+    borderColor: colors.br,
     padding: 28,
     alignItems: 'center',
     gap: 8,
@@ -594,13 +599,13 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontFamily: fontFamily.display,
     fontSize: 17,
-    color: '#1E1812',
+    color: colors.tx,
     textAlign: 'center',
   },
   emptyBody: {
     fontFamily: fontFamily.body,
     fontSize: 13,
-    color: '#6A5E50',
+    color: colors.mu,
     textAlign: 'center',
     lineHeight: 20,
   },
@@ -611,10 +616,10 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   orderCard: {
-    backgroundColor: '#FAF6EF',
+    backgroundColor: colors.card,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#E1D5C4',
+    borderColor: colors.br,
     padding: 18,
     gap: 14,
   },
@@ -634,19 +639,19 @@ const styles = StyleSheet.create({
   orderCardAddressMain: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 16,
-    color: '#1E1812',
+    color: colors.tx,
   },
   orderCardAddressSub: {
     fontFamily: fontFamily.body,
     fontSize: 12,
-    color: '#6A5E50',
+    color: colors.mu,
   },
   orderCardRight: {
     alignItems: 'flex-end',
     gap: 6,
   },
   readyBadge: {
-    backgroundColor: '#2F7A50',
+    backgroundColor: colors.ink,
     borderRadius: radii.pill,
     paddingHorizontal: 10,
     paddingVertical: 4,
@@ -655,13 +660,13 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bodyBold,
     fontSize: 10,
     letterSpacing: 1,
-    color: '#FAF6EF',
+    color: colors.white,
     textTransform: 'uppercase',
   },
   orderCardTotal: {
     fontFamily: fontFamily.display,
     fontSize: 17,
-    color: '#1E1812',
+    color: colors.tx,
   },
   orderCardBottom: {
     flexDirection: 'row',
@@ -679,23 +684,23 @@ const styles = StyleSheet.create({
   orderCardStatText: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 13,
-    color: '#6A5E50',
+    color: colors.mu,
   },
   orderCardDivider: {
     width: 1,
     height: 14,
-    backgroundColor: '#E1D5C4',
+    backgroundColor: colors.br,
     marginHorizontal: 2,
   },
   progressTrack: {
     height: 4,
-    backgroundColor: '#E1D5C4',
+    backgroundColor: colors.s3,
     borderRadius: 4,
     overflow: 'hidden',
   },
   progressFill: {
     height: '100%',
-    backgroundColor: '#C5654B',
+    backgroundColor: colors.acc,
     borderRadius: 4,
   },
 });

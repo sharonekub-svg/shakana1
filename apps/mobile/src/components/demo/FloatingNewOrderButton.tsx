@@ -1,14 +1,22 @@
 import { useEffect, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text } from 'react-native';
-import { useRouter } from 'expo-router';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { usePathname, useRouter, type Href } from 'expo-router';
 import { colors, radii, shadow } from '@/theme/tokens';
 import { fontFamily } from '@/theme/fonts';
 import { env } from '@/lib/env';
 
-const HIDDEN_PREFIXES = ['/auth-callback', '/login', '/welcome', '/profile/delete', '/new-order'];
+const HIDDEN_PREFIXES = ['/auth-callback', '/login', '/welcome', '/profile/delete'];
+
+const NAV_ITEMS: Array<{ label: string; href: Href; match: string }> = [
+  { label: 'Home', href: '/user', match: '/user' },
+  { label: 'New order', href: '/new-order', match: '/new-order' },
+  { label: 'Profile', href: '/profile', match: '/profile' },
+  { label: 'Merchant view', href: '/store', match: '/store' },
+];
 
 export function FloatingNewOrderButton() {
   const router = useRouter();
+  const pathname = usePathname();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -54,50 +62,70 @@ export function FloatingNewOrderButton() {
   if (!visible) return null;
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="New Order"
-      onPress={() => router.push('/new-order')}
-      style={({ pressed }) => [styles.button, pressed && styles.pressed]}
-    >
-      <Text style={styles.kicker}>Start cart</Text>
-      <Text style={styles.label}>New Order</Text>
-    </Pressable>
+    <View style={styles.nav} accessibilityRole="tablist">
+      {NAV_ITEMS.map((item) => {
+        const active = pathname === item.match || pathname.startsWith(`${item.match}/`);
+        return (
+          <Pressable
+            key={item.label}
+            accessibilityRole="button"
+            accessibilityLabel={item.label}
+            onPress={() => router.push(item.href)}
+            style={({ pressed }) => [styles.button, active && styles.buttonActive, pressed && styles.pressed]}
+          >
+            <Text style={[styles.label, active && styles.labelActive]}>{item.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  button: {
+  nav: {
     position: 'absolute',
-    right: 18,
+    left: 12,
+    right: 12,
     bottom: 22,
     zIndex: 50,
-    minWidth: 168,
-    minHeight: 66,
+    maxWidth: 620,
+    alignSelf: 'center',
+    flexDirection: 'row',
+    direction: 'ltr',
+    gap: 8,
+    padding: 8,
     borderRadius: radii.pill,
-    paddingHorizontal: 22,
-    paddingVertical: 10,
-    justifyContent: 'center',
-    backgroundColor: colors.acc,
+    backgroundColor: colors.white,
     borderWidth: 1,
-    borderColor: colors.acc,
-    ...shadow.cta,
+    borderColor: colors.br,
+    ...shadow.glass,
+  },
+  button: {
+    flex: 1,
+    minHeight: 46,
+    borderRadius: radii.pill,
+    paddingHorizontal: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: colors.s1,
+    borderWidth: 1,
+    borderColor: colors.br,
+  },
+  buttonActive: {
+    backgroundColor: colors.ink,
+    borderColor: colors.ink,
   },
   pressed: {
     transform: [{ scale: 0.98 }],
     opacity: 0.92,
   },
-  kicker: {
-    color: 'rgba(250, 246, 239, 0.74)',
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 10,
-    letterSpacing: 1.5,
-    textTransform: 'uppercase',
-  },
   label: {
+    color: colors.tx,
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 12,
+    textAlign: 'center',
+  },
+  labelActive: {
     color: colors.white,
-    fontFamily: fontFamily.display,
-    fontSize: 23,
-    lineHeight: 27,
   },
 });

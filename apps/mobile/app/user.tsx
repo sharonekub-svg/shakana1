@@ -27,12 +27,15 @@ import {
   getGroupSavings,
   getProductLine,
   getVisibleOrdersForParticipant,
+  getBuildingAddressKey,
+  formatProfileBuildingAddress,
   initDemoCommerceSync,
   buildSharedDemoInviteLink,
   useDemoCommerceStore,
 } from '@/stores/demoCommerceStore';
+import { BackBtn } from '@/components/primitives/BackBtn';
 import { fontFamily } from '@/theme/fonts';
-import { colors } from '@/theme/tokens';
+import { colors, shadow } from '@/theme/tokens';
 import { useLocale } from '@/i18n/locale';
 import { formatMoney } from '@/utils/money';
 import { useAuthStore } from '@/stores/authStore';
@@ -418,6 +421,7 @@ export default function DemoUserScreen() {
   const { language } = useLocale();
   const params = useLocalSearchParams<{ join?: string; new?: string; founder?: string }>();
   const session = useAuthStore((state) => state.session);
+  const profile = useAuthStore((state) => state.profile);
   const demoMode = useDemoCommerceStore((state) => state.demoMode);
   const selectedBrand = useDemoCommerceStore((state) => state.selectedBrand);
   const orders = useDemoCommerceStore((state) => state.orders);
@@ -430,6 +434,7 @@ export default function DemoUserScreen() {
   const claimOrderFounder = useDemoCommerceStore((state) => state.claimOrderFounder);
   const joinParticipant = useDemoCommerceStore((state) => state.joinParticipant);
   const restoreSharedOrder = useDemoCommerceStore((state) => state.restoreSharedOrder);
+  const restoreSharedOrders = useDemoCommerceStore((state) => state.restoreSharedOrders);
   const setActiveParticipant = useDemoCommerceStore((state) => state.setActiveParticipant);
   const setDemoRole = useDemoCommerceStore((state) => state.setDemoRole);
   const setDemoMode = useDemoCommerceStore((state) => state.setDemoMode);
@@ -499,13 +504,27 @@ export default function DemoUserScreen() {
     return {
       id: session?.user.id ?? 'user-a',
       name: fullName,
-      joinedAt: Date.now(),
+      joinedAt: session?.user.created_at ? new Date(session.user.created_at).getTime() : 0,
     };
-  }, [session?.user.id, session?.user.user_metadata]);
+  }, [session?.user.created_at, session?.user.id, session?.user.user_metadata]);
+
+  const profileBuildingAddress = useMemo(() => formatProfileBuildingAddress(profile), [profile]);
+  const profileBuildingKey = useMemo(
+    () => getBuildingAddressKey(profileBuildingAddress),
+    [profileBuildingAddress],
+  );
+
+  useEffect(() => {
+    if (env.enableDemo) return;
+    if (!session?.user.id || profile === null) return;
+    if (!profile?.city?.trim() || !profile?.street?.trim() || !profile?.building?.trim()) {
+      router.replace('/(auth)/address');
+    }
+  }, [profile, router, session?.user.id]);
 
   const visibleOrders = useMemo(
-    () => getVisibleOrdersForParticipant(orders, accountParticipant.id),
-    [accountParticipant.id, orders],
+    () => getVisibleOrdersForParticipant(orders, accountParticipant.id, profileBuildingAddress),
+    [accountParticipant.id, orders, profileBuildingAddress],
   );
   const visibleOrJoinedOrders = useMemo(() => {
     if (!joinedOrder) return visibleOrders;
@@ -522,11 +541,43 @@ export default function DemoUserScreen() {
   }, [visibleOrJoinedOrders]);
 
   useEffect(() => {
-    if (joinedOrder && !joinedOrder.participants.some((participant) => participant.id === activeParticipantId)) {
+    if (!joinedOrder) return;
+    selectBrand(joinedOrder.brand);
+    if (!joinedOrder.participants.some((participant) => participant.id === accountParticipant.id)) {
       joinParticipant(joinedOrder.id, accountParticipant);
-      selectBrand(joinedOrder.brand);
+      return;
     }
-  }, [accountParticipant, activeParticipantId, joinedOrder, joinParticipant, selectBrand]);
+    setActiveParticipant(accountParticipant.id);
+  }, [
+    accountParticipant.id,
+    accountParticipant.name,
+    accountParticipant.joinedAt,
+    joinedOrder?.brand,
+    joinedOrder?.id,
+    joinedOrder?.participants,
+    joinParticipant,
+    selectBrand,
+    setActiveParticipant,
+  ]);
+
+  useEffect(() => {
+    if (!profileBuildingKey) return;
+    let cancelled = false;
+    const loadBuildingOrders = () => {
+      fetch(`/api/demo-order-sync?building=${encodeURIComponent(profileBuildingKey)}`)
+        .then((res) => (res.ok ? res.json() : null))
+        .then((payload: { orders?: unknown[] } | null) => {
+          if (!cancelled && payload?.orders?.length) restoreSharedOrders(payload.orders);
+        })
+        .catch(() => {});
+    };
+    loadBuildingOrders();
+    const timer = globalThis.setInterval(loadBuildingOrders, 8000);
+    return () => {
+      cancelled = true;
+      globalThis.clearInterval(timer);
+    };
+  }, [profileBuildingKey, restoreSharedOrders]);
 
   useEffect(() => {
     if (!params.join) return;
@@ -658,7 +709,15 @@ export default function DemoUserScreen() {
   useEffect(() => {
     if (!session?.user.id || !order || order.createdBy !== 'user-a') return;
     claimOrderFounder(order.id, accountParticipant);
-  }, [accountParticipant, claimOrderFounder, order?.createdBy, order?.id, session?.user.id]);
+  }, [
+    accountParticipant.id,
+    accountParticipant.name,
+    accountParticipant.joinedAt,
+    claimOrderFounder,
+    order?.createdBy,
+    order?.id,
+    session?.user.id,
+  ]);
 
   useEffect(() => {
     const value = addressQuery.trim();
@@ -787,7 +846,10 @@ export default function DemoUserScreen() {
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         <DemoPage>
           <View style={styles.topBar}>
-            <Text style={styles.logo}>shakana</Text>
+            <View style={styles.topBarLeft}>
+              <BackBtn fallback="/(tabs)/building" />
+              <Text style={styles.logo}>shakana</Text>
+            </View>
             <View style={styles.topActions}>
               <DemoButton label="New order" onPress={() => openNewOrderSetup()} tone="accent" style={styles.smallBtn} />
               <DemoButton label="How it works" onPress={() => router.push('/how-it-works')} tone="light" style={styles.smallBtn} />
@@ -840,9 +902,10 @@ export default function DemoUserScreen() {
                 onPress={() => openNewOrderSetup()}
                 style={({ pressed }) => [styles.homeActionCard, styles.homeActionPrimary, pressed && demoStyles.pressed]}
               >
-                <Text style={styles.homeActionIcon}>+</Text>
+                <Text style={styles.homeActionIconPrimary}>+</Text>
                 <Text style={styles.homeActionTitlePrimary}>{homeDashboardCopy.newOrder}</Text>
               </Pressable>
+              <View style={styles.homeActionRow}>
               <Pressable
                 accessibilityRole="button"
                 onPress={() => router.push('/profile')}
@@ -859,6 +922,7 @@ export default function DemoUserScreen() {
                 <Text style={styles.homeActionIcon}>ST</Text>
                 <Text style={styles.homeActionTitle}>{homeDashboardCopy.store}</Text>
               </Pressable>
+              </View>
             </View>
           </Card>
           <Card style={styles.savingsHero}>
@@ -1002,24 +1066,6 @@ export default function DemoUserScreen() {
               );
             })}
           </View>
-          <Card style={styles.homeStepperCard}>
-            <View style={styles.homeStepperHeader}>
-              <Text style={styles.homeStepperTitle}>{homeSetupCopy.cardTitle}</Text>
-              <Text style={styles.muted}>{homeSetupCopy.cardBody}</Text>
-            </View>
-            <View style={styles.homeStepperSteps}>
-              {homeSetupCopy.steps.map(([num, title, body]) => (
-                <View key={num} style={styles.homeStepperStep}>
-                  <Text style={styles.homeStepperNum}>{num}</Text>
-                  <View style={styles.homeStepperCopy}>
-                    <Text style={styles.homeStepperStepTitle}>{title}</Text>
-                    <Text style={styles.homeStepperStepBody}>{body}</Text>
-                  </View>
-                </View>
-              ))}
-            </View>
-            <DemoButton label={homeSetupCopy.cta} onPress={() => openNewOrderSetup()} tone="accent" />
-          </Card>
           {newOrderMode ? (
             <Card style={styles.setupCard}>
               <Text style={styles.timerTitle}>3. Delivery address</Text>
@@ -1233,6 +1279,7 @@ export default function DemoUserScreen() {
                       </View>
                     </Card>
                   ) : null}
+                  {!orderLocked ? (
                   <View style={styles.timerPanel}>
                     <View style={styles.rowBetween}>
                       <View style={{ flex: 1 }}>
@@ -1251,20 +1298,6 @@ export default function DemoUserScreen() {
                       />
                     </View>
                     <View style={styles.timerActions}>
-                      <DemoButton
-                        label="30 min"
-                        onPress={() => setOrderTimer(30)}
-                        disabled={!isFounder}
-                        tone="accent"
-                        style={styles.timerBtn}
-                      />
-                      <DemoButton
-                        label="60 min"
-                        onPress={() => setOrderTimer(60)}
-                        disabled={!isFounder}
-                        tone="light"
-                        style={styles.timerBtn}
-                      />
                       <View style={styles.customTimerBox}>
                         <TextInput
                           value={customTimer}
@@ -1292,6 +1325,7 @@ export default function DemoUserScreen() {
                       <Text style={styles.validationText}>Enter a timer from 1 to 720 minutes.</Text>
                     ) : null}
                   </View>
+                  ) : null}
                   <View style={styles.addressPanel}>
                     <Text style={styles.timerTitle}>Delivery address</Text>
                     <View style={styles.addressRequirementBox}>
@@ -2218,7 +2252,8 @@ const styles = StyleSheet.create({
     gap: 12,
     flexWrap: 'wrap',
   },
-  topActions: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
+  topBarLeft: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  topActions: { flexDirection: 'row', direction: 'ltr', gap: 8, flexWrap: 'wrap' },
   logo: {
     color: colors.acc,
     fontFamily: fontFamily.bodyBold,
@@ -2226,12 +2261,12 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   smallBtn: { flexGrow: 1, flexBasis: 136, minHeight: 40 },
-  storeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
+  storeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   homeStepperCard: {
     gap: 16,
     backgroundColor: colors.s1,
-    borderRadius: 28,
-    borderWidth: 1,
+    borderRadius: 24,
+    borderWidth: 0,
     borderColor: colors.br,
   },
   homeStepperHeader: {
@@ -2254,7 +2289,7 @@ const styles = StyleSheet.create({
     minHeight: 82,
     borderRadius: 20,
     backgroundColor: colors.s2,
-    borderWidth: 1,
+    borderWidth: 0,
     borderColor: colors.br,
     padding: 12,
     flexDirection: 'row',
@@ -2266,8 +2301,8 @@ const styles = StyleSheet.create({
     height: 34,
     borderRadius: 17,
     overflow: 'hidden',
-    backgroundColor: colors.ink,
-    color: colors.white,
+    backgroundColor: colors.lime,
+    color: colors.ink,
     fontFamily: fontFamily.bodyBold,
     fontSize: 13,
     lineHeight: 34,
@@ -2292,9 +2327,9 @@ const styles = StyleSheet.create({
     gap: 8,
     marginTop: 4,
     padding: 16,
-    borderRadius: 22,
-    backgroundColor: colors.goldLight,
-    borderWidth: 1,
+    borderRadius: 24,
+    backgroundColor: colors.limeSoft,
+    borderWidth: 0,
     borderColor: colors.br,
   },
   joinStateCard: {
@@ -2326,10 +2361,11 @@ const styles = StyleSheet.create({
   storeChoice: {
     flexGrow: 1,
     flexBasis: 280,
-    height: 320,
-    borderRadius: 24,
+    height: 260,
+    borderRadius: 26,
     overflow: 'hidden',
-    backgroundColor: colors.s3,
+    backgroundColor: colors.s2,
+    ...shadow.card,
   },
   storeChoiceSelected: {
     borderColor: colors.acc,
@@ -2341,7 +2377,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     gap: 10,
     padding: 18,
-    backgroundColor: 'rgba(37,32,27,0.34)',
+    backgroundColor: 'rgba(21,21,21,0.32)',
   },
   storeName: {
     color: '#FFFFFF',
@@ -2354,8 +2390,8 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   hero: {
-    minHeight: 280,
-    borderRadius: 24,
+    minHeight: 260,
+    borderRadius: 28,
     overflow: 'hidden',
     backgroundColor: colors.s3,
   },
@@ -2364,7 +2400,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     gap: 10,
     padding: 18,
-    backgroundColor: 'rgba(37,32,27,0.36)',
+    backgroundColor: 'rgba(21,21,21,0.36)',
   },
   heroTitle: {
     color: '#FFFFFF',
@@ -2814,7 +2850,7 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bodyBold,
     fontSize: 10,
     letterSpacing: 1.8,
-    color: colors.acc,
+    color: colors.tx,
   },
   homeHeroTitle: {
     fontFamily: fontFamily.display,
@@ -2832,6 +2868,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 10,
     flexWrap: 'wrap',
+    paddingHorizontal: 2,
   },
   homeHeroStatBox: {
     flex: 1,
@@ -2855,28 +2892,40 @@ const styles = StyleSheet.create({
     color: colors.mu,
   },
   homeActionGrid: {
+    flexDirection: 'column',
+    gap: 10,
+  },
+  homeActionRow: {
     flexDirection: 'row',
     gap: 10,
-    flexWrap: 'wrap',
   },
   homeActionCard: {
     flex: 1,
-    minWidth: 96,
     borderRadius: 18,
     backgroundColor: colors.s1,
     borderWidth: 1,
     borderColor: colors.br,
     padding: 14,
-    gap: 10,
+    gap: 6,
   },
   homeActionPrimary: {
     backgroundColor: colors.acc,
     borderColor: colors.acc,
+    paddingVertical: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
   },
   homeActionIcon: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 13,
-    color: colors.tx,
+    color: colors.mu,
+  },
+  homeActionIconPrimary: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 22,
+    color: colors.white,
   },
   homeActionTitle: {
     fontFamily: fontFamily.bodyBold,
@@ -2885,8 +2934,8 @@ const styles = StyleSheet.create({
   },
   homeActionTitlePrimary: {
     fontFamily: fontFamily.bodyBold,
-    fontSize: 14,
-    color: colors.ink,
+    fontSize: 17,
+    color: colors.white,
   },
   savingsHero: {
     display: 'none',

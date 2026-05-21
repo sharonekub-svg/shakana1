@@ -15,118 +15,23 @@ import { useSignOut } from '@/api/auth';
 import { resetAnalytics } from '@/lib/posthog';
 import { useUiStore } from '@/stores/uiStore';
 
-const ECO_BG = '#E8F0E0';
-const ECO_GREEN = '#4A7C59';
-
-function IconOrders() {
-  return (
-    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-      <Path
-        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
-        stroke={colors.mu}
-        strokeWidth={1.8}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </Svg>
-  );
-}
-
-function IconAddress() {
-  return (
-    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-      <Path
-        d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z"
-        fill={colors.mu}
-      />
-    </Svg>
-  );
-}
-
-function IconPayments() {
-  return (
-    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-      <Path
-        d="M3 10h18M7 15h1m4 0h1M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-        stroke={colors.mu}
-        strokeWidth={1.8}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </Svg>
-  );
-}
-
-function IconNotifications() {
-  return (
-    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-      <Path
-        d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-        stroke={colors.mu}
-        strokeWidth={1.8}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </Svg>
-  );
-}
-
-function IconLanguage() {
-  return (
-    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-      <Path
-        d="M3 5h12M9 3v2m-3.232 13.232l2.122-4.243m0 0L12 8.5l3.11 5.489m-9.342 2.243h6.464M21 3l-6 18"
-        stroke={colors.mu}
-        strokeWidth={1.8}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </Svg>
-  );
-}
-
-function IconGear() {
-  return (
-    <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
-      <Path
-        d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-        stroke={colors.tx}
-        strokeWidth={1.8}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <Path
-        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-        stroke={colors.tx}
-        strokeWidth={1.8}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </Svg>
-  );
-}
-
-function IconBell() {
-  return (
-    <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
-      <Path
-        d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-        stroke={colors.tx}
-        strokeWidth={1.8}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </Svg>
-  );
-}
-
-function LeafIcon() {
+function ChevronIcon() {
   return (
     <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
+      <Path d="M9 6l6 6-6 6" stroke={colors.mu2} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
+function BellIcon() {
+  return (
+    <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
       <Path
-        d="M12 22C6.477 22 2 17.523 2 12 2 6.477 6.477 2 12 2c5.523 0 10 4.477 10 10-3 4-7 6-10 6zm0 0c-2 0-4-2-4-5 0-3.5 4-7 4-7s4 3.5 4 7c0 3-2 5-4 5z"
-        fill={ECO_GREEN}
-        opacity={0.85}
+        d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
+        stroke={colors.tx}
+        strokeWidth={1.8}
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </Svg>
   );
@@ -140,32 +45,35 @@ function formatMemberSince(createdAt: string | undefined): string {
   return `member since ${month} ${year}`;
 }
 
-type RowProps = {
-  icon: React.ReactNode;
+type SettingsRowProps = {
+  emoji: string;
   label: string;
-  subtitle: string;
+  right?: string;
+  isLast?: boolean;
+  danger?: boolean;
   onPress: () => void;
 };
 
-function Row({ icon, label, subtitle, onPress }: RowProps) {
+function SettingsRow({ emoji, label, right, isLast, danger, onPress }: SettingsRowProps) {
   return (
     <Pressable
-      style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+      style={({ pressed }) => [styles.settingsRow, !isLast && styles.settingsRowBorder, pressed && { backgroundColor: colors.s2 }]}
       onPress={onPress}
+      accessibilityRole="button"
     >
-      <View style={styles.rowIcon}>{icon}</View>
-      <View style={styles.rowCopy}>
-        <Text style={styles.rowLabel}>{label}</Text>
-        <Text style={styles.rowSubtitle}>{subtitle}</Text>
+      <View style={styles.settingsRowIcon}>
+        <Text style={styles.settingsRowEmoji}>{emoji}</Text>
       </View>
-      <Text style={styles.chevron}>›</Text>
+      <Text style={[styles.settingsRowLabel, danger && { color: colors.err }]}>{label}</Text>
+      {right ? <Text style={styles.settingsRowRight}>{right}</Text> : null}
+      <ChevronIcon />
     </Pressable>
   );
 }
 
 export default function AccountTab() {
   const router = useRouter();
-  const { language } = useLocale();
+  const { language, setLanguage } = useLocale();
   const signOut = useSignOut();
   const user = useAuthStore((s) => s.user);
   const resetAuth = useAuthStore((s) => s.reset);
@@ -175,6 +83,10 @@ export default function AccountTab() {
   const loadNotifications = useNotificationSettingsStore((s) => s.load);
   const paymentsHydrated = usePaymentSettingsStore((s) => s.hydrated);
   const loadPayments = usePaymentSettingsStore((s) => s.load);
+  const paymentSettings = usePaymentSettingsStore((s) => s.settings);
+  const enabledPaymentCount = Object.values(paymentSettings).filter(
+    (m) => m.enabled && m.link.trim().length > 0,
+  ).length;
   const { data: orders = [] } = useUserOrders(user?.id);
 
   const isHebrew = language === 'he';
@@ -204,14 +116,17 @@ export default function AccountTab() {
 
   const memberSince = formatMemberSince(user?.created_at);
 
-  const orderCount = orders.length || 23;
-  const savedAmount = 842;
-  const neighborCount = 46;
-  const ecoDeliveries = orders.length || 18;
-
+  const orderCount = orders.length;
+  const completedOrders = orders.filter((o) => ['completed', 'delivered'].includes(o.status));
   const activeOrders = orders.filter(
     (o) => !['completed', 'cancelled'].includes(o.status),
   ).length;
+  const savedAgorot = completedOrders.reduce((sum, o) => {
+    const shipping = o.estimated_shipping_agorot ?? 0;
+    const split = Math.max(2, o.max_participants ?? 2);
+    return sum + Math.floor((shipping * (split - 1)) / split);
+  }, 0);
+  const savedAmount = Math.floor(savedAgorot / 100);
 
   const onSignOut = async () => {
     try {
@@ -232,17 +147,22 @@ export default function AccountTab() {
     }
   };
 
+  // suppress unused warning
+  void enabledPaymentCount;
+
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.topBar}>
-        <Pressable style={styles.topBarIcon} hitSlop={8}>
-          <IconGear />
-        </Pressable>
-        <Text style={styles.topBarTitle}>
-          {isHebrew ? 'פרופיל' : 'Profile'}
-        </Text>
-        <Pressable style={styles.topBarIcon} hitSlop={8}>
-          <IconBell />
+        <View style={{ width: 36 }} />
+        <Text style={styles.topBarTitle}>{isHebrew ? 'חשבון' : 'Account'}</Text>
+        <Pressable
+          style={styles.iconBtn}
+          hitSlop={8}
+          onPress={() => router.push('/profile/alerts')}
+          accessibilityRole="button"
+          accessibilityLabel={isHebrew ? 'התראות' : 'Notifications'}
+        >
+          <BellIcon />
         </Pressable>
       </View>
 
@@ -250,125 +170,114 @@ export default function AccountTab() {
         contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}
       >
+        {/* Avatar + name */}
         <View style={styles.profileSection}>
           <View style={styles.avatar}>
             <Text style={styles.avatarText}>{initials}</Text>
           </View>
           <Text style={styles.profileName}>{fullName}</Text>
           {addressLine ? (
-            <Text style={styles.profileAddress}>{addressLine}</Text>
-          ) : null}
-          {memberSince ? (
-            <Text style={styles.profileMember}>{memberSince}</Text>
+            <Text style={styles.profileSub}>{addressLine}</Text>
+          ) : memberSince ? (
+            <Text style={styles.profileSub}>{memberSince}</Text>
           ) : null}
         </View>
 
+        {/* Stats row */}
         <View style={styles.statsRow}>
-          <View style={styles.statCard}>
-            <Text style={styles.statNumber}>{orderCount}</Text>
-            <Text style={styles.statLabel}>
-              {isHebrew ? 'הזמנות' : 'ORDERS'}
-            </Text>
-          </View>
-          <View style={[styles.statCard, styles.statCardMiddle]}>
-            <Text style={styles.statNumber}>₪{savedAmount}</Text>
-            <Text style={styles.statLabel}>
-              {isHebrew ? 'חסכת' : 'SAVED'}
-            </Text>
+          <View style={[styles.statCard, styles.statCardLeft]}>
+            <Text style={styles.statValue}>₪{savedAmount}</Text>
+            <Text style={styles.statLabel}>{isHebrew ? 'חסכת' : 'SAVED'}</Text>
           </View>
           <View style={styles.statCard}>
-            <Text style={styles.statNumber}>{neighborCount}</Text>
-            <Text style={styles.statLabel}>
-              {isHebrew ? 'שכנים' : 'NEIGHBORS'}
-            </Text>
+            <Text style={styles.statValue}>{orderCount}</Text>
+            <Text style={styles.statLabel}>{isHebrew ? 'הזמנות' : 'ORDERS'}</Text>
+          </View>
+          <View style={[styles.statCard, styles.statCardRight]}>
+            <Text style={styles.statValue}>{activeOrders}</Text>
+            <Text style={styles.statLabel}>{isHebrew ? 'שכנים' : 'NEIGHBORS'}</Text>
           </View>
         </View>
 
-        <View style={styles.ecoCard}>
-          <LeafIcon />
-          <Text style={styles.ecoText}>
-            {isHebrew
-              ? `חסכת ${ecoDeliveries} משלוחים השנה · 7.4 ק"ג CO₂ · משאית אחת פחות ברחוב שלך`
-              : `You spared ${ecoDeliveries} deliveries this year · 7.4 kg CO₂ · one truck on your street`}
-          </Text>
-        </View>
-
-        <Text style={styles.sectionHeader}>
-          {isHebrew ? 'חשבון' : 'ACCOUNT'}
-        </Text>
-
-        <View style={styles.listCard}>
-          <Row
-            icon={<IconOrders />}
-            label={isHebrew ? 'הזמנות' : 'Orders'}
-            subtitle={
-              isHebrew
-                ? `${orderCount} לכל החיים · ${activeOrders} פעילות`
-                : `${orderCount} lifetime · ${activeOrders} active`
-            }
-            onPress={() => router.push('/(tabs)/orders')}
-          />
-          <View style={styles.divider} />
-          <Row
-            icon={<IconAddress />}
-            label={isHebrew ? 'כתובות' : 'Addresses'}
-            subtitle={
-              addressLine
-                ? isHebrew
-                  ? `${addressLine} · עוד 1`
-                  : `${addressLine} · 1 more`
-                : isHebrew
-                ? 'כתובת לא הוגדרה'
-                : 'No address set'
-            }
+        {/* Account settings group */}
+        <View style={styles.settingsCard}>
+          <SettingsRow
+            emoji="👤"
+            label={isHebrew ? 'פרופיל' : 'Profile'}
             onPress={() => router.push('/(auth)/address')}
           />
-          <View style={styles.divider} />
-          <Row
-            icon={<IconPayments />}
-            label={isHebrew ? 'תשלומים' : 'Payments'}
-            subtitle={isHebrew ? 'Apple Pay · Visa 4421' : 'Apple Pay · Visa 4421'}
+          <SettingsRow
+            emoji="💳"
+            label={isHebrew ? 'אמצעי תשלום' : 'Payment methods'}
             onPress={() => router.push('/profile/payment')}
           />
-          <View style={styles.divider} />
-          <Row
-            icon={<IconNotifications />}
+          <SettingsRow
+            emoji="🔔"
             label={isHebrew ? 'התראות' : 'Notifications'}
-            subtitle={
-              isHebrew ? 'הזמנות, טיפות, שכנים' : 'orders, drops, neighbors'
-            }
             onPress={() => router.push('/profile/alerts')}
           />
-        </View>
-
-        <Text style={styles.sectionHeader}>
-          {isHebrew ? 'העדפות' : 'PREFERENCES'}
-        </Text>
-
-        <View style={styles.listCard}>
-          <Row
-            icon={<IconLanguage />}
-            label={isHebrew ? 'שפה' : 'Language'}
-            subtitle={language === 'he' ? 'עברית' : 'English'}
+          <SettingsRow
+            emoji="🔒"
+            label={isHebrew ? 'אבטחה' : 'Security'}
             onPress={() => {}}
+            isLast
           />
         </View>
 
-        <Pressable
-          style={({ pressed }) => [styles.signOut, pressed && { opacity: 0.6 }]}
-          onPress={onSignOut}
-          disabled={signOut.isPending}
-        >
-          <Text style={styles.signOutText}>
-            {signOut.isPending
-              ? isHebrew
-                ? 'מתנתקים...'
-                : 'Signing out...'
-              : isHebrew
-              ? 'התנתק'
-              : 'Sign out'}
-          </Text>
-        </Pressable>
+        {/* Preferences group */}
+        <View style={styles.settingsCard}>
+          <SettingsRow
+            emoji="✨"
+            label={isHebrew ? 'איך זה עובד' : 'How it works'}
+            onPress={() => router.push('/how-it-works')}
+          />
+          <SettingsRow
+            emoji="🌐"
+            label={isHebrew ? 'שפה' : 'Language'}
+            right={isHebrew ? 'עברית' : 'English'}
+            onPress={() => {
+              void setLanguage(language === 'he' ? 'en' : 'he');
+              pushToast(
+                language === 'he' ? 'Switched to English' : 'עברנו לעברית',
+                'success',
+              );
+            }}
+          />
+          <SettingsRow
+            emoji="🤝"
+            label={isHebrew ? 'הזמן חברים' : 'Invite friends'}
+            onPress={() => {}}
+            isLast
+          />
+        </View>
+
+        {/* Support group */}
+        <View style={styles.settingsCard}>
+          {profile?.is_admin ? (
+            <SettingsRow
+              emoji="⚙️"
+              label={isHebrew ? 'ניהול' : 'Admin'}
+              onPress={() => router.push('/admin')}
+            />
+          ) : null}
+          <SettingsRow
+            emoji="💬"
+            label={isHebrew ? 'תמיכה' : 'Support'}
+            onPress={() => router.push('/profile/faq')}
+          />
+          <SettingsRow
+            emoji="📄"
+            label={isHebrew ? 'פרטיות ותנאים' : 'Privacy & terms'}
+            onPress={() => {}}
+          />
+          <SettingsRow
+            emoji="↩️"
+            label={isHebrew ? 'התנתק' : 'Log out'}
+            danger
+            onPress={onSignOut}
+            isLast
+          />
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -384,179 +293,130 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-  },
-  topBarIcon: {
-    width: 40,
-    height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
+    paddingVertical: spacing.sm,
   },
   topBarTitle: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 17,
+    fontFamily: fontFamily.display,
+    fontSize: 18,
     color: colors.tx,
-    letterSpacing: 0.2,
+  },
+  iconBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    borderColor: colors.br,
+    backgroundColor: colors.s1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   scroll: {
     paddingHorizontal: spacing.lg,
     paddingBottom: 110,
-    gap: 16,
+    gap: 14,
   },
   profileSection: {
     alignItems: 'center',
-    paddingTop: spacing.md,
+    paddingTop: 4,
     paddingBottom: spacing.sm,
     gap: 6,
   },
   avatar: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: colors.mu2,
+    width: 88,
+    height: 88,
+    borderRadius: 44,
+    backgroundColor: colors.mauve,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: spacing.xs,
+    marginBottom: 2,
+    ...shadow.card,
   },
   avatarText: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 26,
+    fontFamily: fontFamily.display,
+    fontSize: 36,
     color: colors.s1,
-    letterSpacing: 1,
   },
   profileName: {
-    fontFamily: fontFamily.bodyBold,
+    fontFamily: fontFamily.display,
     fontSize: 22,
     color: colors.tx,
     textAlign: 'center',
   },
-  profileAddress: {
-    fontFamily: fontFamily.body,
-    fontSize: 14,
-    color: colors.mu,
-    textAlign: 'center',
-  },
-  profileMember: {
+  profileSub: {
     fontFamily: fontFamily.body,
     fontSize: 12,
     color: colors.mu2,
     textAlign: 'center',
+    marginTop: 2,
   },
   statsRow: {
     flexDirection: 'row',
-    borderRadius: radii.lg,
-    backgroundColor: colors.s1,
-    borderWidth: 1,
-    borderColor: colors.br,
-    overflow: 'hidden',
-    ...shadow.glass,
+    gap: 10,
   },
   statCard: {
     flex: 1,
-    alignItems: 'center',
-    paddingVertical: 18,
-    gap: 4,
-  },
-  statCardMiddle: {
-    borderLeftWidth: 1,
-    borderRightWidth: 1,
+    backgroundColor: colors.s1,
+    borderWidth: 1,
     borderColor: colors.br,
+    borderRadius: radii.lg,
+    paddingVertical: 12,
+    alignItems: 'center',
+    gap: 4,
+    ...shadow.card,
   },
-  statNumber: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 22,
-    color: colors.tx,
+  statCardLeft: {},
+  statCardRight: {},
+  statValue: {
+    fontFamily: fontFamily.display,
+    fontSize: 20,
+    color: colors.acc,
   },
   statLabel: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 10,
     color: colors.mu2,
-    letterSpacing: 1.2,
+    letterSpacing: 0.8,
     textTransform: 'uppercase',
   },
-  ecoCard: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 10,
-    backgroundColor: ECO_BG,
-    borderRadius: radii.md,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: 14,
-  },
-  ecoText: {
-    flex: 1,
-    fontFamily: fontFamily.body,
-    fontSize: 13,
-    lineHeight: 19,
-    color: ECO_GREEN,
-  },
-  sectionHeader: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 11,
-    letterSpacing: 1.4,
-    color: colors.mu2,
-    textTransform: 'uppercase',
-    marginBottom: -4,
-    marginTop: 4,
-  },
-  listCard: {
+  settingsCard: {
     backgroundColor: colors.s1,
     borderRadius: radii.lg,
     borderWidth: 1,
     borderColor: colors.br,
     overflow: 'hidden',
-    ...shadow.glass,
+    ...shadow.card,
   },
-  row: {
+  settingsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: 14,
     gap: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
   },
-  rowPressed: {
+  settingsRowBorder: {
+    borderBottomWidth: 1,
+    borderBottomColor: colors.br,
+  },
+  settingsRowIcon: {
+    width: 30,
+    height: 30,
+    borderRadius: 10,
     backgroundColor: colors.bg,
-  },
-  rowIcon: {
-    width: 28,
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  rowCopy: {
+  settingsRowEmoji: {
+    fontSize: 14,
+  },
+  settingsRowLabel: {
     flex: 1,
-    gap: 2,
-  },
-  rowLabel: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 15,
+    fontFamily: fontFamily.bodySemi,
+    fontSize: 13,
     color: colors.tx,
   },
-  rowSubtitle: {
+  settingsRowRight: {
     fontFamily: fontFamily.body,
     fontSize: 12,
     color: colors.mu2,
-  },
-  chevron: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 20,
-    color: colors.mu2,
-    lineHeight: 22,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: colors.br,
-    marginLeft: 56,
-  },
-  signOut: {
-    alignSelf: 'center',
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.lg,
-    marginTop: spacing.xs,
-    marginBottom: spacing.sm,
-  },
-  signOutText: {
-    fontFamily: fontFamily.body,
-    fontSize: 13,
-    color: colors.err,
-    textAlign: 'center',
   },
 });

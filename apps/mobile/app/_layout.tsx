@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
-import { Stack, type Href, useRootNavigationState, useRouter, useSegments } from 'expo-router';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Stack, type Href, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { QueryClient, QueryClientProvider, focusManager, onlineManager } from '@tanstack/react-query';
-import { AppState, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, AppState, Dimensions, PanResponder, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import * as SplashScreen from 'expo-splash-screen';
 import * as Linking from 'expo-linking';
@@ -23,15 +23,26 @@ import { loadStoredLanguage, useLocaleStore } from '@/i18n/locale';
 import { useProfileDraftStore } from '@/stores/profileDraftStore';
 import { ToastLayer } from '@/components/primitives/ToastLayer';
 import { FloatingNewOrderButton } from '@/components/demo/FloatingNewOrderButton';
-import { FloatingProfileButton } from '@/components/demo/FloatingProfileButton';
 import { FloatingLanguageButton } from '@/components/demo/FloatingLanguageButton';
 import { CookieConsentBanner } from '@/components/primitives/CookieConsentBanner';
+import { ErrorRecoveryState } from '@/components/primitives/ErrorRecoveryState';
+import { SwipeMenu, MenuBtn } from '@/components/primitives/SwipeMenu';
+import { SwipeMenuContext, createSwipeMenuController } from '@/components/primitives/SwipeMenuContext';
 import { env } from '@/lib/env';
 import { registerPushToken } from '@/lib/pushNotifications';
 
 import '../global.css';
 
-const PROFILE_SHORTCUT_HIDDEN_SEGMENTS = new Set(['(auth)', 'auth-callback', 'how-it-works', 'login', 'welcome', 'profile']);
+const { width: SCREEN_W } = Dimensions.get('window');
+
+const ROOT_STACK_OPTIONS = {
+  headerShown: false,
+  contentStyle: { backgroundColor: colors.bg },
+  animation: 'slide_from_right' as const,
+};
+
+const MENU_HIDDEN_SEGMENTS = new Set(['(auth)', 'auth-callback', 'how-it-works', 'login', 'welcome']);
+const AUTH_PATH_SEGMENTS = new Set(['address', 'name', 'phone', 'success']);
 
 if (Platform.OS !== 'web') {
   SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -43,10 +54,46 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => voi
     Sentry.captureException(error);
   }, [error]);
 
-  const errorMessage = __DEV__ ? error.message : '';
-  const reload = () => {
+  const errorMessage = error.message ?? String(error);
+  const isRenderLoopError =
+    errorMessage.includes('185') ||
+    errorMessage.toLowerCase().includes('maximum update depth');
+  const resetAndOpenLogin = () => {
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
-      window.location.reload();
+      try {
+        const keysToRemove: string[] = [];
+        for (let i = 0; i < window.localStorage.length; i += 1) {
+          const key = window.localStorage.key(i);
+          if (!key) continue;
+          if (
+            key.startsWith('shakana') ||
+            key.startsWith('sb-') ||
+            key.includes('supabase') ||
+            key.includes('auth-token')
+          ) {
+            keysToRemove.push(key);
+          }
+        }
+        keysToRemove.forEach((key) => window.localStorage.removeItem(key));
+        window.sessionStorage.clear();
+      } catch {
+        // If storage is blocked, a hard navigation still gives the app a clean render pass.
+      }
+      window.location.replace(`/login?recovered=1&t=${Date.now()}`);
+      return;
+    }
+    retry();
+  };
+
+  useEffect(() => {
+    if (!isRenderLoopError || Platform.OS !== 'web' || typeof window === 'undefined') return;
+    const timer = window.setTimeout(resetAndOpenLogin, 400);
+    return () => window.clearTimeout(timer);
+  }, [isRenderLoopError]);
+
+  const reloadOnly = () => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      window.location.replace(`${window.location.pathname}?reload=${Date.now()}`);
       return;
     }
     retry();
@@ -54,22 +101,15 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => voi
 
   return (
     <SafeAreaProvider>
-      <View style={styles.errorScreen}>
-        <View style={styles.errorHalo} />
-        <View style={styles.errorCard}>
-          <View style={styles.errorLogoPill}>
-            <Text style={styles.errorLogo}>shakana</Text>
-          </View>
-          <Text style={styles.errorTitle}>Screen needs a refresh</Text>
-          <Text style={styles.errorBody}>
-            We updated this screen. Tap reload once to load the newest version.
-          </Text>
-          {errorMessage ? <Text style={styles.errorDebug}>{errorMessage}</Text> : null}
-          <Pressable accessibilityRole="button" onPress={reload} style={styles.errorButton}>
-            <Text style={styles.errorButtonText}>Reload</Text>
-          </Pressable>
-        </View>
-      </View>
+      <ErrorRecoveryState
+        title="Something went wrong"
+        message="The app hit a temporary problem. Reset once and we will open a clean login screen."
+        detail={errorMessage}
+        actionLabel="Reset and open login"
+        secondaryLabel="Reload only"
+        onAction={resetAndOpenLogin}
+        onSecondary={reloadOnly}
+      />
     </SafeAreaProvider>
   );
 }
@@ -93,9 +133,7 @@ onlineManager.setEventListener((setOnline) => {
 });
 
 function RootLayoutInner() {
-  const segments = useSegments();
   const router = useRouter();
-  const rootNavigationState = useRootNavigationState();
   const [bootstrapped, setBootstrapped] = useState(false);
   const setSession = useAuthStore((s) => s.setSession);
   const setProfile = useAuthStore((s) => s.setProfile);
@@ -107,9 +145,14 @@ function RootLayoutInner() {
   const profileQuery = useProfile(session?.user.id);
   const profile = profileQuery.data;
   const fontsLoaded = useAppFonts();
-  const navReady = !!rootNavigationState?.key;
-  const topSegment = segments[0];
-  const secondSegment = segments[1];
+  const navReady = true;
+  const pathname =
+    Platform.OS === 'web' && typeof window !== 'undefined'
+      ? window.location.pathname
+      : '';
+  const stableSegments = useMemo(() => pathname.split('/').filter(Boolean), [pathname]);
+  const topSegment = stableSegments[0];
+  const secondSegment = stableSegments[1];
   const navReadyRef = useRef(navReady);
   const pendingRoute = useRef<Href | null>(null);
   const pendingShareRoute = useRef<Href | null>(null);
@@ -222,22 +265,26 @@ function RootLayoutInner() {
         routerRef.current.replace(route);
       }, 0);
     };
-    const inAuth = topSegment === '(auth)';
+    const inAuth = topSegment === '(auth)' || AUTH_PATH_SEGMENTS.has(String(topSegment));
     const inCallback = topSegment === 'auth-callback';
     const inShare = topSegment === 'share';
     const inJoin = topSegment === 'join';
     const isPublicRoute = topSegment === 'welcome' || topSegment === 'login' || String(topSegment) === 'how-it-works';
-    const isDemoRoute = topSegment === 'user' || topSegment === 'store' || String(topSegment) === 'new-order';
     if (inCallback) return;
     if (inShare) return;
     if (inJoin && Platform.OS === 'web') return;
     if (isPublicRoute) return;
-    if (isDemoRoute && (env.enableDemo || session)) return;
+    if (env.enableDemo && !session) return;
     if (session && !profileQuery.isFetched && !profileQuery.isError) return;
     const profileComplete =
       !!profile &&
       profile.first_name.trim().length > 0 &&
       profile.last_name.trim().length > 0;
+    const profileAddressComplete =
+      !!profile &&
+      profile.city.trim().length > 0 &&
+      profile.street.trim().length > 0 &&
+      profile.building.trim().length > 0;
     const draftHasName =
       !!draft &&
       draft.first_name.trim().length > 0 &&
@@ -249,7 +296,11 @@ function RootLayoutInner() {
         if (join) void stashPendingInvite(join);
       }
       replaceFromGuard('/login');
-    } else if (session && profileComplete && inAuth) {
+    } else if (session && !env.enableDemo && profileComplete && !profileAddressComplete) {
+      if (!inAuth || secondSegment !== 'address') {
+        replaceFromGuard('/(auth)/address');
+      }
+    } else if (session && profileComplete && profileAddressComplete && inAuth && secondSegment !== 'success') {
       void consumePendingInvite().then((pending) => {
         const nextRoute = pending
           ? /^\d{4}$/.test(pending)
@@ -318,40 +369,85 @@ function RootLayoutInner() {
   }, [fontsLoaded, bootstrapped]);
 
   const showSplash = Platform.OS !== 'web' && (!fontsLoaded || !bootstrapped);
-  const showProfileShortcut = navReady && !(topSegment && PROFILE_SHORTCUT_HIDDEN_SEGMENTS.has(topSegment));
+  const showMenu = navReady && !(topSegment && MENU_HIDDEN_SEGMENTS.has(topSegment));
+
+  const menuCtrl = useRef(createSwipeMenuController()).current;
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuOpenRef = useRef(false);
+
+  useEffect(() => {
+    const id = menuCtrl.progress.addListener(({ value }) => {
+      const isOpen = value > 0.05;
+      setMenuOpen((current) => (current === isOpen ? current : isOpen));
+      menuOpenRef.current = isOpen;
+    });
+    return () => menuCtrl.progress.removeListener(id);
+  }, [menuCtrl]);
+
+  const swipePan = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, g) => {
+        if (menuOpenRef.current) return g.dx < -20;
+        return g.dx > 30 && Math.abs(g.dy) < 60 && g.moveX < 50;
+      },
+      onPanResponderRelease: (_, g) => {
+        if (menuOpenRef.current) {
+          if (g.dx < -40) menuCtrl.close();
+        } else {
+          if (g.dx > 60) menuCtrl.open();
+        }
+      },
+    }),
+  ).current;
+
+  const DRIVER = Platform.OS !== 'web';
+  const contentScale = menuCtrl.progress.interpolate({ inputRange: [0, 1], outputRange: [1, 0.88], extrapolate: 'clamp' });
+  const contentTranslateX = menuCtrl.progress.interpolate({ inputRange: [0, 1], outputRange: [0, SCREEN_W * 0.6], extrapolate: 'clamp' });
+  const contentTranslateY = menuCtrl.progress.interpolate({ inputRange: [0, 1], outputRange: [0, 28], extrapolate: 'clamp' });
+  const contentBorderRadius = menuCtrl.progress.interpolate({ inputRange: [0, 1], outputRange: [0, 22], extrapolate: 'clamp' });
 
   return (
-    <View style={styles.container}>
-      <StatusBar style="dark" />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: colors.bg },
-          animation: 'slide_from_right',
-        }}
-      >
-        <Stack.Screen name="(auth)" />
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="auth-callback" />
-        <Stack.Screen name="how-it-works" />
-        <Stack.Screen name="join/[token]" />
-        <Stack.Screen name="login" />
-        <Stack.Screen name="order" />
-        <Stack.Screen name="profile" />
-        <Stack.Screen name="share" />
-        <Stack.Screen name="store" />
-        <Stack.Screen name="user" />
-      </Stack>
-      {showSplash ? <View pointerEvents="none" style={styles.splashOverlay} /> : null}
-      <FloatingProfileButton
-        visible={showProfileShortcut}
-        onPress={() => routerRef.current.push(session ? '/profile' : '/login')}
-      />
-      <FloatingLanguageButton visible={navReady && topSegment !== 'auth-callback'} />
-      <FloatingNewOrderButton />
-      <CookieConsentBanner />
-      <ToastLayer />
-    </View>
+    <SwipeMenuContext.Provider value={menuCtrl}>
+      <View style={styles.container} {...swipePan.panHandlers}>
+        <StatusBar style={menuOpen ? 'light' : 'dark'} />
+
+        <View style={StyleSheet.absoluteFill} pointerEvents="none">
+          <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#0D0D0F', opacity: menuCtrl.progress }]} />
+        </View>
+
+        <Animated.View
+          style={[
+            styles.contentWrap,
+            DRIVER
+              ? { transform: [{ scale: contentScale }, { translateX: contentTranslateX }, { translateY: contentTranslateY }], borderRadius: contentBorderRadius, overflow: 'hidden' }
+              : { transform: [{ scale: contentScale }], borderRadius: contentBorderRadius, overflow: 'hidden' },
+          ]}
+        >
+          <Stack screenOptions={ROOT_STACK_OPTIONS}>
+            <Stack.Screen name="(auth)" />
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="auth-callback" />
+            <Stack.Screen name="how-it-works" />
+            <Stack.Screen name="join/[token]" />
+            <Stack.Screen name="login" />
+            <Stack.Screen name="order" />
+            <Stack.Screen name="profile" />
+            <Stack.Screen name="share" />
+            <Stack.Screen name="store" />
+            <Stack.Screen name="user" />
+          </Stack>
+          {showSplash ? <View pointerEvents="none" style={styles.splashOverlay} /> : null}
+        </Animated.View>
+
+        <SwipeMenu visible={menuOpen} />
+        {showMenu ? <MenuBtn /> : null}
+
+        <FloatingLanguageButton visible={navReady && topSegment !== 'auth-callback'} />
+        <FloatingNewOrderButton />
+        <CookieConsentBanner />
+        <ToastLayer />
+      </View>
+    </SwipeMenuContext.Provider>
   );
 }
 
@@ -370,86 +466,14 @@ export default Sentry.wrap(function RootLayout() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: '#0D0D0F',
+  },
+  contentWrap: {
+    flex: 1,
     backgroundColor: colors.bg,
   },
   splashOverlay: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: colors.bg,
-  },
-  // errorScreen, errorCard etc. use colors.* so auto-update via tokens
-  errorScreen: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 24,
-    backgroundColor: colors.bg,
-  },
-  errorHalo: {
-    position: 'absolute',
-    width: 280,
-    height: 280,
-    borderRadius: 140,
-    backgroundColor: colors.limeSoft,
-    opacity: 0.9,
-    transform: [{ translateY: -42 }],
-  },
-  errorCard: {
-    width: '100%',
-    maxWidth: 420,
-    borderRadius: 36,
-    padding: 28,
-    backgroundColor: colors.s1,
-    borderWidth: 1,
-    borderColor: colors.br,
-    alignItems: 'center',
-    gap: 14,
-    shadowColor: colors.navy,
-    shadowOpacity: 0.08,
-    shadowRadius: 30,
-    shadowOffset: { width: 0, height: 18 },
-    elevation: 6,
-  },
-  errorLogoPill: {
-    minHeight: 44,
-    paddingHorizontal: 18,
-    borderRadius: 999,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.lime,
-  },
-  errorLogo: {
-    fontSize: 24,
-    fontWeight: '800',
-    color: colors.navy,
-    letterSpacing: -1,
-  },
-  errorTitle: {
-    fontSize: 22,
-    fontWeight: '800',
-    color: colors.tx,
-    textAlign: 'center',
-  },
-  errorBody: {
-    fontSize: 15,
-    lineHeight: 24,
-    color: colors.mu,
-    textAlign: 'center',
-  },
-  errorDebug: {
-    fontSize: 12,
-    lineHeight: 18,
-    color: colors.err,
-    textAlign: 'center',
-  },
-  errorButton: {
-    marginTop: 8,
-    borderRadius: 999,
-    backgroundColor: colors.navy,
-    paddingHorizontal: 28,
-    paddingVertical: 14,
-  },
-  errorButtonText: {
-    color: colors.white,
-    fontWeight: '800',
   },
 });

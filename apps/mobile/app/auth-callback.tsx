@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, StyleSheet, Text, View } from 'react-native';
 import { type Href, useLocalSearchParams, useRouter } from 'expo-router';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { ScreenBase } from '@/components/primitives/ScreenBase';
 import { supabase } from '@/lib/supabase';
@@ -160,14 +161,16 @@ export default function AuthCallback() {
         useDemoCommerceStore.getState().resetDemo();
       }
 
-      const nextRoute = !isProfileComplete(resolvedProfile)
-        ? '/(auth)/name'
-        : pendingInvite
-        ? /^\d{4}$/.test(pendingInvite)
-          ? `/user?join=${pendingInvite}`
-          : `/join/${pendingInvite}`
-        : '/user';
-      router.replace(nextRoute as Href);
+      let nextRoute: Href;
+      if (!isProfileComplete(resolvedProfile)) {
+        const onboardingDone = await AsyncStorage.getItem('shakana.onboardingComplete');
+        nextRoute = (onboardingDone ? '/(auth)/name' : '/how-it-works?onboarding=1') as Href;
+      } else if (pendingInvite) {
+        nextRoute = (/^\d{4}$/.test(pendingInvite) ? `/user?join=${pendingInvite}` : `/join/${pendingInvite}`) as Href;
+      } else {
+        nextRoute = '/user' as Href;
+      }
+      router.replace(nextRoute);
     };
 
     run().catch((error) => {

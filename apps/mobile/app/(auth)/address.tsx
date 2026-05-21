@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
 import { ScreenBase } from '@/components/primitives/ScreenBase';
-import { PrimaryBtn, SecondaryBtn } from '@/components/primitives/Button';
+import { PrimaryBtn } from '@/components/primitives/Button';
 import { BackBtn } from '@/components/primitives/BackBtn';
 import { StepDots } from '@/components/primitives/StepDots';
 import { AutoField } from '@/components/primitives/AutoField';
@@ -214,7 +214,7 @@ export default function Address() {
     runStreetSearch(v);
   };
 
-  const hasAnyAddressValue = [city, street, building, apt, floor].some((value) => value.trim().length > 0);
+  const addressComplete = city.trim().length > 0 && street.trim().length > 0 && building.trim().length > 0;
 
   const clearAddress = () => {
     setCity('');
@@ -243,12 +243,24 @@ export default function Address() {
 
     const baseProfile = getProfileBase();
     if (!baseProfile) return;
+    const nextCity = addressOverride?.city ?? city.trim();
+    const nextStreet = addressOverride?.street ?? street.trim();
+    const nextBuilding = addressOverride?.building ?? building.trim();
+    if (!nextCity || !nextStreet || !nextBuilding) {
+      pushToast(
+        language === 'he'
+          ? 'צריך למלא עיר, רחוב ומספר בניין כדי לראות הזמנות בבניין שלך.'
+          : 'Please add city, street, and building number so we can show orders in your building.',
+        'error',
+      );
+      return;
+    }
 
     const updated = {
       ...baseProfile,
-      city: addressOverride?.city ?? city.trim(),
-      street: addressOverride?.street ?? street.trim(),
-      building: addressOverride?.building ?? building.trim(),
+      city: nextCity,
+      street: nextStreet,
+      building: nextBuilding,
       apt: addressOverride?.apt ?? apt.trim(),
       floor: addressOverride ? addressOverride.floor : floor.trim() || null,
     };
@@ -282,15 +294,15 @@ export default function Address() {
         </Text>
         <Text style={styles.subtitle}>
           {language === 'he'
-            ? 'זה אופציונלי. מלא רק אם תרצה לקבל התראות כששכנים בבניין שלך פותחים הזמנה.'
-            : 'This is optional. Add it only if you want alerts when neighbors in your building open an order.'}
+            ? 'הכתובת מחברת אותך להזמנות שקורות עכשיו בבניין שלך.'
+            : 'Your address connects you to group orders happening right now in your building.'}
         </Text>
       </View>
 
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 14, paddingBottom: 6 }}>
         {!cityLocked ? (
           <AutoField
-            label={language === 'he' ? 'עיר (אופציונלי)' : 'City (optional)'}
+            label={language === 'he' ? 'עיר' : 'City'}
             value={city}
             onChange={(v) => {
               setCity(v);
@@ -306,7 +318,7 @@ export default function Address() {
           />
         ) : (
           <View style={{ gap: 8 }}>
-            <Text style={styles.fieldLabel}>{language === 'he' ? 'עיר (אופציונלי)' : 'City (optional)'}</Text>
+            <Text style={styles.fieldLabel}>{language === 'he' ? 'עיר' : 'City'}</Text>
             <View style={styles.cityChip}>
               <Text style={styles.cityChipText}>{city}</Text>
               <Pressable
@@ -324,7 +336,7 @@ export default function Address() {
         )}
 
         <AutoField
-          label={language === 'he' ? 'רחוב (אופציונלי)' : 'Street (optional)'}
+          label={language === 'he' ? 'רחוב' : 'Street'}
           value={street}
           onChange={onStreetChange}
           onSelect={(v) => {
@@ -371,25 +383,17 @@ export default function Address() {
         <View style={styles.privacy}>
           <Text style={styles.privacyText}>
             {language === 'he'
-              ? 'אפשר להשאיר ריק. אם תמלא כתובת, נשתמש בה רק כדי לזהות הזמנות והתראות של שכנים מהבניין שלך.'
-              : 'You can leave this empty. If you add an address, it is only used for building-based neighbor order alerts.'}
+              ? 'נשתמש בזה כדי להציג הזמנות מאותו בניין ולשמור כתובות משלוח מדויקות.'
+              : 'We use this to show orders from the same building and keep delivery addresses exact.'}
           </Text>
         </View>
       </ScrollView>
 
       <View style={styles.footer}>
-        {hasAnyAddressValue ? (
-          <SecondaryBtn
-            label={language === 'he' ? 'מחק כתובת והמשך בלי' : 'Delete address and continue without it'}
-            onPress={() => {
-              clearAddress();
-              void submit({ city: '', street: '', building: '', apt: '', floor: null });
-            }}
-          />
-        ) : null}
         <PrimaryBtn
           label={language === 'he' ? 'שמור והמשך' : t('common.save')}
           onPress={submit}
+          disabled={!addressComplete}
           loading={upsert.isPending}
         />
       </View>

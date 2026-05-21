@@ -27,6 +27,8 @@ export type Profile = {
   building: string;
   apt: string;
   floor: string | null;
+  is_admin?: boolean;
+  banned_at?: string | null;
 };
 
 export type Order = {
@@ -107,4 +109,12 @@ export type TrackingEvent = {
   note: string | null;
   at: string;
   created_by: string | null;
+};
+
+export type OrderMessage = {
+  id: string;
+  order_id: string;
+  sender_id: string;
+  body: string;
+  created_at: string;
 };

@@ -1,182 +1,237 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
-import Svg, { Circle, Line, Path } from 'react-native-svg';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { NativeScrollEvent, NativeSyntheticEvent, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 
+import { BackBtn } from '@/components/primitives/BackBtn';
+import { PrimaryBtn, SecondaryBtn } from '@/components/primitives/Button';
+import { useAuthStore } from '@/stores/authStore';
 import { colors, radii, shadow } from '@/theme/tokens';
 import { fontFamily } from '@/theme/fonts';
 import { useLocale } from '@/i18n/locale';
 
-const STEPS_EN = [
-  {
-    number: '1',
-    title: 'Enter your address',
-    body: 'Tell us where you live. We\'ll show you active group orders in your building.',
-  },
-  {
-    number: '2',
-    title: 'Choose a store',
-    body: 'Pick from Zara, Amazon, H&M and more. One order per store, per building.',
-  },
-  {
-    number: '3',
-    title: 'Add your name',
-    body: 'Your neighbors see your first name when they join. Nothing else is shared.',
-  },
-  {
-    number: '4',
-    title: 'Browse & add items',
-    body: 'Open the store catalog, pick what you want, and add items to the shared cart.',
-  },
-  {
-    number: '5',
-    title: 'Launch & share',
-    body: 'Set a timer. Send the invite link to your stairwell. When the timer ends, the order is placed together.',
-  },
-];
+const REFERRAL_STORAGE_KEY = 'shakana.referralSource';
+const ONBOARDING_KEY = 'shakana.onboardingComplete';
 
-const STEPS_HE = [
-  {
-    number: '1',
-    title: 'הכנס את הכתובת שלך',
-    body: 'ספר לנו איפה אתה גר. נציג לך הזמנות קבוצתיות פעילות בבניין שלך.',
-  },
-  {
-    number: '2',
-    title: 'בחר חנות',
-    body: 'בחר מזארה, אמזון, H&M ועוד. הזמנה אחת לחנות, לבניין.',
-  },
-  {
-    number: '3',
-    title: 'הוסף את שמך',
-    body: 'השכנים שלך רואים את שמך הפרטי כשהם מצטרפים. שום דבר אחר לא משותף.',
-  },
-  {
-    number: '4',
-    title: 'גלוש והוסף פריטים',
-    body: 'פתח את קטלוג החנות, בחר מה שתרצה, והוסף פריטים לסל המשותף.',
-  },
-  {
-    number: '5',
-    title: 'השק ושתף',
-    body: 'הגדר טיימר. שלח את קישור ההצטרפות לשכניך. כשהטיימר מסתיים — ההזמנה מתבצעת יחד.',
-  },
-];
+const STEPS = {
+  en: [
+    ['1', 'Add your building address', 'This lets Shakana show only orders happening in your building.'],
+    ['2', 'Add your name', 'Friends and stores know who joined the shared order.'],
+    ['3', 'Open or join a cart', 'Choose Amazon, Zara, H&M, or join a link from a neighbour.'],
+    ['4', 'Pay, then join the group cart', 'Items enter the shared order only after payment is secured.'],
+  ],
+  he: [
+    ['1', 'הוסיפו כתובת בניין', 'כך שכנא מציגה רק הזמנות שקורות בבניין שלכם.'],
+    ['2', 'הוסיפו שם', 'חברים והחנות יודעים מי הצטרף להזמנה המשותפת.'],
+    ['3', 'פתחו או הצטרפו לעגלה', 'בחרו Amazon, Zara, H&M, או הצטרפו לקישור משכן.'],
+    ['4', 'משלמים ואז מצטרפים', 'פריטים נכנסים להזמנה המשותפת רק אחרי תשלום מאובטח.'],
+  ],
+} as const;
 
-const WHY_EN = [
-  { icon: 'ship', title: 'Split shipping', body: 'Everyone shares the delivery cost equally — often just ₪5–15 each.' },
-  { icon: 'shield', title: 'Safe payments', body: 'Money is held in escrow and released only when all items are confirmed received.' },
-  { icon: 'users', title: 'Real neighbors', body: 'Only verified residents of your building can join your group order.' },
-];
+const WHY = {
+  en: [
+    ['Split delivery', 'One building order means fewer separate delivery fees.'],
+    ['Locked store', 'Everyone adds products only from the selected store.'],
+    ['Timer based', 'The founder sets the timer, then the store sees the final order.'],
+  ],
+  he: [
+    ['משלוח משותף', 'הזמנה אחת לבניין מפחיתה דמי משלוח נפרדים.'],
+    ['חנות נעולה', 'כולם מוסיפים מוצרים רק מהחנות שנבחרה.'],
+    ['מבוסס טיימר', 'המייסד קובע טיימר, ואז החנות רואה את ההזמנה הסופית.'],
+  ],
+} as const;
 
-const WHY_HE = [
-  { icon: 'ship', title: 'פיצול משלוח', body: 'כולם חולקים את עלות המשלוח שווה בשווה — לרוב רק ₪5–15 לאחד.' },
-  { icon: 'shield', title: 'תשלומים בטוחים', body: 'הכסף מוחזק בנאמנות ומשוחרר רק כשכל הפריטים אושרו כהתקבלו.' },
-  { icon: 'users', title: 'שכנים אמיתיים', body: 'רק דיירים מאומתים בבניין שלך יכולים להצטרף להזמנה הקבוצתית שלך.' },
-];
-
-function ShipIcon() {
-  return (
-    <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={colors.acc} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-      <Path d="M3 17h18M5 17l1-7h12l1 7M9 17V9M15 17V9M12 3v6" />
-    </Svg>
-  );
-}
-
-function ShieldIcon() {
-  return (
-    <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={colors.acc} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-      <Path d="M12 2L3 6v6c0 5 4 9 9 10 5-1 9-5 9-10V6l-9-4z" />
-      <Path d="M9 12l2 2 4-4" />
-    </Svg>
-  );
-}
-
-function UsersIcon() {
-  return (
-    <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={colors.acc} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-      <Path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
-      <Circle cx={9} cy={7} r={4} />
-      <Path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
-    </Svg>
-  );
-}
-
-function StepDot({ number, active }: { number: string; active?: boolean }) {
+function StepDot({ value, active }: { value: string; active?: boolean }) {
   return (
     <View style={[styles.stepDot, active && styles.stepDotActive]}>
-      <Text style={[styles.stepDotText, active && styles.stepDotTextActive]}>{number}</Text>
+      <Text style={[styles.stepDotText, active && styles.stepDotTextActive]}>{value}</Text>
     </View>
   );
 }
 
+
 export default function HowItWorksScreen() {
   const router = useRouter();
+  const params = useLocalSearchParams<{ onboarding?: string }>();
   const { language } = useLocale();
+  const session = useAuthStore((s) => s.session);
+  const profile = useAuthStore((s) => s.profile);
+  const [referralSource, setReferralSource] = useState('');
+  const [scrolledToBottom, setScrolledToBottom] = useState(false);
   const isHe = language === 'he';
+  const localeKey = isHe ? 'he' : 'en';
+  const isOnboarding = params.onboarding === '1';
+  const referralOptions = useMemo(
+    () => isHe
+      ? ['Instagram', 'TikTok', 'מחבר', 'מהבניין', 'אחר']
+      : ['Instagram', 'TikTok', 'From a friend', 'From my building', 'Other'],
+    [isHe],
+  );
 
-  const steps = isHe ? STEPS_HE : STEPS_EN;
-  const why = isHe ? WHY_HE : WHY_EN;
+  useEffect(() => {
+    AsyncStorage.getItem(REFERRAL_STORAGE_KEY)
+      .then((value) => {
+        if (value) setReferralSource(value);
+      })
+      .catch(() => {});
+  }, []);
+
+  async function continueFlow() {
+    await AsyncStorage.setItem(ONBOARDING_KEY, '1').catch(() => {});
+    if (!session?.user) {
+      router.replace('/(auth)/welcome');
+      return;
+    }
+    const hasAddress = !!profile?.city?.trim() && !!profile?.street?.trim() && !!profile?.building?.trim();
+    const hasName = !!profile?.first_name?.trim() && !!profile?.last_name?.trim();
+    if (!hasName) {
+      router.replace('/(auth)/name');
+      return;
+    }
+    if (!hasAddress) {
+      router.replace('/(auth)/address');
+      return;
+    }
+    router.replace('/user');
+  }
+
+  function handleScroll(e: NativeSyntheticEvent<NativeScrollEvent>) {
+    const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
+    if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 60) {
+      setScrolledToBottom(true);
+    }
+  }
+
+  const continueEnabled = !isOnboarding || scrolledToBottom;
+
+  function selectReferral(value: string) {
+    setReferralSource(value);
+    AsyncStorage.setItem(REFERRAL_STORAGE_KEY, value).catch(() => {});
+  }
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-      {/* Back */}
-      <Pressable onPress={() => router.back()} style={styles.back} accessibilityRole="button">
-        <Text style={styles.backText}>‹ {isHe ? 'חזרה' : 'Back'}</Text>
-      </Pressable>
-
-      {/* Hero */}
-      <View style={styles.hero}>
-        <Text style={styles.kicker}>SHAKANA</Text>
-        <Text style={styles.heroTitle}>{isHe ? 'איך זה עובד' : 'How it works'}</Text>
-        <Text style={styles.heroSub}>{isHe
-          ? 'הזמנה קבוצתית בבניין שלך — פשוטה, חסכונית ובטוחה.'
-          : 'Group ordering in your building — simple, affordable and safe.'}</Text>
+    <ScrollView
+      style={styles.scroll}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      onScroll={handleScroll}
+      scrollEventThrottle={200}
+    >
+      <View style={styles.topRow}>
+        {!isOnboarding ? <BackBtn fallback="/(auth)/welcome" /> : <View style={{ width: 40 }} />}
+        <Pressable
+          onPress={() => void continueFlow()}
+          hitSlop={10}
+          accessibilityRole="button"
+          disabled={!continueEnabled}
+        >
+          <Text style={[styles.continueText, !continueEnabled && { opacity: 0.35 }]}>
+            {isHe ? 'המשך' : 'Continue'}
+          </Text>
+        </Pressable>
       </View>
 
-      {/* Steps */}
+      <View style={styles.hero}>
+        <Text style={styles.kicker}>SHAKANA</Text>
+        <Text style={styles.heroTitle}>
+          {isHe ? 'קונים יחד וחוסכים בכל פעם' : 'Shop together, and save money every time.'}
+        </Text>
+        <Text style={styles.heroSub}>
+          {isHe
+            ? 'פתחו הזמנה מחנות אחת, שתפו עם שכנים, וכל אחד מוסיף ומשלם על הפריטים שלו.'
+            : 'Open an order from one store, share it with neighbours, and everyone adds and pays for their own items.'}
+        </Text>
+      </View>
+
+      <View style={styles.statsCard}>
+        <Text style={styles.sectionLabel}>{isHe ? 'למה זה חשוב' : 'WHY IT MATTERS'}</Text>
+        <Text style={styles.statsTitle}>
+          {isHe ? 'ישראלים מזמינים אונליין הרבה, ודמי משלוח מצטברים מהר.' : 'Israelis shop online often, and delivery fees add up fast.'}
+        </Text>
+        <View style={styles.statsGrid}>
+          <View style={styles.statTile}>
+            <Text style={styles.statValue}>85%</Text>
+            <Text style={styles.statLabel}>{isHe ? 'מהישראלים קנו אונליין השנה' : 'of Israelis bought online this year'}</Text>
+          </View>
+          <View style={styles.statTile}>
+            <Text style={styles.statValue}>20</Text>
+            <Text style={styles.statLabel}>{isHe ? 'רכישות אונליין בממוצע לצרכן' : 'online purchases per average shopper'}</Text>
+          </View>
+          <View style={styles.statTileWide}>
+            <Text style={styles.statValue}>₪400-₪700</Text>
+            <Text style={styles.statLabel}>
+              {isHe
+                ? 'הערכת דמי משלוח שנתית אם משלמים ₪20-₪35 על כ-20 הזמנות'
+                : 'estimated yearly delivery fees at ₪20-₪35 across about 20 orders'}
+            </Text>
+          </View>
+        </View>
+      </View>
+
+      {isOnboarding ? (
+        <View style={styles.referralCard}>
+          <Text style={styles.sectionLabel}>{isHe ? 'לפני שמתחילים' : 'BEFORE WE START'}</Text>
+          <Text style={styles.referralTitle}>{isHe ? 'איפה שמעת עלינו?' : 'Where did you hear about us?'}</Text>
+          <View style={styles.referralGrid}>
+            {referralOptions.map((option) => {
+              const active = referralSource === option;
+              return (
+                <Pressable
+                  key={option}
+                  accessibilityRole="button"
+                  onPress={() => selectReferral(option)}
+                  style={[styles.referralPill, active && styles.referralPillActive]}
+                >
+                  <Text style={[styles.referralText, active && styles.referralTextActive]}>{option}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+      ) : null}
+
       <View style={styles.section}>
-        <Text style={styles.sectionLabel}>{isHe ? 'שלבים' : 'THE STEPS'}</Text>
+        <Text style={styles.sectionLabel}>{isHe ? 'השלבים שלך' : 'YOUR SETUP'}</Text>
         <View style={styles.stepsCard}>
-          {steps.map((step, i) => (
-            <View key={step.number}>
-              <View style={styles.stepRow}>
-                <View style={styles.stepLeft}>
-                  <StepDot number={step.number} active={i === 0} />
-                  {i < steps.length - 1 && <View style={styles.stepLine} />}
-                </View>
-                <View style={styles.stepBody}>
-                  <Text style={styles.stepTitle}>{step.title}</Text>
-                  <Text style={styles.stepBodyText}>{step.body}</Text>
-                  {i < steps.length - 1 && <View style={{ height: 20 }} />}
-                </View>
+          {STEPS[localeKey].map((step, index) => (
+            <View key={step[0]} style={styles.stepRow}>
+              <View style={styles.stepLeft}>
+                <StepDot value={step[0]} active={index === 0} />
+                {index < STEPS[localeKey].length - 1 ? <View style={styles.stepLine} /> : null}
+              </View>
+              <View style={styles.stepBody}>
+                <Text style={styles.stepTitle}>{step[1]}</Text>
+                <Text style={styles.stepBodyText}>{step[2]}</Text>
               </View>
             </View>
           ))}
         </View>
       </View>
 
-      {/* Why Shakana */}
       <View style={styles.section}>
         <Text style={styles.sectionLabel}>{isHe ? 'למה שכנה' : 'WHY SHAKANA'}</Text>
         <View style={styles.whyGrid}>
-          {why.map((item) => (
-            <View key={item.icon} style={styles.whyCard}>
-              <View style={styles.whyIcon}>
-                {item.icon === 'ship' && <ShipIcon />}
-                {item.icon === 'shield' && <ShieldIcon />}
-                {item.icon === 'users' && <UsersIcon />}
-              </View>
-              <Text style={styles.whyTitle}>{item.title}</Text>
-              <Text style={styles.whyBody}>{item.body}</Text>
+          {WHY[localeKey].map((item) => (
+            <View key={item[0]} style={styles.whyCard}>
+              <Text style={styles.whyTitle}>{item[0]}</Text>
+              <Text style={styles.whyBody}>{item[1]}</Text>
             </View>
           ))}
         </View>
       </View>
 
-      {/* CTA */}
-      <Pressable onPress={() => router.push('/order/new')} style={styles.ctaBtn} accessibilityRole="button">
-        <Text style={styles.ctaBtnText}>{isHe ? 'התחל הזמנה קבוצתית' : 'Start a group order'}</Text>
-      </Pressable>
+      <View style={styles.actions}>
+        {isOnboarding && !scrolledToBottom ? (
+          <Text style={styles.scrollHint}>
+            {isHe ? '↓ גלול עד הסוף כדי להמשיך' : '↓ Scroll to the bottom to continue'}
+          </Text>
+        ) : null}
+        <PrimaryBtn
+          label={isHe ? 'התחל עכשיו' : 'Get started'}
+          onPress={() => void continueFlow()}
+          disabled={!continueEnabled}
+        />
+      </View>
 
       <View style={{ height: 40 }} />
     </ScrollView>
@@ -185,40 +240,54 @@ export default function HowItWorksScreen() {
 
 const styles = StyleSheet.create({
   scroll: { flex: 1, backgroundColor: colors.bg },
-  content: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 40 },
-
-  back: { marginBottom: 8, alignSelf: 'flex-start' },
-  backText: { fontFamily: fontFamily.bodyBold, fontSize: 15, color: colors.mu },
-
-  hero: { gap: 8, marginBottom: 28 },
+  content: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 40, gap: 18 },
+  topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  continueText: { fontFamily: fontFamily.bodyBold, fontSize: 15, color: colors.tx },
+  hero: { gap: 10, paddingTop: 8 },
   kicker: { fontFamily: fontFamily.bodyBold, fontSize: 10, letterSpacing: 2.4, color: colors.acc, textTransform: 'uppercase' },
-  heroTitle: { fontFamily: fontFamily.display, fontSize: 36, color: colors.tx, lineHeight: 40 },
+  heroTitle: { fontFamily: fontFamily.display, fontSize: 38, color: colors.tx, lineHeight: 42 },
   heroSub: { fontFamily: fontFamily.body, fontSize: 15, color: colors.mu, lineHeight: 23 },
-
-  section: { gap: 12, marginBottom: 28 },
+  section: { gap: 12 },
   sectionLabel: { fontFamily: fontFamily.bodyBold, fontSize: 10, letterSpacing: 2, color: colors.mu, textTransform: 'uppercase' },
-
-  // Steps
-  stepsCard: { backgroundColor: colors.s1, borderRadius: radii.xl, borderWidth: 1, borderColor: colors.br, padding: 20, ...shadow.card },
-  stepRow: { flexDirection: 'row', gap: 14 },
-  stepLeft: { alignItems: 'center', width: 32 },
-  stepDot: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.s2, borderWidth: 1.5, borderColor: colors.br, alignItems: 'center', justifyContent: 'center' },
-  stepDotActive: { backgroundColor: colors.acc, borderColor: colors.acc },
+  statsCard: { gap: 14, backgroundColor: colors.s1, borderRadius: 28, borderWidth: 1, borderColor: colors.br, padding: 18, ...shadow.card },
+  statsTitle: { fontFamily: fontFamily.bodyBold, fontSize: 18, color: colors.tx, lineHeight: 24 },
+  statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  statTile: { flex: 1, minWidth: 130, borderRadius: 20, backgroundColor: colors.s2, padding: 14, gap: 5 },
+  statTileWide: { width: '100%', borderRadius: 20, backgroundColor: colors.ink, padding: 16, gap: 5 },
+  statValue: { fontFamily: fontFamily.display, fontSize: 28, color: colors.tx, lineHeight: 32 },
+  statLabel: { fontFamily: fontFamily.body, fontSize: 12, color: colors.mu, lineHeight: 17 },
+  referralCard: { gap: 12, backgroundColor: colors.s1, borderRadius: 28, borderWidth: 1, borderColor: colors.br, padding: 18, ...shadow.card },
+  referralTitle: { fontFamily: fontFamily.display, fontSize: 24, color: colors.tx },
+  referralGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  referralPill: { borderRadius: radii.pill, borderWidth: 1, borderColor: colors.br, backgroundColor: colors.s2, paddingHorizontal: 14, paddingVertical: 10 },
+  referralPillActive: { backgroundColor: colors.ink, borderColor: colors.ink },
+  referralText: { fontFamily: fontFamily.bodyBold, fontSize: 13, color: colors.tx },
+  referralTextActive: { color: colors.white },
+  stepsCard: { backgroundColor: colors.s1, borderRadius: 28, borderWidth: 1, borderColor: colors.br, padding: 18, gap: 14, ...shadow.card },
+  stepRow: { flexDirection: 'row', gap: 12 },
+  stepLeft: { alignItems: 'center', width: 34 },
+  stepDot: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.s2, borderWidth: 1, borderColor: colors.br, alignItems: 'center', justifyContent: 'center' },
+  stepDotActive: { backgroundColor: colors.ink, borderColor: colors.ink },
   stepDotText: { fontFamily: fontFamily.bodyBold, fontSize: 13, color: colors.mu },
-  stepDotTextActive: { color: colors.s1 },
-  stepLine: { flex: 1, width: 1.5, backgroundColor: colors.br, marginTop: 4 },
-  stepBody: { flex: 1, paddingTop: 4 },
-  stepTitle: { fontFamily: fontFamily.bodyBold, fontSize: 15, color: colors.tx, marginBottom: 4 },
+  stepDotTextActive: { color: colors.white },
+  stepLine: { flex: 1, width: 1, backgroundColor: colors.br, marginTop: 5 },
+  stepBody: { flex: 1, gap: 4, paddingBottom: 10 },
+  stepTitle: { fontFamily: fontFamily.bodyBold, fontSize: 15, color: colors.tx },
   stepBodyText: { fontFamily: fontFamily.body, fontSize: 13, color: colors.mu, lineHeight: 20 },
-
-  // Why
-  whyGrid: { gap: 12 },
-  whyCard: { backgroundColor: colors.s1, borderRadius: radii.xl, borderWidth: 1, borderColor: colors.br, padding: 18, gap: 8, ...shadow.card },
-  whyIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.accLight, alignItems: 'center', justifyContent: 'center' },
+  videoCard: { gap: 14, backgroundColor: colors.s1, borderRadius: 28, borderWidth: 1, borderColor: colors.br, padding: 14, ...shadow.card },
+  videoHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  videoTitle: { marginTop: 4, fontFamily: fontFamily.bodyBold, fontSize: 17, color: colors.tx, lineHeight: 23 },
+  videoTime: { borderRadius: radii.pill, backgroundColor: colors.s2, paddingHorizontal: 10, paddingVertical: 7, fontFamily: fontFamily.bodyBold, fontSize: 11, color: colors.mu },
+  videoShell: { width: '100%', aspectRatio: 16 / 9, borderRadius: 22, overflow: 'hidden', backgroundColor: colors.s2, borderWidth: 1, borderColor: colors.br },
+  webVideo: { width: '100%', height: '100%', display: 'block', objectFit: 'cover', backgroundColor: '#FFFFFF' } as never,
+  nativeVideoFallback: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
+  nativeVideoTitle: { fontFamily: fontFamily.display, fontSize: 24, color: colors.tx, textAlign: 'center' },
+  nativeVideoBody: { marginTop: 8, fontFamily: fontFamily.body, fontSize: 14, color: colors.mu, textAlign: 'center', lineHeight: 20 },
+  whyGrid: { gap: 10 },
+  whyCard: { backgroundColor: colors.s1, borderRadius: 22, borderWidth: 1, borderColor: colors.br, padding: 16, gap: 6 },
   whyTitle: { fontFamily: fontFamily.bodyBold, fontSize: 15, color: colors.tx },
   whyBody: { fontFamily: fontFamily.body, fontSize: 13, color: colors.mu, lineHeight: 20 },
-
-  // CTA
-  ctaBtn: { backgroundColor: colors.acc, borderRadius: radii.pill, minHeight: 54, alignItems: 'center', justifyContent: 'center', ...shadow.cta },
-  ctaBtnText: { fontFamily: fontFamily.bodyBold, fontSize: 16, color: colors.s1 },
+  actions: { gap: 10 },
+  scrollHint: { fontFamily: fontFamily.bodyBold, fontSize: 13, color: colors.mu, textAlign: 'center' },
+  videoNudge: { fontFamily: fontFamily.bodyBold, fontSize: 12, color: colors.mu, textAlign: 'center', lineHeight: 18 },
 });

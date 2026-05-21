@@ -169,7 +169,7 @@ export function TimerRing({
           cx={size / 2}
           cy={size / 2}
           r={radius}
-          stroke="#E8DED2"
+          stroke="#E6E6E6"
           strokeWidth={stroke}
           fill="none"
         />
@@ -257,11 +257,12 @@ export function CelebrationBanner({ pulse }: { pulse: DemoPulse | null }) {
     outputRange: [0, 1],
   });
 
+  const isWin = pulse.message.toLowerCase().includes('free') || pulse.message.includes('חינם') || pulse.message.includes('חסכ') || pulse.message.toLowerCase().includes('unlock');
   return (
-    <Animated.View style={[styles.celebration, { opacity, transform: [{ translateY }] }]}>
-      <Text style={styles.celebrationSpark}>NEW</Text>
+    <Animated.View style={[styles.celebration, isWin && styles.celebrationWin, { opacity, transform: [{ translateY }] }]}>
+      <Text style={styles.celebrationSpark}>{isWin ? '+' : 'NEW'}</Text>
       <View style={{ flex: 1 }}>
-        <Text style={styles.celebrationTitle}>Live update</Text>
+        <Text style={styles.celebrationTitle}>{isWin ? 'חיסכון! ביחד הצלחנו' : 'עדכון חי'}</Text>
         <Text style={styles.celebrationBody}>{pulse.message}</Text>
       </View>
     </Animated.View>
@@ -404,26 +405,26 @@ const styles = StyleSheet.create({
   },
   shell: {
     width: '100%',
-    maxWidth: 1180,
+    maxWidth: 430,
     paddingHorizontal: 18,
     paddingVertical: 22,
     gap: 18,
   },
   wideShell: {
-    maxWidth: 1320,
+    maxWidth: 1180,
   },
   card: {
     backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: colors.br,
-    borderRadius: 24,
+    borderRadius: 26,
     ...shadow.card,
   },
   cardPad: {
     padding: 18,
   },
   button: {
-    minHeight: 50,
+    minHeight: 54,
     borderRadius: 18,
     paddingHorizontal: 18,
     paddingVertical: 14,
@@ -477,7 +478,7 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   kicker: {
-    color: colors.hot,
+    color: colors.mu,
     fontFamily: fontFamily.bodyBold,
     fontSize: 11,
     letterSpacing: 1.3,
@@ -486,8 +487,8 @@ const styles = StyleSheet.create({
   h2: {
     color: colors.tx,
     fontFamily: fontFamily.display,
-    fontSize: 28,
-    lineHeight: 32,
+    fontSize: 24,
+    lineHeight: 28,
   },
   h3: {
     color: colors.tx,
@@ -509,29 +510,29 @@ const styles = StyleSheet.create({
   },
   brandPill: {
     borderWidth: 1,
-    borderRadius: 16,
+    borderRadius: 18,
     paddingHorizontal: 12,
     paddingVertical: 8,
     backgroundColor: colors.white,
-    borderColor: colors.br,
+    borderColor: 'rgba(255,138,114,0.45)',
     alignSelf: 'flex-start',
   },
   brandPillText: {
-    color: colors.acc,
+    color: colors.ink,
     fontFamily: fontFamily.display,
     fontSize: 22,
   },
   productImage: {
     width: '100%',
     aspectRatio: 0.84,
-    borderRadius: 20,
+    borderRadius: 18,
     backgroundColor: colors.s2,
   },
   progressOuter: {
     height: 10,
     borderRadius: 99,
     overflow: 'hidden',
-    backgroundColor: colors.s2,
+    backgroundColor: colors.s3,
   },
   progressInner: {
     height: '100%',
@@ -563,17 +564,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: colors.brBr,
-    backgroundColor: colors.accLight,
+    borderRadius: 24,
+    borderWidth: 0,
+    borderColor: colors.br,
+    backgroundColor: colors.hotSoft,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    shadowColor: colors.acc,
+    shadowColor: colors.hot,
     shadowOpacity: 0.18,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 8 },
     elevation: 3,
+  },
+  celebrationWin: {
+    backgroundColor: colors.hotSoft,
+    borderColor: colors.br,
+    shadowColor: colors.hot,
   },
   celebrationSpark: {
     color: colors.acc,
@@ -602,8 +608,8 @@ const styles = StyleSheet.create({
   },
   socialBadge: {
     minWidth: 94,
-    borderRadius: 16,
-    backgroundColor: colors.s2,
+    borderRadius: 18,
+    backgroundColor: colors.limeSoft,
     paddingHorizontal: 12,
     paddingVertical: 10,
     alignItems: 'center',
@@ -651,16 +657,16 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   statusItem: {
-    borderRadius: 10,
-    backgroundColor: colors.s3,
+    borderRadius: 999,
+    backgroundColor: colors.s2,
     paddingHorizontal: 9,
     paddingVertical: 5,
   },
   statusItemDone: {
-    backgroundColor: colors.accLight,
+    backgroundColor: colors.limeSoft,
   },
   statusItemCurrent: {
-    backgroundColor: colors.acc,
+    backgroundColor: colors.ink,
   },
   statusDot: {
     width: 10,
@@ -688,7 +694,7 @@ const styles = StyleSheet.create({
     color: colors.acc,
   },
   statusTextCurrent: {
-    color: '#FFFFFF',
+    color: colors.white,
     fontFamily: fontFamily.bodyBold,
   },
 });

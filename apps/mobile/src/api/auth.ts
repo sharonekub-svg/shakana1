@@ -3,36 +3,38 @@ import * as Linking from 'expo-linking';
 import { useMutation } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { env } from '@/lib/env';
-import { phoneDigitsOnly } from '@/utils/format';
+
+const authCallbackUrl = () =>
+  Platform.OS === 'web' && typeof window !== 'undefined'
+    ? `${window.location.origin}/auth-callback`
+    : Linking.createURL('auth-callback');
 
 export function useSendOtp() {
   return useMutation({
-    mutationFn: async (phoneFormatted: string) => {
-      if (!env.supabaseUrl || !env.supabaseAnonKey) {
-        throw new Error('Phone sign-in is not configured yet.');
-      }
-      const digits = phoneDigitsOnly(phoneFormatted);
-      const e164 = `+972${digits.replace(/^0/, '')}`;
+    mutationFn: async (email: string) => {
       const { error } = await supabase.auth.signInWithOtp({
-        phone: e164,
-        options: { channel: 'sms' },
+        email,
+        options: { shouldCreateUser: true, emailRedirectTo: authCallbackUrl() },
       });
-      if (error) throw error;
-      return { phone: e164 };
+      if (error) {
+        const msg = error.message ?? '';
+        if (msg.toLowerCase().includes('rate') || (error as { status?: number }).status === 429) {
+          throw new Error('Too many attempts — please wait a minute and try again.');
+        }
+        throw error;
+      }
+      return { phone: email };
     },
   });
 }
 
 export function useVerifyOtp() {
   return useMutation({
-    mutationFn: async ({ phone, token }: { phone: string; token: string }) => {
-      if (!env.supabaseUrl || !env.supabaseAnonKey) {
-        throw new Error('Phone sign-in is not configured yet.');
-      }
+    mutationFn: async ({ phone: email, token }: { phone: string; token: string }) => {
       const { data, error } = await supabase.auth.verifyOtp({
-        phone,
+        email,
         token,
-        type: 'sms',
+        type: 'email',
       });
       if (error) throw error;
       if (!data.session) throw new Error('No active session');
@@ -47,10 +49,7 @@ export function useGoogleSignIn() {
       if (!env.supabaseUrl || !env.supabaseAnonKey) {
         throw new Error('Google sign-in is not configured yet.');
       }
-      const redirectTo =
-        Platform.OS === 'web'
-          ? `${window.location.origin}/auth-callback`
-          : Linking.createURL('auth-callback');
+      const redirectTo = authCallbackUrl();
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {

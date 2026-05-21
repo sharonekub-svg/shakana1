@@ -1,10 +1,9 @@
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import { ScreenBase } from '@/components/primitives/ScreenBase';
-import { EmptyState } from '@/components/primitives/EmptyState';
 import { colors, radii, shadow } from '@/theme/tokens';
 import { fontFamily } from '@/theme/fonts';
 import { useAuthStore } from '@/stores/authStore';
@@ -14,159 +13,260 @@ import { formatCompactDuration } from '@/utils/timer';
 import { track } from '@/lib/posthog';
 import { useLocale } from '@/i18n/locale';
 
-function OrdersMark() {
+type Tab = 'active' | 'founder' | 'completed';
+
+function OpenOrderIllustration() {
   return (
-    <Svg width={46} height={46} viewBox="0 0 46 46" fill="none">
-      <Rect x="2" y="2" width="42" height="42" rx="16" fill={colors.acc} />
-      <Path d="M14 18h18l-2 11H17l-3-15h-4" stroke={colors.white} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
-      <Path d="M19 14c1.2-3 6.8-3 8 0" stroke={colors.white} strokeWidth={2.2} strokeLinecap="round" />
-      <Circle cx="19" cy="34" r="2.2" fill={colors.white} />
-      <Circle cx="29" cy="34" r="2.2" fill={colors.white} />
-      <Path d="M18 23h10" stroke={colors.white} strokeWidth={2} strokeLinecap="round" />
+    <Svg width={56} height={56} viewBox="0 0 56 56" fill="none">
+      <Rect x="4" y="4" width="48" height="48" rx="16" fill={colors.acc} />
+      <Path d="M20 22h16l-2 12H22l-3-16h-4" stroke={colors.white} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+      <Path d="M24 18c1-3 7-3 8 0" stroke={colors.white} strokeWidth={2} strokeLinecap="round" />
+      <Circle cx="24" cy="38" r="2" fill={colors.white} />
+      <Circle cx="32" cy="38" r="2" fill={colors.white} />
+      <Path d="M28 25v6M25 28h6" stroke={colors.white} strokeWidth={2} strokeLinecap="round" />
     </Svg>
   );
 }
 
+function JoinOrderIllustration() {
+  return (
+    <Svg width={56} height={56} viewBox="0 0 56 56" fill="none">
+      <Rect x="4" y="4" width="48" height="48" rx="16" fill={colors.s2} />
+      <Circle cx="22" cy="24" r="5" stroke={colors.tx} strokeWidth={2} />
+      <Path d="M14 38c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke={colors.tx} strokeWidth={2} strokeLinecap="round" />
+      <Path d="M34 28v8M38 32h-8" stroke={colors.tx} strokeWidth={2.2} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+function MyOrdersIllustration() {
+  return (
+    <Svg width={56} height={56} viewBox="0 0 56 56" fill="none">
+      <Rect x="4" y="4" width="48" height="48" rx="16" fill={colors.s2} />
+      <Rect x="16" y="18" width="24" height="4" rx="2" fill={colors.mu} />
+      <Rect x="16" y="26" width="18" height="4" rx="2" fill={colors.mu2} />
+      <Rect x="16" y="34" width="20" height="4" rx="2" fill={colors.mu2} />
+    </Svg>
+  );
+}
+
+const STATUS_LABEL: Record<string, Record<string, string>> = {
+  open: { he: 'פתוחה', en: 'OPEN' },
+  locked: { he: 'נעולה', en: 'LOCKED' },
+  paying: { he: 'תשלום', en: 'PAYING' },
+  escrow: { he: 'נאמנות', en: 'ESCROW' },
+  delivered: { he: 'נמסר', en: 'DELIVERED' },
+  completed: { he: 'הושלם', en: 'DONE' },
+  cancelled: { he: 'בוטל', en: 'CANCELLED' },
+};
+
 export default function OrdersTab() {
   const router = useRouter();
   const { language, t } = useLocale();
+  const isHe = language === 'he';
   const [joinCode, setJoinCode] = useState('');
+  const [activeTab, setActiveTab] = useState<Tab>('active');
+  const [showMyOrders, setShowMyOrders] = useState(false);
   const user = useAuthStore((s) => s.user);
-  const { data: orders = [], isLoading } = useUserOrders(user?.id);
-  const openOrders = orders.filter((order) => !['completed', 'cancelled'].includes(order.status)).length;
-  const completedOrders = orders.filter((order) => order.status === 'completed').length;
+  const { data: orders = [] } = useUserOrders(user?.id);
+
+  const activeOrders = orders.filter((o) => !['completed', 'cancelled'].includes(o.status));
+  const completedOrders = orders.filter((o) => o.status === 'completed');
+  const founderOrders = orders.filter((o) => o.creator_id === user?.id);
+
+  const tabOrders = activeTab === 'active' ? activeOrders : activeTab === 'founder' ? founderOrders : completedOrders;
+
+  const statusLabel = (s: string) => STATUS_LABEL[s]?.[language] ?? s.toUpperCase();
   const orderTimingLabel = (closesAt?: string | null) => {
-    if (!closesAt) return language === 'he' ? 'ללא טיימר' : 'No timer';
+    if (!closesAt) return isHe ? 'ללא טיימר' : 'No timer';
     const remaining = new Date(closesAt).getTime() - Date.now();
     return remaining > 0
-      ? `${language === 'he' ? 'נסגר בעוד' : 'closes in'} ${formatCompactDuration(remaining)}`
-      : language === 'he' ? 'הטיימר הסתיים' : 'timer ended';
+      ? `${isHe ? 'נסגר בעוד' : 'closes in'} ${formatCompactDuration(remaining)}`
+      : isHe ? 'הטיימר הסתיים' : 'timer ended';
   };
 
-  const STATUS_LABEL: Record<string, Record<string, string>> = {
-    open: { he: 'פתוחה', en: 'OPEN' },
-    locked: { he: 'נעולה', en: 'LOCKED' },
-    paying: { he: 'תשלום', en: 'PAYING' },
-    escrow: { he: 'נאמנות', en: 'ESCROW' },
-    delivered: { he: 'נמסר', en: 'DELIVERED' },
-    completed: { he: 'הושלם', en: 'DONE' },
-    cancelled: { he: 'בוטל', en: 'CANCELLED' },
+  const handleJoinCode = () => {
+    const code = joinCode.trim();
+    if (!code) return;
+    const match = code.match(/\/join\/([^/?#]+)/);
+    const token = match?.[1] ?? code;
+    router.push(`/join/${token}` as never);
   };
-  const statusLabel = (s: string) => STATUS_LABEL[s]?.[language] ?? s.toUpperCase();
-  const stats = [
-    { label: t('tabs.home.openOrders'), value: String(openOrders), featured: true },
-    { label: t('tabs.home.completed'), value: String(completedOrders) },
-    { label: language === 'he' ? 'קישורי שיתוף' : 'Invite links', value: '1' },
-  ];
 
-  const newOrder = () => {
+  const handleNewOrder = () => {
     track('start_order_clicked');
-    router.push('/order/new');
+    router.push('/new-order');
   };
 
   return (
     <ScreenBase padded={false} safeEdges={['top']}>
-      <View style={styles.header}>
-        <View style={styles.headerBrand}>
-          <View style={styles.logoBubble}>
-            <OrdersMark />
-          </View>
-          <View>
-            <Text style={styles.kicker}>SHAKANA</Text>
-            <Text style={styles.title}>{t('tabs.orders.title')}</Text>
-          </View>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 32 }}>
+        {/* Header */}
+        <View style={styles.header}>
+          <Text style={styles.kicker}>SHAKANA</Text>
+          <Text style={styles.title}>{isHe ? 'הזמנות' : 'Orders'}</Text>
         </View>
-        <Pressable onPress={newOrder} style={styles.newBtn} accessibilityRole="button">
-          <Text style={styles.newBtnText}>{t('tabs.orders.newOrder')}</Text>
-        </Pressable>
-      </View>
 
-      <View style={styles.statsRow}>
-        {stats.map((stat) => (
-          <View key={stat.label} style={[styles.statCard, stat.featured && styles.statCardFeatured]}>
-            <Text style={[styles.statValue, stat.featured && styles.statValueFeatured]}>{stat.value}</Text>
-            <Text style={[styles.statLabel, stat.featured && styles.statLabelFeatured]}>{stat.label}</Text>
-          </View>
-        ))}
-      </View>
+        {/* Action cards */}
+        <View style={styles.actionCards}>
+          {/* Open an order */}
+          <Pressable
+            accessibilityRole="button"
+            onPress={handleNewOrder}
+            style={({ pressed }) => [styles.actionCard, styles.actionCardDark, pressed && { opacity: 0.92 }]}
+          >
+            <OpenOrderIllustration />
+            <View style={styles.actionCardBody}>
+              <Text style={styles.actionCardTitle}>
+                {isHe ? 'פתח הזמנה' : 'Open an order'}
+              </Text>
+              <Text style={styles.actionCardSubDark}>
+                {isHe ? 'פתח עכשיו וחסוך ~₪60 על משלוח' : 'Start now and save ~₪60 on shipping'}
+              </Text>
+            </View>
+            <View style={styles.arrowDark}>
+              <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
+                <Path d="M5 12h14M13 6l6 6-6 6" stroke={colors.white} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+              </Svg>
+            </View>
+          </Pressable>
 
-      {isLoading || orders.length === 0 ? (
-        <View style={{ flex: 1 }}>
-          <EmptyState
-            badge="ORD"
-            title={t('tabs.orders.noOrdersTitle')}
-            subtitle={t('tabs.orders.noOrdersBody')}
-            cta={t('tabs.orders.newOrder')}
-            onCta={newOrder}
-          />
-          <View style={styles.joinCard}>
-            <Text style={styles.joinCardTitle}>
-              {language === 'he' ? 'קיבלתם קישור מחבר?' : 'Got a link from a neighbor?'}
-            </Text>
-            <Text style={styles.joinCardSub}>
-              {language === 'he'
-                ? 'הדבקו את הקישור או קוד ההזמנה כדי להצטרף להזמנה קבוצתית.'
-                : 'Paste the invite link or code to join a group order.'}
-            </Text>
-            <View style={styles.joinRow}>
-              <TextInput
-                style={styles.joinInput}
-                placeholder={language === 'he' ? 'הדבק קישור…' : 'Paste link…'}
-                placeholderTextColor={colors.mu2}
-                value={joinCode}
-                onChangeText={setJoinCode}
-                autoCapitalize="none"
-                autoCorrect={false}
-              />
-              <Pressable
-                style={[styles.joinBtn, !joinCode.trim() && { opacity: 0.4 }]}
-                disabled={!joinCode.trim()}
-                onPress={() => {
-                  const code = joinCode.trim();
-                  const match = code.match(/\/join\/([^/?#]+)/);
-                  const token = match?.[1] ?? code;
-                  router.push(`/join/${token}` as never);
-                }}
-                accessibilityRole="button"
-              >
-                <Text style={styles.joinBtnText}>{language === 'he' ? 'כנס' : 'Join'}</Text>
-              </Pressable>
+          {/* Join an order */}
+          <View style={[styles.actionCard, styles.actionCardLight]}>
+            <JoinOrderIllustration />
+            <View style={styles.actionCardBody}>
+              <Text style={[styles.actionCardTitle, { color: colors.tx }]}>
+                {isHe ? 'הצטרף להזמנה' : 'Join an order'}
+              </Text>
+              <Text style={styles.actionCardSub}>
+                {isHe ? 'הזן קוד וחסוך עד ₪60 על משלוח' : 'Enter a code and save up to ₪60 on shipping'}
+              </Text>
+              <View style={styles.joinRow}>
+                <TextInput
+                  style={styles.joinInput}
+                  placeholder={isHe ? 'הדבק קוד או לינק…' : 'Paste code or link…'}
+                  placeholderTextColor={colors.mu2}
+                  value={joinCode}
+                  onChangeText={setJoinCode}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  onSubmitEditing={handleJoinCode}
+                  returnKeyType="go"
+                />
+                <Pressable
+                  accessibilityRole="button"
+                  style={[styles.joinBtn, !joinCode.trim() && { opacity: 0.4 }]}
+                  disabled={!joinCode.trim()}
+                  onPress={handleJoinCode}
+                >
+                  <Text style={styles.joinBtnText}>{isHe ? 'כנס' : 'Join'}</Text>
+                </Pressable>
+              </View>
             </View>
           </View>
+
+          {/* My orders */}
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setShowMyOrders((v) => !v)}
+            style={({ pressed }) => [styles.actionCard, styles.actionCardLight, pressed && { opacity: 0.9 }]}
+          >
+            <MyOrdersIllustration />
+            <View style={styles.actionCardBody}>
+              <Text style={[styles.actionCardTitle, { color: colors.tx }]}>
+                {isHe ? 'ההזמנות שלי' : 'My orders'}
+              </Text>
+              <Text style={styles.actionCardSub}>
+                {isHe
+                  ? `${activeOrders.length} פעילות · ${completedOrders.length} הושלמו`
+                  : `${activeOrders.length} active · ${completedOrders.length} completed`}
+              </Text>
+            </View>
+            <View style={[styles.arrowDark, { backgroundColor: colors.s3 }]}>
+              <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
+                <Path d={showMyOrders ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"} stroke={colors.tx} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+              </Svg>
+            </View>
+          </Pressable>
         </View>
-      ) : (
-        <FlatList
-          data={orders}
-          keyExtractor={(o) => o.id}
-          contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 28, gap: 12 }}
-          renderItem={({ item }) => (
-            <Pressable
-              style={({ pressed }) => [styles.row, pressed && { transform: [{ scale: 0.99 }] }]}
-              onPress={() => router.push(`/order/${item.id}`)}
-              accessibilityRole="button"
-            >
-              <View style={styles.rowTop}>
-                <View style={styles.badge}>
-                  <Text style={styles.badgeText}>{(item.store_label ?? 'ORD').slice(0, 3).toUpperCase()}</Text>
-                </View>
-                {item.store_label ? (
-                  <Text style={styles.storeName} numberOfLines={1}>{item.store_label}</Text>
-                ) : null}
-                <View style={styles.statusPill}>
-                  <Text style={styles.statusText}>{statusLabel(item.status)}</Text>
-                </View>
+
+        {/* My orders expanded */}
+        {showMyOrders ? (
+          <View style={styles.myOrdersSection}>
+            {/* Tabs */}
+            <View style={styles.tabs}>
+              {(['active', 'founder', 'completed'] as Tab[]).map((tab) => (
+                <Pressable
+                  key={tab}
+                  accessibilityRole="button"
+                  onPress={() => setActiveTab(tab)}
+                  style={[styles.tab, activeTab === tab && styles.tabActive]}
+                >
+                  <Text style={[styles.tabText, activeTab === tab && styles.tabTextActive]}>
+                    {tab === 'active'
+                      ? (isHe ? 'פעילות' : 'Active')
+                      : tab === 'founder'
+                        ? (isHe ? 'שלי' : 'My')
+                        : (isHe ? 'הושלמו' : 'Done')}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+
+            {tabOrders.length === 0 ? (
+              <View style={styles.emptyOrders}>
+                <Text style={styles.emptyOrdersText}>
+                  {activeTab === 'active'
+                    ? (isHe ? 'אין הזמנות פעילות' : 'No active orders')
+                    : activeTab === 'founder'
+                      ? (isHe ? 'לא פתחת הזמנות עדיין' : 'You haven\'t opened any orders')
+                      : (isHe ? 'אין הזמנות שהושלמו' : 'No completed orders')}
+                </Text>
               </View>
-              <Text style={styles.rowTitle} numberOfLines={1}>
-                {item.product_title ?? item.product_url}
-              </Text>
-              <Text style={styles.rowSub}>
-                {formatAgorot(item.product_price_agorot)} · {orderTimingLabel(item.closes_at)}
-                {item.estimated_shipping_agorot ? ` · ${formatAgorot(item.estimated_shipping_agorot)} ${language === 'he' ? 'משלוח' : 'shipping'}` : ''}
-              </Text>
-            </Pressable>
-          )}
-        />
-      )}
+            ) : (
+              <View style={styles.ordersList}>
+                {tabOrders.map((item) => {
+                  const isFounder = item.creator_id === user?.id;
+                  return (
+                    <Pressable
+                      key={item.id}
+                      accessibilityRole="button"
+                      style={({ pressed }) => [styles.row, pressed && { transform: [{ scale: 0.99 }] }]}
+                      onPress={() => router.push(`/order/${item.id}`)}
+                    >
+                      <View style={styles.rowTop}>
+                        <View style={styles.badge}>
+                          <Text style={styles.badgeText}>{(item.store_label ?? 'ORD').slice(0, 3).toUpperCase()}</Text>
+                        </View>
+                        {item.store_label ? (
+                          <Text style={styles.storeName} numberOfLines={1}>{item.store_label}</Text>
+                        ) : null}
+                        <View style={styles.pillRow}>
+                          {isFounder ? (
+                            <View style={styles.founderPill}>
+                              <Text style={styles.founderPillText}>{isHe ? 'מייסד' : 'FOUNDER'}</Text>
+                            </View>
+                          ) : null}
+                          <View style={styles.statusPill}>
+                            <Text style={styles.statusText}>{statusLabel(item.status)}</Text>
+                          </View>
+                        </View>
+                      </View>
+                      <Text style={styles.rowTitle} numberOfLines={1}>
+                        {item.product_title ?? item.product_url}
+                      </Text>
+                      <Text style={styles.rowSub}>
+                        {formatAgorot(item.product_price_agorot)} · {orderTimingLabel(item.closes_at)}
+                        {item.estimated_shipping_agorot ? ` · ${formatAgorot(item.estimated_shipping_agorot)} ${isHe ? 'משלוח' : 'shipping'}` : ''}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            )}
+          </View>
+        ) : null}
+      </ScrollView>
     </ScreenBase>
   );
 }
@@ -174,167 +274,77 @@ export default function OrdersTab() {
 const styles = StyleSheet.create({
   header: {
     paddingHorizontal: 18,
-    paddingTop: 8,
-    paddingBottom: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-  },
-  statsRow: {
-    flexDirection: 'row',
-    gap: 10,
-    paddingHorizontal: 18,
-    paddingBottom: 14,
-  },
-  statCard: {
-    flex: 1,
-    minHeight: 84,
-    padding: 14,
-    borderRadius: 22,
-    backgroundColor: colors.s1,
-    borderWidth: 1,
-    borderColor: colors.br,
-    justifyContent: 'space-between',
-    ...shadow.card,
-  },
-  statCardFeatured: {
-    backgroundColor: colors.acc,
-    borderColor: colors.acc,
-  },
-  statValue: {
-    fontFamily: fontFamily.display,
-    fontSize: 24,
-    lineHeight: 28,
-    color: colors.tx,
-  },
-  statValueFeatured: {
-    color: colors.white,
-  },
-  statLabel: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 10,
-    letterSpacing: 1,
-    color: colors.mu,
-    textTransform: 'uppercase',
-  },
-  statLabelFeatured: {
-    color: 'rgba(237,244,239,0.85)',
-  },
-  headerBrand: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    flex: 1,
-  },
-  logoBubble: {
-    width: 58,
-    height: 58,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.acc,
-    borderWidth: 1,
-    borderColor: colors.acc,
-    ...shadow.cta,
+    paddingTop: 12,
+    paddingBottom: 8,
+    gap: 2,
   },
   kicker: {
     fontFamily: fontFamily.bodyBold,
     fontSize: 10,
     letterSpacing: 2.4,
     color: colors.acc,
-    marginBottom: 4,
   },
-  title: { fontFamily: fontFamily.display, fontSize: 26, color: colors.tx },
-  newBtn: {
-    backgroundColor: colors.navy,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: radii.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    ...shadow.cta,
+  title: {
+    fontFamily: fontFamily.display,
+    fontSize: 32,
+    color: colors.tx,
   },
-  newBtnText: { color: colors.white, fontSize: 12, fontFamily: fontFamily.bodyBold, letterSpacing: 1.2 },
-  row: {
-    backgroundColor: colors.s1,
+  actionCards: {
+    paddingHorizontal: 18,
+    paddingTop: 8,
+    gap: 12,
+  },
+  actionCard: {
     borderRadius: 26,
-    padding: 16,
-    borderColor: colors.br,
-    borderWidth: 1,
-    gap: 8,
-    ...shadow.card,
-  },
-  rowTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  badge: {
-    width: 42,
-    height: 42,
-    borderRadius: radii.pill,
-    borderWidth: 1,
-    borderColor: colors.br,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.cardSoft,
-  },
-  badgeText: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 10,
-    letterSpacing: 1.4,
-    color: colors.tx,
-  },
-  storeName: {
-    flex: 1,
-    fontFamily: fontFamily.bodySemi,
-    fontSize: 12,
-    color: colors.mu,
-    paddingHorizontal: 6,
-  },
-  statusPill: {
-    paddingHorizontal: 12,
-    height: 28,
-    borderRadius: radii.pill,
-    backgroundColor: colors.accLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  statusText: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 10,
-    letterSpacing: 1.2,
-    color: colors.acc,
-  },
-  rowTitle: { fontFamily: fontFamily.bodyBold, fontSize: 16, color: colors.tx },
-  rowSub: { fontFamily: fontFamily.body, fontSize: 13, color: colors.mu },
-  joinCard: {
-    marginHorizontal: 18,
-    marginBottom: 28,
     padding: 18,
-    borderRadius: 24,
-    backgroundColor: colors.s1,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 14,
     borderWidth: 1,
-    borderColor: colors.br,
-    gap: 10,
     ...shadow.card,
   },
-  joinCardTitle: {
-    fontFamily: fontFamily.bodySemi,
-    fontSize: 15,
-    color: colors.tx,
+  actionCardDark: {
+    backgroundColor: colors.acc,
+    borderColor: colors.acc,
   },
-  joinCardSub: {
+  actionCardLight: {
+    backgroundColor: colors.s1,
+    borderColor: colors.br,
+  },
+  actionCardBody: {
+    flex: 1,
+    gap: 6,
+  },
+  actionCardTitle: {
+    fontFamily: fontFamily.display,
+    fontSize: 20,
+    color: colors.white,
+  },
+  actionCardSubDark: {
+    fontFamily: fontFamily.body,
+    fontSize: 13,
+    color: 'rgba(255,255,255,0.72)',
+    lineHeight: 18,
+  },
+  actionCardSub: {
     fontFamily: fontFamily.body,
     fontSize: 13,
     color: colors.mu,
-    lineHeight: 19,
+    lineHeight: 18,
+  },
+  arrowDark: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
   },
   joinRow: {
     flexDirection: 'row',
     gap: 8,
-    alignItems: 'center',
+    marginTop: 4,
   },
   joinInput: {
     flex: 1,
@@ -362,4 +372,120 @@ const styles = StyleSheet.create({
     color: colors.white,
     letterSpacing: 0.8,
   },
+  myOrdersSection: {
+    paddingHorizontal: 18,
+    paddingTop: 20,
+    gap: 14,
+  },
+  tabs: {
+    flexDirection: 'row',
+    backgroundColor: colors.s2,
+    borderRadius: radii.pill,
+    padding: 4,
+    gap: 4,
+  },
+  tab: {
+    flex: 1,
+    paddingVertical: 8,
+    borderRadius: radii.pill,
+    alignItems: 'center',
+  },
+  tabActive: {
+    backgroundColor: colors.acc,
+  },
+  tabText: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 12,
+    letterSpacing: 0.6,
+    color: colors.mu,
+  },
+  tabTextActive: {
+    color: colors.white,
+  },
+  emptyOrders: {
+    padding: 28,
+    alignItems: 'center',
+  },
+  emptyOrdersText: {
+    fontFamily: fontFamily.body,
+    fontSize: 14,
+    color: colors.mu2,
+    textAlign: 'center',
+  },
+  ordersList: {
+    gap: 12,
+  },
+  row: {
+    backgroundColor: colors.s1,
+    borderRadius: 26,
+    padding: 16,
+    borderColor: colors.br,
+    borderWidth: 1,
+    gap: 8,
+    ...shadow.card,
+  },
+  rowTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 6,
+  },
+  badge: {
+    width: 42,
+    height: 42,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    borderColor: colors.br,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.cardSoft,
+  },
+  badgeText: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 10,
+    letterSpacing: 1.4,
+    color: colors.tx,
+  },
+  storeName: {
+    flex: 1,
+    fontFamily: fontFamily.bodySemi,
+    fontSize: 12,
+    color: colors.mu,
+    paddingHorizontal: 4,
+  },
+  pillRow: {
+    flexDirection: 'row',
+    gap: 6,
+    alignItems: 'center',
+  },
+  founderPill: {
+    paddingHorizontal: 10,
+    height: 26,
+    borderRadius: radii.pill,
+    backgroundColor: colors.acc,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  founderPillText: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 9,
+    letterSpacing: 1,
+    color: colors.white,
+  },
+  statusPill: {
+    paddingHorizontal: 12,
+    height: 28,
+    borderRadius: radii.pill,
+    backgroundColor: colors.accLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  statusText: {
+    fontFamily: fontFamily.bodyBold,
+    fontSize: 10,
+    letterSpacing: 1.2,
+    color: colors.acc,
+  },
+  rowTitle: { fontFamily: fontFamily.bodyBold, fontSize: 16, color: colors.tx },
+  rowSub: { fontFamily: fontFamily.body, fontSize: 13, color: colors.mu },
 });

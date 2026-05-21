@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { View, ViewProps, StyleSheet } from 'react-native';
+import { Platform, View, ViewProps, StyleSheet } from 'react-native';
 import { SafeAreaView, Edge } from 'react-native-safe-area-context';
 import { colors } from '@/theme/tokens';
 
@@ -18,7 +18,9 @@ export function ScreenBase({
 }: Props) {
   return (
     <SafeAreaView edges={safeEdges} style={styles.safe} {...rest}>
-      <View style={[styles.container, padded && styles.padded, style]}>{children}</View>
+      <View style={[styles.container, padded && styles.padded, Platform.OS === 'web' && styles.webContainer, style]}>
+        {children}
+      </View>
     </SafeAreaView>
   );
 }
@@ -27,4 +29,5 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   container: { flex: 1, backgroundColor: colors.bg },
   padded: { paddingHorizontal: 18 },
+  webContainer: { alignSelf: 'stretch', width: '100%' },
 });

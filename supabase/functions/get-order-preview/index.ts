@@ -41,10 +41,32 @@ Deno.serve(async (req) => {
     const isClosed =
       !['open', 'paying'].includes(order.status) || isExpired || isRevoked || isExhausted;
 
-    const { count: participantsCount } = await admin
+    const { data: participants } = await admin
       .from('participants')
-      .select('id', { count: 'exact', head: true })
+      .select('user_id')
       .eq('order_id', order.id);
+
+    const participantUserIds = (participants ?? []).map((p: { user_id: string }) => p.user_id);
+    const allUserIds = Array.from(new Set([order.creator_id, ...participantUserIds]));
+
+    const { data: profiles } = await admin
+      .from('profiles')
+      .select('id, first_name, last_name, city')
+      .in('id', allUserIds);
+
+    const profileMap = new Map((profiles ?? []).map((p: { id: string; first_name: string; last_name: string; city: string }) => [p.id, p]));
+
+    const founderProfile = profileMap.get(order.creator_id);
+    const founder = founderProfile
+      ? { name: `${founderProfile.first_name ?? ''} ${founderProfile.last_name ?? ''}`.trim(), city: founderProfile.city ?? '' }
+      : null;
+
+    const participantDetails = participantUserIds.map((uid: string) => {
+      const p = profileMap.get(uid);
+      return p
+        ? { name: `${p.first_name ?? ''} ${p.last_name ?? ''}`.trim(), city: p.city ?? '' }
+        : { name: '', city: '' };
+    });
 
     const body = JSON.stringify({
       order: {
@@ -59,9 +81,9 @@ Deno.serve(async (req) => {
         status: order.status,
         max_participants: order.max_participants,
       },
-      founder: null,
-      participants_count: participantsCount ?? 0,
-      participant_names: [],
+      founder,
+      participants_count: participantUserIds.length,
+      participant_details: participantDetails,
       is_closed: isClosed,
     });
 

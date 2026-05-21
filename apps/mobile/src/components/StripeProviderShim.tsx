@@ -3,6 +3,10 @@ import { StripeProvider } from '@stripe/stripe-react-native';
 import { stripeConfig } from '@/lib/stripe';
 
 export function StripeProviderShim({ children }: { children: ReactNode }) {
+  if (!stripeConfig.publishableKey) {
+    return <>{children}</>;
+  }
+
   return (
     <StripeProvider
       publishableKey={stripeConfig.publishableKey}
