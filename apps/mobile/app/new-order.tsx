@@ -205,7 +205,7 @@ export default function NewOrderScreen() {
 
   const handleGoToOrder = () => {
     if (brand) selectBrand(brand);
-    router.replace('/user');
+    router.replace('/(tabs)/merchant');
   };
 
   const currentStepValid =
@@ -227,7 +227,7 @@ export default function NewOrderScreen() {
 
   const goBack = () => {
     if (stepIndex > 0) setStepIndex((v) => v - 1);
-    else router.replace('/user');
+    else router.replace('/(tabs)/merchant');
   };
 
   const questionStepIndex = QUESTION_STEPS.indexOf(currentStep as StepKey);

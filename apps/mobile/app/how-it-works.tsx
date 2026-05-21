@@ -92,7 +92,7 @@ export default function HowItWorksScreen() {
       router.replace('/(auth)/address');
       return;
     }
-    router.replace('/user');
+    router.replace('/(tabs)/merchant');
   }
 
   function handleScroll(e: NativeSyntheticEvent<NativeScrollEvent>) {

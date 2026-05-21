@@ -68,13 +68,13 @@ export default function LoginScreen() {
 
   useEffect(() => {
     if (!hydrated || !session || params.recovered === '1') return;
-    router.replace('/user');
+    router.replace('/(tabs)/merchant');
   }, [hydrated, params.recovered, router, session]);
 
   const openDemo = () => {
     setDemoMode(true);
     setDemoRole('user');
-    router.replace('/user');
+    router.replace('/(tabs)/merchant');
   };
 
   const handleGoogle = () => {
