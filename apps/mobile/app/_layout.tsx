@@ -270,17 +270,11 @@ function RootLayoutInner() {
     const inShare = topSegment === 'share';
     const inJoin = topSegment === 'join';
     const isPublicRoute = topSegment === 'welcome' || topSegment === 'login' || String(topSegment) === 'how-it-works';
-    const isDemoRoute =
-      topSegment === 'user' ||
-      topSegment === 'store' ||
-      topSegment === 'profile' ||
-      topSegment === 'messages' ||
-      String(topSegment) === 'new-order';
     if (inCallback) return;
     if (inShare) return;
     if (inJoin && Platform.OS === 'web') return;
     if (isPublicRoute) return;
-    if (isDemoRoute && (env.enableDemo || session)) return;
+    if (env.enableDemo && !session) return;
     if (session && !profileQuery.isFetched && !profileQuery.isError) return;
     const profileComplete =
       !!profile &&
