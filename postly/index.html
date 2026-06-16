@@ -31,8 +31,8 @@
         <span class="pill">סוכן התוכן הישראלי לעסקים קטנים</span>
         <h1>תפסיקו לשבור את הראש<br />על מה לפרסם השבוע.</h1>
         <p class="lead">
-          פוסטלי כותב לכם שבוע שלם של פוסטים לרשתות — בעברית טבעית, מותאם
-          בדיוק לעסק ולקהל שלכם. אתם רק מאשרים ומפרסמים.
+          מדביקים קישור לאתר של העסק — ופוסטלי כותב לכם שבוע שלם של פוסטים
+          לרשתות, בעברית טבעית, מותאם בדיוק לעסק שלכם. אתם רק מאשרים ומפרסמים.
         </p>
         <div class="hero-cta">
           <a class="btn btn-primary" href="#demo">נסו עכשיו — בחינם</a>
@@ -79,18 +79,26 @@
         <p class="sub">מלאו את הפרטים וקבלו שבוע פוסטים אמיתי לעסק שלכם.</p>
 
         <form id="demo-form" class="card form">
-          <div class="row">
-            <label>שם העסק
-              <input name="businessName" type="text" placeholder="למשל: מאפיית לחם הארץ" maxlength="120" />
-            </label>
-            <label>סוג העסק <span class="req">*</span>
-              <input name="businessType" type="text" placeholder="למשל: מאפיית בוטיק שכונתית" maxlength="120" required />
-            </label>
-          </div>
-          <div class="row">
+          <label class="url-label">קישור לאתר או לדף של העסק
+            <input name="url" type="url" inputmode="url" dir="ltr" placeholder="https://my-business.co.il" />
+          </label>
+          <p class="url-hint">מדביקים קישור — ופוסטלי מבין לבד מה העסק עושה. <a href="#" id="toggle-manual">אין לי אתר? תארו ידנית</a></p>
+
+          <div id="manual-fields" hidden>
+            <div class="row">
+              <label>שם העסק
+                <input name="businessName" type="text" placeholder="למשל: מאפיית לחם הארץ" maxlength="120" />
+              </label>
+              <label>סוג העסק
+                <input name="businessType" type="text" placeholder="למשל: מאפיית בוטיק שכונתית" maxlength="120" />
+              </label>
+            </div>
             <label>קהל היעד
               <input name="audience" type="text" placeholder="למשל: משפחות בשכונה, גילאי 30-50" maxlength="120" />
             </label>
+          </div>
+
+          <div class="row">
             <label>פלטפורמה
               <select name="platform">
                 <option>אינסטגרם</option>
@@ -120,7 +128,10 @@
 
         <div id="results" class="results" hidden>
           <div class="results-head">
-            <p id="week-theme" class="week-theme"></p>
+            <div>
+              <p id="detected" class="detected"></p>
+              <p id="week-theme" class="week-theme"></p>
+            </div>
             <button id="share-btn" class="btn btn-ghost btn-small">שיתוף ✦</button>
           </div>
           <div id="posts" class="posts"></div>
