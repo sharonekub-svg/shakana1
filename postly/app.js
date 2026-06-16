@@ -51,7 +51,7 @@ form.addEventListener('submit', async (e) => {
     if (!json.posts?.length) throw new Error('לא הצלחנו לייצר פוסטים. נסו לנסח אחרת.');
 
     lastData = json;
-    render(json);
+    render(json, data.platform || 'אינסטגרם');
   } catch (err) {
     showError(err.message || 'שגיאה לא צפויה.');
   } finally {
@@ -76,7 +76,7 @@ function showError(msg) {
   errorEl.hidden = false;
 }
 
-function render(data) {
+function render(data, platform) {
   const d = data.detected;
   if (d && (d.business_name || d.business_type)) {
     const name = d.business_name && d.business_name !== 'העסק שלי' ? d.business_name : '';
@@ -98,9 +98,16 @@ function render(data) {
       <div class="cta">${esc(p.cta)}</div>
       <div class="tags">${(p.hashtags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>
       <div class="img-idea"><b>רעיון לתמונה:</b> ${esc(p.image_idea)}</div>
-      <button class="copy-post" type="button">העתקת הפוסט</button>
+      <div class="img-slot" hidden></div>
+      <div class="post-actions">
+        <button class="copy-post" type="button">העתקת הפוסט</button>
+        <button class="make-image" type="button">✦ צור תמונה</button>
+      </div>
     `;
     card.querySelector('.copy-post').addEventListener('click', (e) => copyPost(p, e.target));
+    card.querySelector('.make-image').addEventListener('click', (e) =>
+      makeImage(p, platform, card.querySelector('.img-slot'), e.target),
+    );
     postsEl.appendChild(card);
   });
 
@@ -111,6 +118,34 @@ function render(data) {
 function postToText(p) {
   const tags = (p.hashtags || []).join(' ');
   return `${p.hook}\n\n${p.body}\n\n${p.cta}\n\n${tags}`.trim();
+}
+
+async function makeImage(post, platform, slot, btn) {
+  if (!post.image_prompt) return;
+  btn.disabled = true;
+  btn.textContent = 'יוצר תמונה...';
+  slot.hidden = false;
+  slot.innerHTML = '<div class="img-loading"><div class="spinner small"></div>זה לוקח כ-10-20 שניות ✦</div>';
+  try {
+    const res = await fetch('/api/image', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: post.image_prompt, platform }),
+    });
+    const json = await res.json().catch(() => ({}));
+    if (json.error === 'image_not_configured') {
+      throw new Error('יצירת תמונות עדיין לא הופעלה (חסר מפתח Higgsfield).');
+    }
+    if (!res.ok || !json.url) throw new Error('יצירת התמונה נכשלה. נסו שוב.');
+    slot.innerHTML = `<img class="post-image" alt="" src="${esc(json.url)}" />
+      <a class="img-download" href="${esc(json.url)}" target="_blank" rel="noopener">פתח/הורד תמונה ↗</a>`;
+    btn.textContent = '✦ צור שוב';
+  } catch (err) {
+    slot.innerHTML = `<p class="img-error">${esc(err.message)}</p>`;
+    btn.textContent = '✦ צור תמונה';
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 async function copyPost(p, btn) {

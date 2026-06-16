@@ -19,6 +19,7 @@ postly/
 ├── styles.css      העיצוב
 ├── app.js          לוגיקת הדמו בצד הלקוח
 ├── api/generate.js פונקציית Serverless שקוראת ל-Claude ומחזירה את הפוסטים
+├── api/image.js    פונקציית Serverless שמייצרת תמונה אמיתית לפוסט דרך Higgsfield
 ├── package.json    תלות יחידה: @anthropic-ai/sdk
 └── vercel.json     הגדרת פריסה
 ```
@@ -43,8 +44,15 @@ npx vercel dev                                    # מריץ את הסטטי + �
 1. ב-Vercel: **Add New → Project**, מחברים את הריפו.
 2. **חשוב:** ב-Root Directory בוחרים `postly` (כדי לא להתנגש בפריסת Shakana).
 3. Framework Preset: **Other** (אין שלב build — קבצים סטטיים + פונקציה).
-4. ב-Environment Variables מוסיפים `ANTHROPIC_API_KEY`.
+4. ב-Environment Variables מוסיפים `ANTHROPIC_API_KEY` (חובה) ו-`HIGGSFIELD_API_KEY` (אופציונלי, ליצירת תמונות).
 5. Deploy.
+
+## יצירת תמונות (Higgsfield)
+
+כפתור "צור תמונה" בכל פוסט שולח את ה-`image_prompt` (פרומפט ויזואלי באנגלית
+ש-Claude מייצר יחד עם הפוסט) ל-Higgsfield, ומקבל תמונה אמיתית בייחס המתאים
+לפלטפורמה. המפתח (`HIGGSFIELD_API_KEY` בפורמט `KEY_ID:KEY_SECRET`) נמצא רק
+בצד-שרת. בלי המפתח — כל השאר עובד, והכפתור פשוט מחזיר הודעה שהפיצ'ר כבוי.
 
 ## המודל
 

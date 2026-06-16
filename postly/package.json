@@ -4,6 +4,7 @@
   "private": true,
   "description": "פוסטלי — סוכן AI שכותב תוכן לרשתות חברתיות לעסקים קטנים בישראל",
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.104.0"
+    "@anthropic-ai/sdk": "^0.104.0",
+    "@higgsfield/client": "^0.2.1"
   }
 }
