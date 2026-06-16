@@ -1,0 +1,9 @@
+{
+  "name": "postly",
+  "version": "0.1.0",
+  "private": true,
+  "description": "פוסטלי — סוכן AI שכותב תוכן לרשתות חברתיות לעסקים קטנים בישראל",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.104.0"
+  }
+}

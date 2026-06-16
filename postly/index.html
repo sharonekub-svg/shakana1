@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>פוסטלי — הסוכן שכותב את התוכן של העסק שלך</title>
+  <meta name="description" content="פוסטלי הוא סוכן AI שכותב לך שבוע שלם של פוסטים לרשתות החברתיות — בעברית, מותאם לעסק שלך, תוך שניות." />
+  <meta property="og:title" content="פוסטלי — תוכן לרשתות בלי לחשוב על זה" />
+  <meta property="og:description" content="שבוע שלם של פוסטים לעסק שלך, בעברית, תוך שניות. נסו עכשיו בחינם." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top">פוסטלי<span class="dot">.</span></a>
+      <nav class="nav-links">
+        <a href="#how">איך זה עובד</a>
+        <a href="#pricing">מחירים</a>
+        <a class="btn btn-ghost" href="#demo">נסו בחינם</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap">
+        <span class="pill">סוכן התוכן הישראלי לעסקים קטנים</span>
+        <h1>תפסיקו לשבור את הראש<br />על מה לפרסם השבוע.</h1>
+        <p class="lead">
+          פוסטלי כותב לכם שבוע שלם של פוסטים לרשתות — בעברית טבעית, מותאם
+          בדיוק לעסק ולקהל שלכם. אתם רק מאשרים ומפרסמים.
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#demo">נסו עכשיו — בחינם</a>
+          <span class="hero-note">בלי כרטיס אשראי · תוצאה תוך שניות</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="problem">
+      <div class="wrap cols">
+        <div class="col">
+          <h3>בלי פוסטלי</h3>
+          <ul class="bad">
+            <li>יושבים מול דף ריק חצי שעה כל פעם מחדש</li>
+            <li>סושיאל מנג'ר עולה ‎₪3,000–5,000 בחודש</li>
+            <li>הדף נראה מוזנח כי "לא היה זמן"</li>
+          </ul>
+        </div>
+        <div class="col">
+          <h3>עם פוסטלי</h3>
+          <ul class="good">
+            <li>שבוע פוסטים מוכן בלחיצת כפתור</li>
+            <li>פחות מ‑‎₪200 בחודש</li>
+            <li>נוכחות עקבית שמביאה לקוחות</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="how" class="how">
+      <div class="wrap">
+        <h2>שלושה צעדים. זהו.</h2>
+        <div class="steps">
+          <div class="step"><span class="num">1</span><h4>מספרים על העסק</h4><p>סוג העסק, הקהל והטון. שלושים שניות.</p></div>
+          <div class="step"><span class="num">2</span><h4>פוסטלי כותב</h4><p>שבוע שלם של פוסטים, פתיחים, האשטגים ורעיונות לתמונה.</p></div>
+          <div class="step"><span class="num">3</span><h4>מאשרים ומפרסמים</h4><p>מעתיקים, עורכים אם בא לכם, ומעלים לרשת.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="demo" class="demo">
+      <div class="wrap">
+        <h2>נסו את זה עכשיו</h2>
+        <p class="sub">מלאו את הפרטים וקבלו שבוע פוסטים אמיתי לעסק שלכם.</p>
+
+        <form id="demo-form" class="card form">
+          <div class="row">
+            <label>שם העסק
+              <input name="businessName" type="text" placeholder="למשל: מאפיית לחם הארץ" maxlength="120" />
+            </label>
+            <label>סוג העסק <span class="req">*</span>
+              <input name="businessType" type="text" placeholder="למשל: מאפיית בוטיק שכונתית" maxlength="120" required />
+            </label>
+          </div>
+          <div class="row">
+            <label>קהל היעד
+              <input name="audience" type="text" placeholder="למשל: משפחות בשכונה, גילאי 30-50" maxlength="120" />
+            </label>
+            <label>פלטפורמה
+              <select name="platform">
+                <option>אינסטגרם</option>
+                <option>פייסבוק</option>
+                <option>טיקטוק</option>
+                <option>וואטסאפ</option>
+              </select>
+            </label>
+          </div>
+          <label class="tone-label">טון הדיבור</label>
+          <div class="tones" role="radiogroup">
+            <label class="tone"><input type="radio" name="tone" value="חברי" checked /><span>חברי</span></label>
+            <label class="tone"><input type="radio" name="tone" value="מקצועי" /><span>מקצועי</span></label>
+            <label class="tone"><input type="radio" name="tone" value="שיווקי" /><span>שיווקי</span></label>
+            <label class="tone"><input type="radio" name="tone" value="הומוריסטי" /><span>הומוריסטי</span></label>
+            <label class="tone"><input type="radio" name="tone" value="יוקרתי" /><span>יוקרתי</span></label>
+            <label class="tone"><input type="radio" name="tone" value="אנרגטי" /><span>אנרגטי</span></label>
+          </div>
+          <button id="submit-btn" class="btn btn-primary btn-block" type="submit">צרו לי שבוע פוסטים</button>
+          <p id="form-error" class="error" hidden></p>
+        </form>
+
+        <div id="loading" class="loading" hidden>
+          <div class="spinner"></div>
+          <p>פוסטלי כותב לכם... רגע אחד ✍️</p>
+        </div>
+
+        <div id="results" class="results" hidden>
+          <div class="results-head">
+            <p id="week-theme" class="week-theme"></p>
+            <button id="share-btn" class="btn btn-ghost btn-small">שיתוף ✦</button>
+          </div>
+          <div id="posts" class="posts"></div>
+          <div class="results-foot">
+            <p>אהבתם? ככה זה נראה כל שבוע, אוטומטית.</p>
+            <a class="btn btn-primary" href="#pricing">קדימה, אני בפנים</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="pricing">
+      <div class="wrap">
+        <h2>מחיר אחד. בלי הפתעות.</h2>
+        <div class="plan card">
+          <div class="price">‎₪149<span>/חודש</span></div>
+          <ul>
+            <li>שבוע פוסטים חדש בכל שבוע</li>
+            <li>כל הפלטפורמות: אינסטגרם, פייסבוק, טיקטוק, וואטסאפ</li>
+            <li>עריכה ושכתוב ללא הגבלה</li>
+            <li>רעיונות לתמונות ולסרטונים</li>
+            <li>ביטול בכל רגע</li>
+          </ul>
+          <a class="btn btn-primary btn-block" href="#demo">מתחילים בחינם</a>
+          <p class="trial">14 יום ניסיון. בלי כרטיס אשראי.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <span class="brand">פוסטלי<span class="dot">.</span></span>
+      <p>נבנה בישראל · התוכן שלכם, בלי הכאב ראש.</p>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
